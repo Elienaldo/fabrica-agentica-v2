@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="cena" viewBox="0 0 880 280" role="img" aria-labelledby="t-signatory">
+          <title id="t-signatory">Três itens juntos à frente e uma garrafa apagada atrás, para a frase de uma engarrafadora.</title>
+          <rect width="880" height="280" fill="#efe4d2" />
+          <g transform="translate(60,70)">
+            <rect x="16" y="10" width="28" height="70" rx="4" fill="#6b3a22" />
+            <text x="0" y="120" fill="#2a2118" font-family="system-ui, sans-serif" font-size="16">Garrafa</text>
+          </g>
+          <g transform="translate(200,70)">
+            <rect x="20" y="28" width="16" height="52" rx="6" fill="#c4a574" />
+            <text x="0" y="120" fill="#2a2118" font-family="system-ui, sans-serif" font-size="16">Dose</text>
+          </g>
+          <g transform="translate(330,70)">
+            <rect width="70" height="48" rx="6" fill="#f7f1e6" stroke="#2a2118" stroke-width="2" />
+            <text x="0" y="120" fill="#2a2118" font-family="system-ui, sans-serif" font-size="16">Desejo</text>
+          </g>
+          <g opacity="0.28" transform="translate(620,70)">
+            <rect x="16" y="10" width="28" height="70" rx="4" fill="#6b3a22" />
+            <text x="0" y="120" fill="#2a2118" font-family="system-ui, sans-serif" font-size="16">Outra engarrafadora</text>
+          </g>
+          <text x="60" y="40" fill="#3d5c4a" font-family="system-ui, sans-serif" font-size="18">"Tudo da engarrafadora Signatory Vintage" — a garrafa de outra engarrafadora não vem.</text>
+        </svg>
