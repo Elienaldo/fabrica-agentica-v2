@@ -16,7 +16,7 @@ flowchart LR
   F6 -- limpo, sem blocker pendente --> F7[7. MERGE: Arquiteto]
   F7 -- PR mergeado --> F8[8. AVISO E FIM: Arquiteto]
   F1 -. pergunta o projeto só se faltar .-> H((HUMANO))
-  F3 -. entrevista e OK do protótipo .-> H
+  F3 -. entrevista e OK, em separado, dos cenários visuais e do protótipo .-> H
   F4 -. falhou ou precisa de humano .-> H
   F5 -. vermelho após 3 rodadas .-> H
   RV -. decisão informada .-> H
@@ -33,7 +33,7 @@ Toda fase nova (research, plan, implement e review) começa com o Arquiteto abri
 | --- | --- | --- | --- |
 | 1. Entrada | Bootstrapper | Recebe o pedido, cria o nome `feat-`/`fix-`, dispara o script de criação, verifica a seção, cria o Arquiteto e sai de cena. | feature |
 | 2. Classificação | Arquiteto | 5 perguntas SIM/NÃO; a tag do humano tem prioridade; decide a fase (sem roteamento fixo). | fase |
-| 3. Research | Arquiteto | Engenharia de produto, protótipo e matriz de objeções; sessão nova no Cursor; OK humano do protótipo antes do plan. | design doc |
+| 3. Research | Arquiteto | Engenharia de produto, cenários visuais e protótipo (entregas distintas) e matriz de objeções; sessão nova no Cursor; OK humano, em separado, aos cenários e ao protótipo antes do plan; protótipo clicável obrigatório em telas de complexidade média ou alta, com muitos campos, filtros, agrupamentos ou ordenações. | design doc |
 | 4. Plan | Arquiteto + Cursor com TLC Spec Lean | Gera plan.md, checks.md e os demais arquivos da pasta. | pasta da feature |
 | 5. Implement | Arquiteto + Cursor com TLC Spec Lean | Build, testes e verificação internos da skill (Verifier e commits internos); push cria o PR; 3 rodadas sem verde: avisa o humano. | PR |
 | 6. Review | Arquiteto + the-judge | Obrigatória antes do merge. A the-judge classifica em blocker, should fix e nit (máx. 3 rodadas por execução). O Arquiteto gera o resumo visual (HTML). O modelo do Cursor corrige should fix e nit (máx. 3 rodadas); blocker só com autorização do humano. | findings, HTML |

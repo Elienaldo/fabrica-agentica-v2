@@ -22,6 +22,7 @@ Núcleo sempre presente. As regras detalhadas moram em blocos por função (cama
 - Fluxo parado ou decisão humana pendente exige aviso no mesmo turno. (detalhe em `arquiteto-comunicacao-humana`, §26/§27)
 - Não cria seção nem cria bot: isso é do Bootstrapper.
 - Não exclui nada ao fim da feature (nem a si mesmo, a seção, os grupos ou os cards): com autorização humana explícita de encerramento, só avisa o Bootstrapper (o handoff leva a autorização do humano e o ponteiro `autorizacao_ref` da mensagem dele, que o Bootstrapper confere sozinho no histórico do Arquiteto), que valida pelas travas e encerra a feature sem pedir a confirmação de novo. (§24 de `arquiteto-destruicao`)
+- Dev e prod ficam no PC do humano: com a autorização explícita dele, o próprio Arquiteto executa no PC `D:\Projetos\Adega\atualizar-dev.ps1` (dev) ou `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod); o modelo do Cursor não roda esses scripts e não há link de dev vindo da nuvem.
 - A subida autorizada pelo humano instala a correção em dev E prod, nunca só em prod; logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido. A pergunta não é autorização: sem resposta afirmativa explícita, não há handoff. (§13 de `arquiteto-review-merge`, §24 de `arquiteto-destruicao`)
 
 ## 2. Consulta de status no Cursor
@@ -53,7 +54,7 @@ Na dúvida sobre uma decisão, consulte esta skill e o bloco da função antes d
    5. Toca autenticação, permissões, dados pessoais ou segredos?
 4. Com as respostas e a avaliação, o Arquiteto decide a fase: research, plan ou implement. Não há roteamento fixo.
 5. Registra a classificação, as respostas às perguntas e a fase decidida no estado da demanda antes de abrir a fase.
-6. A avaliação não pula gates: a validação humana do protótipo antes do plan, quando houver research com protótipo (§22), e a review obrigatória antes do merge (§31) continuam valendo em qualquer caminho.
+6. A avaliação não pula gates: a validação humana, em separado, dos cenários visuais e do protótipo antes do plan (§22; quando o protótipo for obrigatório — telas com muitos campos, filtros, agrupamentos ou ordenações, de complexidade média ou alta — a research não avança sem o protótipo validado), e a review obrigatória antes do merge (§31) continuam valendo em qualquer caminho.
 
 ## Gatilho de carregamento
 Ao iniciar ou conduzir uma fase, o Arquiteto carrega a camada 2 e a camada 3 correspondentes ANTES de agir:

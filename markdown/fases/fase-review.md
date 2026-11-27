@@ -19,14 +19,14 @@ flowchart LR
   F -. aviso de merge .-> H
   M -. "merge quebrou: conflito ou CI vermelho" .-> H
   subgraph DEV["DEPOIS DO MERGE: AMBIENTE DEV"]
-    DS["ARQUITETO<br/>depois do merge,<br/>pede o dev ao mesmo modelo<br/>e avisa o humano com o link"]
-    DM["MODELO DA SESSÃO DE REVIEW<br/>sobe o dev na mesma sessão<br/>da review (sem sessão nova)<br/>e gera o link do dev"]
-    DN["Fase dev, depois do merge<br/>o humano testa no dev e pede ajustes<br/>ao modelo, pelo Arquiteto<br/>o build prod só vem depois<br/>que o humano validar<br/>(ambiente dev estruturado: backlog;<br/>o dev atual é provisório)"]
+    DS["ARQUITETO<br/>depois do merge,<br/>pede autorização ao humano<br/>e roda o script no PC"]
+    DM["SCRIPT LOCAL NO PC<br/>Arquiteto roda D:\Projetos\Adega\atualizar-dev.ps1<br/>gera só AdegaDev.exe do main,<br/>troca o binário e confere a porta 8081"]
+    DN["Fase dev, depois do merge<br/>o humano testa em 127.0.0.1:8081 e pede ajustes<br/>ao modelo, pelo Arquiteto<br/>prod só com atualizar-prod.ps1 -Confirmo,<br/>depois que o humano validar"]
   end
   F --> DS
-  DS -- "pede ao mesmo modelo da review, sem sessão nova" --> DM
-  DM -- "devolve o link do dev" --> DS
-  DS -. "avisa: dev pronto, com o link" .-> H
+  DS -- "com o sim do humano, executa o script no PC" --> DM
+  DM -- "OK na porta 8081 e commit" --> DS
+  DS -. "avisa: dev atualizado, 127.0.0.1:8081" .-> H
   linkStyle 13 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
   linkStyle 16 stroke:#4ade80
   linkStyle 17 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
@@ -61,13 +61,23 @@ Toda solicitação passa pela fase de review antes do merge, sem exceção de ca
 
 A review começa com o Arquiteto solicitando ao Cursor uma nova sessão, com contexto limpo e com o modelo informado ou o padrão, sem exceção, antes de passar qualquer informação. O handoff entre fases passa sempre pelo Arquiteto, que dispara a sessão nova. As rodadas da the-judge e da correção seguem na sessão da review.
 
+## AMBIENTES DEV E PROD: SCRIPTS LOCAIS
+
+Não existe link de dev vindo da nuvem. Os dois ambientes ficam no PC do humano, em `D:\Projetos\Adega`, e são atualizados por scripts versionados no repositório do Adega:
+
+| Script | Ambiente | O que faz |
+| --- | --- | --- |
+| `atualizar-dev.ps1` | dev, `AdegaDev.exe`, porta 8081 | Busca o `origin/main` em `..\adega-build-dev`, gera só o `AdegaDev.exe`, para o dev antigo, copia o `adega-dev.sqlite` para `..\adega-backups`, troca o binário, sobe com `abrir-adegadev.ps1` e confere a porta. Se não responder, volta o binário anterior. |
+| `atualizar-prod.ps1 -Confirmo` | prod, `Adega.exe`, porta 8080 | O mesmo para prod, em `..\adega-build-prod`, com `abrir-adega.ps1`. Sem `-Confirmo` não roda. |
+
+Nenhum dos dois substitui sqlite, config ou fotos. **Gate:** nenhum script roda sem autorização explícita do humano. **Quem roda é o próprio Arquiteto, direto no PC do humano**; o modelo do Cursor não roda esses scripts. Regra na seção 13 de `arquiteto-review-merge`.
 
 ## SUBIDA PARA PRODUÇÃO
 
 1. O humano aprova o ambiente de dev.
 2. Após essa aprovação, o Arquiteto pergunta ao humano se ele quer subir para o ambiente de produção e fazer o build de prod.
-3. O Arquiteto só dispara o build de prod depois que o humano confirmar explicitamente. Ambiente de produção não pode ser gerado de forma automática sem confirmação humana.
-4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto pede ao modelo do Cursor (mesma sessão da review), no mesmo pedido, a instalação da correção em dev E em prod, e acompanha até os dois confirmarem. Nunca pede nem faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou e pede a decisão.
+3. O Arquiteto só executa `atualizar-prod.ps1` depois que o humano confirmar explicitamente. Ambiente de produção não pode ser atualizado de forma automática sem confirmação humana.
+4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto executa no PC, a partir do mesmo commit do `main`, `D:\Projetos\Adega\atualizar-dev.ps1` (se o dev ainda não estiver nesse commit) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo`, e acompanha até os dois terminarem com OK na porta. Nunca faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou, o que o script restaurou, e pede a decisão.
 5. **Pergunta de encerramento, logo depois.** No mesmo turno do aviso de que instalou nos dois ambientes, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido, dizendo o alcance exato (Arquiteto, seção e grupos, sem volta). A pergunta não é autorização: só a resposta afirmativa explícita do humano gera o aviso ao Bootstrapper (`arquiteto-destruicao`, seção 24, com o ponteiro da mensagem dele). Sem resposta, resposta ambígua ou "depois", não há aviso e a feature segue aberta.
 
 Quando a fase REVIEW abrir grupo, ele se chama `review-<nome-da-feature>` (exemplo: `review-feat-nome-da-feature`), com o nome da feature igual ao da seção criada (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens). Regra em `../comunicacao.md`, seção 5.

@@ -3,9 +3,8 @@
 Cada link aponta para o arquivo atual da V2 nesta pasta (`excalidraw/`). Os arquivos no disco são a fonte; para abrir, use o excalidraw.com (Abrir arquivo) ou a extensão do Excalidraw no editor.
 
 ## Visão geral
-- [Fábrica Agêntica, fluxo completo](<fábrica-agentica.excalidraw>)
-- [Visão geral](fabrica-agentica-visao-geral.excalidraw)
-- [Visão geral v2](fabrica-agentica-visao-geral-v2.excalidraw)
+- [Fábrica Agêntica, fluxo completo](<fábrica-agentica-fluxo-completo.excalidraw>)
+- [Visão geral da V2](fabrica-agentica-visao-geral.excalidraw)
 - [Gerenciamento de seções por feature](gerenciamento-secoes-por-feature.excalidraw)
 - [Destruição por API interna](destruicao-api-interna.excalidraw)
 

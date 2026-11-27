@@ -32,7 +32,7 @@ flowchart LR
 | Rodada de correção | Até 3 rodadas, voltando a testar. |
 | Escalar | Depois de 3 rodadas sem ficar verde, o Arquiteto avisa o humano. |
 | Regra | Teste vermelho é parada. Não se enfraquece a asserção. |
-| Handoff final | Com a verificação ok, o modelo do Cursor faz o push na branch da task (nunca na main) e o push cria o PR. O modelo avisa o Arquiteto pela notificação, e o Arquiteto abre uma nova sessão para a fase REVIEW. Se a verificação falhar, não há push. Detalhe na seção 12 de `arquiteto-review-merge`. |
+| Handoff final | Com a verificação ok, o modelo do Cursor faz o push na branch da task (nunca na main) e o push cria o PR. O modelo avisa o Arquiteto pela notificação, e o Arquiteto abre uma nova sessão para a fase REVIEW. Se a verificação falhar, não há push. O PR só nasce desse push: nenhuma fase anterior abre PR, e PR aberto antes do fim do implement é desvio que o Arquiteto avisa ao humano. Detalhe na seção 12 de `arquiteto-review-merge`. |
 
 ## Nota
 

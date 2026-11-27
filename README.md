@@ -38,7 +38,7 @@ flowchart LR
   C --> R[Research]
   C --> P[Plan]
   C --> I[Implement]
-  R -- OK humano do protótipo --> P
+  R -- OK humano, em separado, dos cenários e do protótipo --> P
   P --> I
   I -- push cria o PR --> V[Review]
   V -- limpa, sem blocker --> M[Merge]
@@ -53,10 +53,10 @@ flowchart LR
   5. **Toca autenticação, permissões, dados pessoais ou segredos?** Pergunta se a demanda entra em autenticação, permissões, dados pessoais ou segredos.
 
   Se a demanda trouxer a classificação indicada pelo humano (ex.: "utilize como alta"), essa tag tem prioridade e o Arquiteto a usa, sem passar pelas perguntas. Com as respostas e a avaliação, o Arquiteto decide a fase: research, plan ou implement. Não há roteamento fixo: o Arquiteto pode ir direto ao plan ou ao implement.
-- **Research:** o Arquiteto acumula engenharia de produto, protótipo e matriz de objeções. O OK humano do protótipo é obrigatório antes do plan.
+- **Research:** o Arquiteto acumula engenharia de produto, cenários visuais, protótipo e matriz de objeções. Cenários visuais (quadros estáticos do fluxo) e protótipo (interativo e clicável) são entregas distintas, validadas em separado; o OK humano ao protótipo é obrigatório antes do plan. Em telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), o protótipo clicável é obrigatório na research, junto com os cenários; sem protótipo validado, a research não avança.
 - **Plan e implement:** sessão nova do Cursor com a skill `tlc-spec-lean`.
 - **Review:** obrigatória antes do merge, com a `the-judge`. No máximo 3 rodadas.
-- **Depois do merge:** ambiente dev, link ao humano e subida só com confirmação explícita, instalada em dev e prod (nunca só em prod). Logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido; a pergunta não é autorização.
+- **Depois do merge:** com a autorização explícita do humano, o Arquiteto executa no PC `D:\Projetos\Adega\atualizar-dev.ps1`, e avisa o humano com o resultado (porta 8081 e commit), sem link de dev da nuvem. A subida de prod só vem com confirmação explícita, instalada em dev e prod (nunca só em prod), com `atualizar-dev.ps1` e `atualizar-prod.ps1 -Confirmo`. Logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido; a pergunta não é autorização.
 - Detalhe de cada fase: `markdown/fases/fase-research.md`, `fase-plan.md`, `fase-implement.md` e `fase-review.md`.
 
 ## 3. Comunicação

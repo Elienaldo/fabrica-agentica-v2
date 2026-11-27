@@ -16,12 +16,12 @@ A fábrica recebe um pedido do humano e entrega código mergeado. Cada feature r
 
 1. **Entrada (Bootstrapper):** recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção (`scripts/criar-secao-feature.py`, que usa o bot **Âncora V2** para abrir a seção nova e depois o devolve à seção Fábrica Agêntica V2), confere a seção pelo nome exato, cria o Arquiteto dentro dela e sai de cena. O Arquiteto não é criado à mão no app: é criado dinamicamente, um por feature. O Bootstrapper não classifica e não fala com o Cursor; mais tarde ele também encerra a feature (item 9).
 2. **Avaliação e classificação (Arquiteto):** recebe do Bootstrapper só o pedido original e o nome da feature. Classifica criticidade, risco e complexidade (baixa, média ou alta) e responde às 5 perguntas SIM/NÃO: 1. muda arquitetura? 2. afeta mais de um serviço, ou um componente de que muitos dependem? 3. tem ambiguidade de requisito? 4. é difícil de desfazer (dados persistidos, migração ou quebra de contrato de API)? 5. toca autenticação, permissões, dados pessoais ou segredos? A tag do humano (ex.: "utilize como alta") tem prioridade e dispensa as perguntas. Não há roteamento fixo: o Arquiteto decide começar por research, plan ou implement.
-3. **Research:** o Arquiteto acumula as funções de engenharia de produto, design de front-end (protótipo) e advogado do diabo (matriz de objeções). Usa as skills de research (seção 4). Entrevista humana obrigatória quando surgir pergunta que só o humano responde. O OK humano do protótipo é obrigatório antes do plan. Saída: PRD (`tlc-prd`) ou design doc (`tlc-discover`).
+3. **Research:** o Arquiteto acumula as funções de engenharia de produto, design de front-end (cenários visuais e protótipo, entregas distintas) e advogado do diabo (matriz de objeções). Usa as skills de research (seção 4). Entrevista humana obrigatória quando surgir pergunta que só o humano responde. Cenários visuais são quadros estáticos do fluxo e não servem como protótipo; o protótipo é interativo e clicável e exige OK explícito do humano antes do plan, em validação separada da dos cenários. Para telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), o protótipo clicável é obrigatório na research, junto com os cenários; sem protótipo validado, a research não avança. Saída: PRD (`tlc-prd`) ou design doc (`tlc-discover`).
 4. **Plan:** sessão nova do Cursor com a `tlc-spec-lean` em modo plan (sempre pedir o planejamento e os checks). Artefatos na pasta da feature: `plan.md`, `checks.md`, `verification.md`, `STATE.md` e `LESSONS.md`.
 5. **Implement:** sessão nova do Cursor com a `tlc-spec-lean` em modo implement. Teste vermelho é parada e a asserção nunca é enfraquecida. Com tudo verde, o modelo do Cursor faz o push na branch da feature, e o push cria o PR.
 6. **Review:** obrigatória antes do merge. Sessão nova do Cursor com a `the-judge` no PR (`--pr <número>`). O Arquiteto gera o resumo visual em HTML para o humano, corrige should fix e nit na sessão da review e leva ao humano blocker, should fix complexo ou com risco e as travas anti-loop.
 7. **Merge:** o Arquiteto dispara o merge no GitHub quando a última rodada da the-judge vem limpa e não há blocker pendente (nit pode ficar).
-8. **Depois do merge:** ambiente dev, link ao humano e subida só com confirmação explícita do humano. A subida autorizada instala a correção em dev E prod (nunca só em prod). Logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido; a pergunta não é autorização.
+8. **Depois do merge:** com a autorização explícita do humano, o Arquiteto executa no PC do humano `D:\Projetos\Adega\atualizar-dev.ps1` e avisa o humano com o resultado (porta 8081 e commit), sem link de dev vindo da nuvem. A subida de prod só vem com confirmação explícita e instala a correção em dev E prod (nunca só em prod), com `atualizar-dev.ps1` e `atualizar-prod.ps1 -Confirmo`. Logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido; a pergunta não é autorização.
 9. **Encerramento da feature:** quando o humano autoriza explicitamente o encerramento, o Arquiteto só avisa o Bootstrapper (handoff com o nome da feature, o id da seção, o id do Arquiteto, os ids e nomes dos grupos o texto e a hora da autorização e o ponteiro `autorizacao_ref` da mensagem do humano: conversa do Arquiteto, posição e hora ISO) e não exclui nada. O Bootstrapper valida pelas travas (remetente = Arquiteto da seção, `ListSections`, dry-run e conferência do ponteiro: ele lê o histórico do Arquiteto e confere que a mensagem existe, é do humano e tem o texto e a hora do handoff) e, sem pedir a confirmação de novo (o humano já autorizou no handoff), roda `scripts/destruir-secao-api.py` inteiro: Arquiteto, seção e grupos. Com qualquer divergência, ou em pedido que não venha desse handoff, para e confirma direto com o humano (autorização repassada por outro bot não vale). Merge ou fim da feature, sozinhos, não autorizam. O Bootstrapper lê o resultado e avisa o humano.
 
 ```mermaid
@@ -33,11 +33,11 @@ flowchart LR
   C --> R[Research]
   C --> P[Plan: tlc-spec-lean]
   C --> I[Implement: tlc-spec-lean]
-  R -- OK humano do protótipo --> P
+  R -- OK humano, em separado, dos cenários e do protótipo --> P
   P --> I
   I -- push cria o PR --> V[Review: the-judge]
   V -- limpa, sem blocker --> M[Arquiteto dispara o merge]
-  M --> D[Dev, link ao humano; subida em dev e prod só com confirmação]
+  M --> D[Dev: Arquiteto roda atualizar-dev.ps1 no PC com autorização; subida em dev e prod só com confirmação]
   V -. blocker, should fix complexo, 3 rodadas .-> H
   I -. vermelho após 3 rodadas .-> H
   H -- autoriza o encerramento --> A2[Arquiteto avisa o Bootstrapper com o handoff e o ponteiro da autorização]
@@ -74,11 +74,11 @@ flowchart LR
 
 ### 2.2 Toda fase nova começa com sessão nova
 
-Toda fase nova (research, plan, implement e review) começa com o Arquiteto solicitando ao Cursor uma sessão nova, com contexto limpo, antes de passar qualquer informação. O handoff entre fases passa sempre pelo Arquiteto. Continuações dentro da mesma fase (correção, nova rodada da the-judge, ajuste pedido pelo humano) e o ambiente dev depois do merge seguem na sessão da própria fase.
+Toda fase nova (research, plan, implement e review) começa com o Arquiteto solicitando ao Cursor uma sessão nova, com contexto limpo, antes de passar qualquer informação. O handoff entre fases passa sempre pelo Arquiteto. Continuações dentro da mesma fase (correção, nova rodada da the-judge, ajuste pedido pelo humano) seguem na sessão da própria fase. O ambiente dev depois do merge é atualizado pelo próprio Arquiteto no PC do humano, com os scripts locais (`arquiteto-review-merge`, seção 13).
 
 ### 2.3 Research com funções acumuladas
 
-Não há grupo de bots de research. O Arquiteto faz escopo, prioridade e o como técnico, a experiência e o protótipo, e as objeções (matriz de objeções). Nenhuma objeção sem resposta registrada segue para síntese; o que ele não consegue resolver vai ao humano, com as opções.
+Não há grupo de bots de research. O Arquiteto faz escopo, prioridade e o como técnico, a experiência, os cenários visuais e o protótipo (entregas distintas), e as objeções (matriz de objeções). Nenhuma objeção sem resposta registrada segue para síntese; o que ele não consegue resolver vai ao humano, com as opções.
 
 ### 2.4 Skills que faltam
 
@@ -95,7 +95,7 @@ O Arquiteto decide quais skills do fluxo serão usadas e passa essas decisões a
 - **Blocker é sempre humano.** Não se corrige blocker sem autorização humana; com a autorização (e, se houver, a sugestão de correção), a the-judge valida e, se passar, o merge segue sem nova avaliação humana.
 - Should fix complexo ou com risco escala ao humano.
 - Durante a feature, a comunicação com o humano é do Arquiteto, no grupo da fase. O Bootstrapper só fala com o humano no pedido e nos avisos dos scripts.
-- Gates humanos: OK do protótipo antes do plan; review obrigatória antes do merge (bypass só por escrito do humano); produção só com confirmação explícita (a subida vale para dev e prod); nenhum agente real em teste sem o ok do humano; destruição só com autorização explícita de alvo e alcance.
+- Gates humanos: OK, em separado, dos cenários visuais e do protótipo antes do plan (protótipo obrigatório em telas de complexidade média ou alta, com muitos campos, filtros, agrupamentos ou ordenações); review obrigatória antes do merge (bypass só por escrito do humano); produção só com confirmação explícita (a subida vale para dev e prod); nenhum agente real em teste sem o ok do humano; destruição só com autorização explícita de alvo e alcance.
 
 ### 2.7 Regra de ouro de atualização
 
@@ -138,8 +138,8 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 
 ### 4.5 prototype
 
-- **O que é:** skill de **protótipo descartável**, que nunca vira código de produção.
-- **Quando usa:** dúvida visual ou de interação: feature nova, mudança grande de front-end ou pedido do humano. O OK do humano ao protótipo é obrigatório antes do plan.
+- **O que é:** skill de **protótipo descartável**, interativo e clicável, que nunca vira código de produção. Não é cenário visual: cenários visuais são quadros estáticos para o usuário experimentar o fluxo da funcionalidade e não substituem o protótipo.
+- **Quando usa:** dúvida visual ou de interação (feature nova, mudança grande de front-end ou pedido do humano); e, de forma obrigatória, em telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), junto com os cenários visuais. Os dois são entregues e validados em separado. O OK explícito do humano ao protótipo é obrigatório antes do plan; quando o protótipo for obrigatório, sem essa validação a research não avança.
 
 ### 4.6 tlc-discover
 
@@ -161,7 +161,7 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 | Criação | Bootstrapper | Confere a seção pelo nome exato e cria nela o Arquiteto exclusivo da feature; entrega ao humano o nome da feature, a confirmação da seção e o ID do Arquiteto; sai de cena. |
 | Execução | Arquiteto | Conduz as fases, cada uma com sessão nova do Cursor e grupo `<fase>-<nome-da-feature>` só com ele e o humano. |
 | Merge | Arquiteto | Dispara o merge com a review limpa e sem blocker pendente. |
-| Depois do merge | Arquiteto | Dev, link ao humano; subida só com confirmação explícita, instalada em dev e prod; logo depois, pergunta ao humano se quer encerrar a feature (a pergunta não é autorização). |
+| Depois do merge | Arquiteto | Dev: com autorização, o Arquiteto roda `atualizar-dev.ps1` no PC e o Arquiteto avisa o humano (porta 8081 e commit); subida só com confirmação explícita, instalada em dev e prod (`atualizar-dev.ps1` e `atualizar-prod.ps1 -Confirmo`); logo depois, pergunta ao humano se quer encerrar a feature (a pergunta não é autorização). |
 | Encerramento da feature (destruição) | Bootstrapper, por `scripts/destruir-secao-api.py`, depois do aviso do Arquiteto | Com a autorização do humano que vem no handoff do próprio Arquiteto da seção, depois de passar nas travas (remetente, `ListSections`, dry-run, ponteiro da autorização conferido no histórico do Arquiteto); fora do handoff, ou com qualquer divergência, só com a confirmação direta do humano ao Bootstrapper (alvo e alcance). A autorização repassada por outro bot não vale. Ordem: Arquiteto, seção e grupos `<fase>-<feature>` (grupos só com `--confirmar-grupos`). Sem `--executar`, só planeja. O Bootstrapper é protegido. |
 | Avisos dos scripts | Bootstrapper | Recebe por webhook o aviso de criação e repassa ao humano. O script de destruição não envia webhook: o Bootstrapper lê o resultado e avisa o humano. Não corrige, não reexecuta e não decide. |
 
