@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Review PR #13 — Consulta</title>
+<style>body{background:#0F0B08;color:#F5EFE6;font:15px system-ui;max-width:760px;margin:24px auto;padding:0 16px}h1{color:#D99B26}
+.ok{background:#16301c;border:1px solid #2f6b3c;padding:12px;border-radius:10px}.card{background:#18120E;border:1px solid #2C211B;border-radius:10px;padding:12px;margin:10px 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin-right:6px}.nit{background:#3A2C23;color:#E5A935}.done{background:#2f6b3c;color:#d9ffe0}small{color:#A39589}</style>
+<h1>Revisão do PR #13: nova Consulta</h1>
+<div class="ok"><b>Resultado: aprovado.</b> Duas rodadas. Nenhum problema grave, nenhum ajuste importante. Nada precisa da sua decisão.</div>
+<h3>Bloqueantes</h3><p>Nenhum.</p>
+<h3>Ajustes pequenos (todos corrigidos)</h3>
+<div class="card"><span class="tag nit">pequeno</span><span class="tag done">corrigido</span><b>Nomes dos tipos definidos em dois lugares.</b><br><small>Cards, tabela e pílulas agora leem a mesma lista.</small></div>
+<div class="card"><span class="tag nit">pequeno</span><span class="tag done">corrigido</span><b>Teste de "carregando" dependia de tempo fixo.</b><br><small>Agora não falha quando a página demora a abrir.</small></div>
+<div class="card"><span class="tag nit">pequeno</span><span class="tag done">corrigido</span><b>Truque do campo escuro sem explicação no código.</b><br><small>Ganhou o comentário do porquê.</small></div>
+<h3>Testes</h3><p>Testes do servidor (Go) e da tela (vitest) passaram no último commit <code>3f70e92</code>.</p>
+</html>

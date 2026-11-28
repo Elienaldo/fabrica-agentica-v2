@@ -4,7 +4,15 @@ A Fábrica Agêntica V2 é a versão nova e atualizada da Fábrica Agêntica (V1
 
 A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo mostrou que a quantidade de bots era o grande vilão: o autoconsumo dos bots e o cache relido a cada mensagem. Por isso a V2 reduziu o número de bots. Os motivos são conhecidos, mas essa redução ainda não foi comprovada em teste real.
 
-**Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-11-17
+**Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-11-27
+
+## Resumo visual da review (exclusivo da Fábrica)
+
+Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
+
+![Resumo visual do PR 7](exemplos/review-visual/exemplo-pr07.png)
+
+Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 
 ## Sumário
 1. [Bots](#1-bots)
@@ -128,7 +136,9 @@ Fabrica-Agentica-V2/
 │   ├── automacoes/            # comunicacao-bidirecional-cursor.md
 │   ├── decisoes/              # registro das decisões, por data
 │   └── comunicacao.md
-└── logs/                      # consumo-tokens.jsonl
+├── logs/                      # consumo-tokens.jsonl
+└── exemplos/
+    └── review-visual/         # modelo e exemplos reais do resumo visual da review
 ```
 
 ## 9. Onde vive cada coisa
@@ -142,4 +152,5 @@ Fabrica-Agentica-V2/
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
 | Kanban | `checklist-v2.html` |
 | Log de tokens | `logs/consumo-tokens.jsonl` |
+| Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 | Backups | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\` (fora do Git) |

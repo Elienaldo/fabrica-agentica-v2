@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review PR #{{PR_NUMERO}} · {{FEATURE}}</title>
+<style>
+:root{--bg:#f6f7fb;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--card:#fff;--green:#10b981;--green-bg:#ecfdf5;--green-text:#047857;--red:#dc2626;--orange:#ea580c;--amber:#d97706;--amber-bg:#fffbeb;--amber-line:#f59e0b;--blue:#2563eb;--blue-bg:#eff6ff;--blue-line:#3b82f6;--nit-bg:#dbeafe;--nit-text:#1d4ed8}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px;line-height:1.45}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px;line-height:1.25}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.sub a{color:var(--blue);text-decoration:underline}
+code{background:#f3f4f6;padding:1px 6px;border-radius:5px;font-size:13px;word-break:break-word}
+.verdict{border-radius:14px;padding:16px 18px;margin-bottom:18px;border:2px solid}
+.verdict p{margin:8px 0 0;font-size:15px}
+.selo{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;color:#fff;letter-spacing:.01em}
+.verdict.aprovado{background:var(--green-bg);border-color:var(--green)}
+.verdict.aprovado .selo{background:var(--green)}
+.verdict.ressalvas{background:var(--amber-bg);border-color:var(--amber-line)}
+.verdict.ressalvas .selo{background:var(--amber)}
+.verdict.bloqueado{background:#fef2f2;border-color:var(--red)}
+.verdict.bloqueado .selo{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#4b5563;line-height:1.45}
+.legend h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.legend p{margin:0 0 6px}
+.legend p:last-child{margin:0}
+.legend b{color:var(--text);font-weight:600}
+.card{border-radius:12px;padding:14px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.card{container-type:inline-size}.card .n{font-size:clamp(13px,12cqi,30px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.card .l{font-size:13px;color:var(--muted);margin-top:4px}
+.card .split{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.card.red .n{color:var(--red)}
+.card.orange .n{color:var(--orange)}
+.card.blue .n{color:var(--blue)}
+.decision{background:var(--card);border-radius:10px;padding:14px 18px;margin-bottom:18px;border:1px solid var(--line);border-left-width:6px}
+.decision b{display:block;margin-bottom:4px;font-size:16px}
+.decision p{margin:0}
+.decision-nao{border-left-color:var(--green)}
+.decision-sim{background:var(--blue-bg);border-color:var(--blue-line);border-left-color:var(--blue-line)}
+h2{font-size:17px;margin:22px 0 10px}
+.item{background:var(--card);border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:12px 16px;margin-bottom:12px}
+.item.blocker{border-left-color:var(--red)}
+.item.should{border-left-color:var(--orange)}
+.item.nit{border-left-color:var(--blue-line)}
+.item h3{font-size:15px;margin:6px 0}
+.item p{margin:4px 0;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag,.status{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.tag.blocker{background:#fee2e2;color:#991b1b}
+.tag.should{background:#ffedd5;color:#9a3412}
+.tag.nit{background:var(--nit-bg);color:var(--nit-text)}
+.status.aberto{background:#fef3c7;color:#92400e}
+.status.corrigido{background:#d1fae5;color:#065f46}
+.next{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:8px 0 18px}
+.next h2{margin:0 0 8px}
+.next p{margin:0}
+.checks{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.checks ul{margin:6px 0 0 18px;padding:0}
+.checks li{margin:4px 0}
+.links{margin:18px 0 8px;font-size:14px}
+.links a{color:var(--blue)}
+.foot{color:#9ca3af;font-size:12px;margin-top:16px}
+@media(max-width:640px){
+  body{padding:16px}
+  h1{font-size:20px}
+  .cards{grid-template-columns:1fr}
+  .card .n{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. Cabeçalho: troque os placeholders. Se não houver commit (HEAD), apague " · HEAD <code>{{HEAD}}</code>". -->
+<header>
+  <h1>Review do PR #{{PR_NUMERO}}</h1>
+  <p class="sub">Feature {{FEATURE}} · <a href="{{PR_URL}}">PR #{{PR_NUMERO}}</a> · the-judge, rodada {{RODADA}} de 3 · {{DATA}} · HEAD <code>{{HEAD}}</code></p>
+</header>
+
+<!-- 2. Veredito: deixe só uma classe no div (.aprovado, .ressalvas ou .bloqueado) e o texto do selo.
+     Aprovado: sem blocker e sem should fix abertos (nit aberto pode ficar).
+     Aprovado com ressalvas: sem blocker aberto, mas há should fix aberto.
+     Bloqueado: há blocker aberto. -->
+<div class="verdict aprovado">
+  <span class="selo">Aprovado</span>
+  <p>{{VEREDITO_FRASE}}</p>
+</div>
+
+<!-- 3. Contagem: o número grande é o total (abertos + corrigidos) daquela severidade. -->
+<div class="cards">
+  <div class="card red">
+    <div class="n">{{BLOCKERS_TOTAL}}</div>
+    <div class="l">🛑 Blockers</div>
+    <div class="split">{{BLOCKERS_CORRIGIDOS}} corrigidos · {{BLOCKERS_ABERTOS}} abertos</div>
+  </div>
+  <div class="card orange">
+    <div class="n">{{SHOULD_TOTAL}}</div>
+    <div class="l">⚠️ Should fix</div>
+    <div class="split">{{SHOULD_CORRIGIDOS}} corrigidos · {{SHOULD_ABERTOS}} abertos</div>
+  </div>
+  <div class="card blue">
+    <div class="n">{{NITS_TOTAL}}</div>
+    <div class="l">💡 Nits</div>
+    <div class="split">{{NITS_CORRIGIDOS}} corrigidos · {{NITS_ABERTOS}} abertos</div>
+  </div>
+</div>
+
+<!-- Legenda fixa, logo abaixo dos cartões: não altere este texto. -->
+<aside class="legend">
+  <h2>O que significa cada tipo</h2>
+  <p><b>Blocker:</b> problema sério que impede o merge; precisa ser resolvido antes.</p>
+  <p><b>Should fix:</b> deveria ser corrigido. Não quebra o app agora, mas vale corrigir antes ou logo depois do merge.</p>
+  <p><b>Nit:</b> detalhe pequeno de acabamento (nome, estilo). Não muda o funcionamento e pode ficar para depois.</p>
+</aside>
+
+<!-- 4. Decisão: use .decision-sim + título "Precisa da sua decisão", ou .decision-nao + "Nada para decidir". -->
+<div class="decision decision-nao">
+  <b>Nada para decidir</b>
+  <p>{{DECISAO_TEXTO}}</p>
+</div>
+
+<!-- 5. Blockers: se não houver nenhum, remova esta seção inteira. Duplique o <article> para cada item. -->
+<section>
+  <h2>Blockers</h2>
+  <article class="item blocker">
+    <div class="meta">
+      <span class="tag blocker">Blocker {{ID}}</span>
+      <span class="status aberto">aberto</span>
+      <!-- status: use .aberto + "aberto" ou .corrigido + "corrigido" -->
+    </div>
+    <h3>{{TITULO}}</h3>
+    <p>{{O_QUE_E}}</p>
+    <p><b>Onde:</b> <code>{{ARQUIVO}}</code></p>
+    <p><b>Ação:</b> {{ACAO}}</p>
+  </article>
+</section>
+
+<!-- 6. Should fix: se não houver nenhum, remova esta seção inteira. Duplique o <article> para cada item. -->
+<section>
+  <h2>Should fix</h2>
+  <article class="item should">
+    <div class="meta">
+      <span class="tag should">Should fix {{ID}}</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>{{TITULO}}</h3>
+    <p>{{O_QUE_E}}</p>
+    <p><b>Onde:</b> <code>{{ARQUIVO}}</code></p>
+    <p><b>Ação:</b> {{ACAO}}</p>
+  </article>
+</section>
+
+<!-- 7. Nits: se não houver nenhum, remova esta seção inteira. Duplique o <article> para cada item. Podem ficar compactos. -->
+<section>
+  <h2>Nits</h2>
+  <article class="item nit">
+    <div class="meta">
+      <span class="tag nit">Nit {{ID}}</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>{{TITULO}}</h3>
+    <p>{{O_QUE_E}}</p>
+    <p><b>Onde:</b> <code>{{ARQUIVO}}</code></p>
+    <p><b>Ação:</b> {{ACAO}}</p>
+  </article>
+</section>
+
+<!-- 8. Próximo passo: uma frase do que acontece agora (merge pode seguir, esperar decisão, ou parar por blocker). -->
+<section class="next">
+  <h2>Próximo passo</h2>
+  <p>{{PROXIMO_PASSO}}</p>
+</section>
+
+<!-- 9. Checagens (obrigatória): testes e CI. Se nenhuma checagem rodou, deixe um único item com o texto "Nenhuma checagem rodou". Não remova esta seção. -->
+<section class="checks">
+  <h2>Checagens</h2>
+  <ul>
+    <li>{{CHECAGEM}}</li>
+  </ul>
+</section>
+
+<!-- Links opcionais da review no GitHub. Se não houver, remova o parágrafo. -->
+<p class="links"><a href="{{REVIEW_URL}}">Ver a review publicada no GitHub</a> · <a href="{{PR_URL}}">Abrir o PR #{{PR_NUMERO}}</a></p>
+<p class="foot">{{DATA}}. Severidades mantidas como a the-judge classificou.</p>
+
+</div>
+</body>
+</html>
