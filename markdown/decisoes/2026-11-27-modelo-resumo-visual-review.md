@@ -3,6 +3,7 @@
 **Data:** 27/11/2026, 23h36 (horário da Bahia)
 **Pedido de:** Elienaldo
 **Executado por:** Mestre de obras
+**Atualização (28/11/2026):** o item 4 (paleta clara) foi substituído pela paleta de fundo preto. Ver `2026-11-28-resumo-review-fundo-preto.md`.
 
 ## Problema
 O resumo visual da review já era gerado pelo Arquiteto depois da the-judge, mas não havia um modelo obrigatório. Cada HTML saía com estrutura e tom diferentes, e a V2 não tinha um padrão para o Arquiteto seguir.
