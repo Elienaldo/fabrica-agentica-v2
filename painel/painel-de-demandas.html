@@ -683,6 +683,28 @@ function localNote(d) {
   return '<p class="local">Escolha registrada só neste painel: “' + esc(d.localResposta) + '”. Não foi enviada ao Arquiteto. O cartão no chat dele continua pendente.</p>';
 }
 
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function wzAnswer(d, i) {
+  d.localSteps = d.localSteps || {};
+  const a = d.localSteps[i];
+  if (!a || typeof a !== 'object') d.localSteps[i] = { sel: [], free: '' };
+  return d.localSteps[i];
+}
+
+function wzFilled(a) {
+  return !!(a && (a.sel.length || a.free.trim()));
+}
+
+function wzResumo(d) {
+  return (d.dec.steps || []).map((s, k) => {
+    const a = wzAnswer(d, k);
+    const parts = (s.options || []).map((o, j) => a.sel.includes(o) ? LETRAS[j] : null).filter(Boolean);
+    if (a.free.trim()) parts.push(a.free.trim());
+    return (k + 1) + ': ' + (parts.length ? parts.join(' + ') : '(sem resposta)');
+  }).join('; ');
+}
+
 function decHtml(d) {
   if (!d.dec) return '';
   const waiting = d.st === 'wait' && !d.localResposta;
@@ -692,16 +714,28 @@ function decHtml(d) {
       + localNote(d) + '</div>';
   }
   if (d.dec.kind === 'multi' && d.st === 'wait') {
-    const answers = d.localSteps || {};
-    const steps = (d.dec.steps || []).map((s, i) =>
-      '<div class="step"><b>' + esc(s.prompt) + '</b><div class="opts">'
-      + (s.options || []).map(o => {
-        const on = answers[i] === o ? ' aria-pressed="true" style="background:var(--tx);color:var(--bg);border-color:var(--tx)"' : '';
-        return '<button type="button" class="opt" data-step="' + i + '" data-opt="' + esc(o) + '"' + on + '>' + esc(o) + '</button>';
-      }).join('')
-      + '</div></div>'
-    ).join('');
-    return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p><div class="steps">' + steps + '</div>' + localNote(d) + '</div>';
+    const steps = d.dec.steps || [];
+    const n = steps.length;
+    const i = Math.min(Math.max(d.localStep || 0, 0), Math.max(n - 1, 0));
+    const s = steps[i] || { prompt: '', options: [] };
+    const a = wzAnswer(d, i);
+    const options = s.options || [];
+    const opts = options.map((o, k) => {
+      const on = a.sel.includes(o);
+      return '<button type="button" class="' + (on ? 'yes' : 'no') + '" data-step="' + i + '" data-opt="' + esc(o) + '" aria-pressed="' + on + '">'
+        + '<span style="font-weight:700;margin-right:6px">' + LETRAS[k] + '</span>' + esc(o) + '</button>';
+    }).join('');
+    const free = '<input type="text" class="no" id="wz-free" data-step="' + i + '" autocomplete="off" style="flex:1 1 100%;color:var(--tx);font:inherit;text-align:left"'
+      + ' placeholder="' + LETRAS[options.length] + ' · Outra resposta: escreva aqui (soma às opções marcadas)" aria-label="Resposta livre" value="' + esc(a.free) + '">';
+    const last = i === n - 1;
+    const nav = (i > 0 ? '<button type="button" class="no" id="wz-back">Voltar</button>' : '')
+      + (!last && wzFilled(a) ? '<button type="button" class="no" id="wz-next">Próxima</button>' : '')
+      + (last ? '<button type="button" class="yes" id="wz-done"' + (wzFilled(a) ? '' : ' hidden') + '>Concluir respostas</button>' : '');
+    return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
+      + (n > 1 ? '<div class="local" id="wz-prog" style="margin:0 0 8px">Pergunta ' + (i + 1) + ' de ' + n + '</div>' : '')
+      + '<div class="step"><b>' + esc(s.prompt) + '</b><div class="ac">' + opts + free + '</div></div>'
+      + (nav ? '<div class="ac" style="margin-top:10px">' + nav + '</div>' : '')
+      + localNote(d) + '</div>';
   }
   const noLabel = d.dec.no || 'Ainda não';
   return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
@@ -743,20 +777,55 @@ function thread() {
   const y = $('#y'), nbtn = $('#n');
   if (y) y.onclick = () => rememberLocal(d, d.dec.yes);
   if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não');
-  T.querySelectorAll('.opt[data-opt]').forEach(btn => {
+  T.querySelectorAll('.dc [data-opt]').forEach(btn => {
     btn.onclick = ev => {
       ev.stopPropagation();
       const i = Number(btn.dataset.step);
-      const step = d.dec.steps[i];
-      d.localSteps = d.localSteps || {};
-      d.localSteps[i] = btn.dataset.opt;
-      const parts = (d.dec.steps || []).map((s, k) => d.localSteps[k] ? (s.prompt + ': ' + d.localSteps[k]) : null).filter(Boolean);
-      d.localResposta = parts.join(' · ');
-      d.choice = d.localResposta;
-      toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
+      const n = (d.dec.steps || []).length;
+      const a = wzAnswer(d, i);
+      const o = btn.dataset.opt;
+      const k = a.sel.indexOf(o);
+      if (k >= 0) a.sel.splice(k, 1);
+      else {
+        a.sel.push(o);
+        if (i < n - 1) d.localStep = i + 1;
+      }
       render();
     };
   });
+  const free = $('#wz-free'), back = $('#wz-back'), done = $('#wz-done');
+  if (free) {
+    free.onclick = ev => ev.stopPropagation();
+    free.oninput = () => {
+      const a = wzAnswer(d, Number(free.dataset.step));
+      a.free = free.value;
+      if (done) done.hidden = !wzFilled(a);
+    };
+    free.onkeydown = ev => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      const i = Number(free.dataset.step);
+      if (i < (d.dec.steps || []).length - 1 && free.value.trim()) {
+        d.localStep = i + 1;
+        render();
+      }
+    };
+  }
+  const next = $('#wz-next');
+  if (next) next.onclick = ev => {
+    ev.stopPropagation();
+    d.localStep = Math.min((d.localStep || 0) + 1, (d.dec.steps || []).length - 1);
+    render();
+  };
+  if (back) back.onclick = ev => {
+    ev.stopPropagation();
+    d.localStep = Math.max((d.localStep || 0) - 1, 0);
+    render();
+  };
+  if (done) done.onclick = ev => {
+    ev.stopPropagation();
+    rememberLocal(d, wzResumo(d));
+  };
   const fm = $('#fm'), inp = $('#tx');
   if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
   if (fm) {
