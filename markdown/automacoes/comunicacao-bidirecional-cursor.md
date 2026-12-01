@@ -8,17 +8,17 @@
 
 - **Ida:** só o Arquiteto lança agentes no Cursor, pela API v1 de agentes (ele usa a ferramenta de agente de nuvem do Cursor, que já tem a chave).
 - **Volta:** o retorno chega ao Arquiteto como **notificação de conclusão do agente de nuvem**, que acorda o próprio Arquiteto. Esse é o canal oficial.
-- **Casamento:** o Arquiteto grava o ID do agente no livro-razão ao lançar e cruza esse ID quando a notificação chega.
+- **Casamento:** o ID do agente devolvido no lançamento fica no próprio histórico do Arquiteto (resultado da ferramenta); quando a notificação chega, ele procura esse ID no próprio histórico e confere o `name` do agente no Cursor. Não há livro-razão gravado (removido em 01/12/2026).
 - **Webhook:** não é usado e não é necessário. A API v1 não tem webhook. Nada no fluxo depende dele.
 
 ## 2. Fluxo completo, passo a passo
 
 1. O Arquiteto resolve o workspace do projeto e confere as regras (skill `arquiteto-operacao-cursor`: modelo com créditos esgotados, política de VM etc.).
 2. O Arquiteto lança o agente no Cursor, informando repositório, título e prompt. O título segue o padrão `slug-fase-request_id`. O prompt manda trabalhar numa branch padronizada com data, por solicitação (`feat/` ou `fix/YYYYMMDD-nome-da-task`), nunca na `main`.
-3. O Cursor devolve o **ID do agente** (`bc-…`). O Arquiteto grava no livro-razão, junto do pedido: `request_id`, slug, fase e **ID do agente**. Sem essa gravação não há casamento.
+3. O Cursor devolve o **ID do agente** (`bc-…`), que fica no próprio histórico do Arquiteto, junto do pedido (`request_id`, slug e fase no `name` do agente). Nada é gravado à parte.
 4. O agente trabalha na VM do Cursor.
 5. Quando o agente termina, o Cursor envia a **notificação de conclusão**, que acorda o Arquiteto (seção 3).
-6. O Arquiteto lê o ID no título e no link, cruza com o livro-razão (seção 4) e, se houver casamento único, segue a fase e avisa o humano quando couber.
+6. O Arquiteto lê o ID no título e no link, cruza com o próprio histórico (seção 4) e, se houver casamento único, segue a fase e avisa o humano quando couber.
 
 Se o ID não casar, vale a seção 5.
 
@@ -54,7 +54,7 @@ A branch `fix/20261103-versao-adega-v1-1` está no remoto, com o commit `44836f8
 
 **O que NÃO vem:**
 
-- slug e `request_id` (só existem no título que o Arquiteto dá ao agente e no livro-razão; não confiar no nome, porque o slug também usa traço);
+- slug e `request_id` (só existem no título que o Arquiteto dá ao agente; não confiar no nome, porque o slug também usa traço);
 - ID do modelo usado;
 - duração da execução;
 - link de PR (o agente não abre PR sem ordem; o aviso de "PR ainda não disponível" é padrão);
@@ -62,15 +62,15 @@ A branch `fix/20261103-versao-adega-v1-1` está no remoto, com o commit `44836f8
 
 ## 4. Como o Arquiteto casa o pedido
 
-1. No lançamento, grava o **ID do agente** no livro-razão, junto do `request_id`.
-2. Quando a notificação chega, extrai o ID (título ou link) e procura **exatamente** esse ID no livro-razão.
+1. No lançamento, o **ID do agente** fica no próprio histórico do Arquiteto, junto do `request_id` (sem livro-razão gravado).
+2. Quando a notificação chega, extrai o ID (título ou link) e procura **exatamente** esse ID no próprio histórico (`SearchTranscripts`, só leitura).
 3. Se achar um único pedido, entrega a esse pedido e só a ele. Nunca casa por nome, slug, branch ou repositório.
 
 ## 5. Pedido órfão (notificação sem casamento)
 
 Regra oficial, seção 9 da skill `arquiteto-operacao-cursor`:
 
-- Se a notificação chegar e o ID do agente não casar com nenhum registro do livro-razão (ID não encontrado ou gravação que falhou no lançamento), o Arquiteto **avisa o humano** com os dados da notificação: branch, commit, arquivos e o link com o ID do agente.
+- Se a notificação chegar e o ID do agente não casar com nenhum lançamento do próprio histórico (ID não encontrado), o Arquiteto **avisa o humano** com os dados da notificação: branch, commit, arquivos e o link com o ID do agente.
 - **Nunca entrega a ninguém sem casamento único.**
 - O **humano identifica o pedido manualmente**, pela branch (padronizada com data por solicitação) ou indo ao repositório.
 - O Arquiteto não tenta adivinhar o pedido por branch ou repositório e não relança nada.
@@ -78,7 +78,7 @@ Regra oficial, seção 9 da skill `arquiteto-operacao-cursor`:
 ## 6. Sem varredura de status
 
 - Na V2 o Arquiteto lança o agente no Cursor e recebe de volta a notificação de conclusão. Não existe varredura de status.
-- Se a notificação não chegar, o humano confere o agente pelo link `https://cursor.com/agents/bc-…`, com o ID gravado no livro-razão.
+- Se a notificação não chegar, o humano confere o agente pelo link `https://cursor.com/agents/bc-…`, com o ID que está no histórico do Arquiteto.
 
 ## 7. Limites conhecidos
 

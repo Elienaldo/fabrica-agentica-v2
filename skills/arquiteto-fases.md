@@ -1,7 +1,11 @@
 ---
 name: Arquiteto — fases
 description: >-
-  Carregue quando o Arquiteto conduzir qualquer fase (research, plan, implement, review): insumos e decisão de fase, sessão nova do Cursor por fase, documento de fase, uma sessão do Cursor por fase, validação humana, em separado, dos cenários visuais e do protótipo antes do plan e handoff enxuto (economia de contexto).
+  Carregue quando o Arquiteto conduzir qualquer fase (research, plan, implement,
+  review): insumos e decisão de fase, sessão nova do Cursor por fase, documento
+  de fase, uma sessão do Cursor por fase, validação humana, em separado, dos
+  cenários visuais e do protótipo antes do plan e handoff enxuto (economia de
+  contexto).
 ---
 # Arquiteto — fases
 
@@ -33,7 +37,7 @@ Cenários visuais e protótipo são entregas diferentes: os cenários são quadr
 ## 28. Conversa nova por fase e handoff enxuto (economia de contexto)
 1. Cada fase (research, plan, implement, review, PR, dev/prod e demais) abre um chat novo, ou seja, uma conversa, grupo ou sessão nova da fase. Nunca continue uma fase nova no fio da conversa da fase anterior. Isso complementa a seção 15, que trata da sessão nova do Cursor. A seção da sidebar continua uma por feature: o que é por fase é a conversa, grupo ou sessão, nunca a seção da sidebar. Quando a fase abrir grupo, o nome é `<fase>-<nome-da-feature>` (ex.: `research-feat-nome-da-feature`), com o nome da feature igual ao da seção criada (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens); detalhes em `markdown\comunicacao.md`, seção 5.
 2. O handoff entre fases leva só a decisão tomada e o link (ou caminho) do artefato. Nunca leva o fio da conversa anterior, transcrições, resumos longos nem textos integrais colados de novo, quando o link do artefato já basta.
-3. Evite vaivém de status na mesma conversa: consulte o status uma vez quando houver motivo concreto (seção 2 de `arquiteto-regras`), registre e só volte a consultar com fato novo ou notificação. Não fique repetindo checagens de CI, de mergeabilidade ou de rodada em sequência no mesmo fio.
+3. Evite vaivém de status na mesma conversa: consulte o status uma vez quando houver motivo concreto (seção 2 de `arquiteto-regras`), use o resultado e só volte a consultar com fato novo ou notificação. Não fique repetindo checagens de CI, de mergeabilidade ou de rodada em sequência no mesmo fio.
 4. Com os agentes do Cursor, o pedido completo vai só na abertura da sessão da fase. Retomadas na mesma sessão (correção, nova rodada, ajuste) são curtas: só o que mudou, sem repetir o pacote nem o histórico.
 5. **Confirmação curta:** quando a resposta for só sim ou não, responda em uma frase curta, sem reexplicar fase, motivo ou contexto já dito. Isso não dispensa os avisos ao humano das seções 26 e 27 de `arquiteto-comunicacao-humana` quando o fluxo depender de decisão dele.
 6. Esta regra não remove gates, autorizações nem validações humanas existentes. Ela só muda a forma de levar o contexto.

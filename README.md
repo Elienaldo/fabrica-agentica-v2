@@ -24,14 +24,14 @@ Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 7. [Padrões](#7-padrões)
 8. [Estrutura de pastas](#8-estrutura-de-pastas)
 9. [Onde vive cada coisa](#9-onde-vive-cada-coisa)
-10. [Painel de demandas](#10-painel-de-demandas)
+10. [Painel de demandas (desativado)](#10-painel-de-demandas-desativado)
 
 ## 1. Bots
 
 | Bot | Tipo | Função |
 | --- | --- | --- |
-| **Bootstrapper** | Permanente (porta de entrada) | Recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção, confere a seção, cria o Arquiteto dentro dela e sai de cena. Também repassa o aviso do webhook de criação ao humano e, no fim da feature, recebe o handoff de encerramento do Arquiteto, valida as travas e roda `destruir-secao-api.py` inteiro (Arquiteto, seção e grupos), que no passo final apaga o arquivo de estado da seção. Não classifica e não fala com o Cursor. Ficha: `markdown/modelos/bootstrapper.md`. Skills: `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e `bootstrapper-encerramento`. |
-| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). Registra cada mudança de fase e cada pergunta ao humano no arquivo de estado da seção (regra 32). É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 6 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
+| **Bootstrapper** | Permanente (porta de entrada) | Recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção, confere a seção, cria o Arquiteto dentro dela e sai de cena. Também repassa o aviso do webhook de criação ao humano e, no fim da feature, recebe o handoff de encerramento do Arquiteto, valida as travas e roda `destruir-secao-api.py` inteiro (Arquiteto, seção e grupos). Não grava registro de conversa nem de evento. Não classifica e não fala com o Cursor. Ficha: `markdown/modelos/bootstrapper.md`. Skills: `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e `bootstrapper-encerramento`. |
+| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). Não grava registro de conversa nem de evento: sem arquivo de estado (regra 32 removida em 01/12/2026), sem livro-razão, sem log. É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 6 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
 | **Âncora V2** | Permanente, de apoio | Não participa da feature. O script de criação usa o Âncora V2 para abrir a seção nova e depois o devolve à seção Fábrica Agêntica V2. |
 
 **Bootstrapper com dois papéis, por design:** (1) dar a partida de cada feature — criar o nome, a seção e o Arquiteto — e sair de cena; (2) encerrar a feature (validar o handoff do Arquiteto e rodar a destruição). O encerramento fica com o Bootstrapper porque ele é fixo e permanente: o Arquiteto é excluído nessa mesma execução e não pode encerrar a própria feature. Ele também repassa ao humano o aviso do webhook de criação.
@@ -84,11 +84,11 @@ flowchart LR
 
 ## 5. Destruição da feature
 
-- Quem roda: o **Bootstrapper**, depois do handoff de encerramento do Arquiteto (nome da feature, id da seção, id do Arquiteto, ids e nomes dos grupos, texto e hora da autorização humana e o ponteiro `autorizacao_ref` da autorização do humano: conversa, posição e hora ISO, da mensagem digitada ou do cartão de pergunta respondido); esse handoff já traz a autorização do humano e o Bootstrapper o executa sem pedir a confirmação de novo, se passar nas travas (remetente = Arquiteto da seção, dry-run, ponteiro conferido no histórico do Arquiteto, sem divergência). Fora do handoff, ou com divergência, ele para e confirma direto com o humano (alvo e alcance). A autorização repassada por outro bot não vale como aprovação. O Arquiteto só avisa e não exclui nada, nem a si mesmo. Merge ou fim da feature, sozinhos, não autorizam.
+- Quem roda: o **Bootstrapper**, depois do handoff de encerramento do Arquiteto (nome da feature, id da seção, id do Arquiteto, ids e nomes dos grupos, texto e hora da autorização humana e o ponteiro `autorizacao_ref` da autorização do humano: conversa, posição e hora ISO, da mensagem digitada ou do cartão de pergunta respondido); esse handoff já traz a autorização do humano e o Bootstrapper o executa sem pedir a confirmação de novo, se passar nas travas (remetente = Arquiteto da seção, dry-run, ponteiro conferido no histórico do Arquiteto, sem divergência). Fora do handoff, ou com divergência, ele para e confirma direto com o humano (alvo e alcance). A autorização repassada por outro bot não vale como aprovação. O Arquiteto só avisa e não exclui nada, nem a si mesmo. Merge ou fim da feature, sozinhos, não autorizam. No cartão respondido no chat do próprio Arquiteto, a janela de 5 minutos não se aplica: a hora gravada é a do envio do cartão, e responder horas ou dias depois não invalida a autorização. Decisão: `markdown/decisoes/2026-12-01-cartao-tardio-encerramento.md`.
 - Como o Bootstrapper processa o aviso: valida a seção por `ListSections` e pelo dry-run, só pergunta ao humano se houver divergência, roda com `--api-real --executar` e as confirmações exatas e reporta o resultado (skill `bootstrapper-encerramento`).
 - Script: `scripts/destruir-secao-api.py`, com `grokbot_api_client.py` e `destruir-secao-config.json` (rota única: API interna; bot, seção e grupos validados no bloco `api_interna`).
 - Ordem, em uma passagem: Arquiteto (etapa 4), seção (etapa 5) e grupos `<fase>-<feature>` (etapa 6, só com `--confirmar-grupos`).
-- Passo final, no mesmo script: só depois do sucesso confirmado do Arquiteto e da seção, apaga o arquivo de estado da seção (`Fabrica-Agentica-estado\<id-da-seção>.jsonl`, fora do Git), sem histórico; só aquele caminho exato. Sem arquivo, registra e segue; falha na exclusão do Arquiteto ou da seção preserva o arquivo. Decisão: `markdown/decisoes/2026-12-01-encerramento-apaga-arquivo-estado.md`.
+- Sem registros (desde 01/12/2026): o script não apaga nem grava arquivo de estado da seção e não grava log em disco; o resultado sai só no JSON do terminal. O passo que apagava o arquivo de estado foi removido. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
 - Bots protegidos: o cliente da API (`FIXOS_POR_ID` em `scripts/grokbot_api_client.py`) recusa excluir três: Âncora V2 (`3aa31f55…`), Mestre de obras (`c48d6f40…`) e Bootstrapper (`f99cfa31…`); o script de destruição, no plano, bloqueia o Bootstrapper. Seções protegidas: Fábrica Agêntica V2, Fábrica Agêntica e Uso Pessoal.
 - Sem `--executar` o script só planeja (dry-run).
 - Contratos: `contratos/contrato-destruicao-api-interna.md` e `contratos/contrato-webhook-destruicao.md`. Desenho: `excalidraw/destruicao-api-interna.excalidraw`.
@@ -102,9 +102,10 @@ flowchart LR
 | Rotina do Bootstrapper | "Fábrica V2 — bloqueio criação" |
 | Variáveis | `FABRICA_V2_CRIACAO_WEBHOOK_URL` / `_KEY` |
 
-- As rotinas só registram e avisam o humano. Não criam, não executam, não corrigem e não acionam outro bot.
+- As rotinas só avisam o humano. Não criam, não executam, não corrigem e não acionam outro bot.
 - O script de criação lê as variáveis de ambiente da tabela acima. Só enxergam as variáveis em terminais abertos depois da gravação.
 - Uma tentativa, sem retry. HTTP 200 não prova que o humano leu.
+- O script de criação não grava log nem relatório em disco (desde 01/12/2026): o relatório do companion vai para um arquivo temporário, lido e apagado na hora; o resultado sai só no JSON do terminal.
 - A destruição não envia webhook (desde 17/11/2026): o Bootstrapper roda o script, lê o resultado (`needs_human_notification`, `erro`, `motivos_aviso_humano`) e avisa o humano. `scripts/notificacao_bootstrapper.py`, as variáveis `FABRICA_V2_WEBHOOK_URL` / `_KEY` e a rotina "Fábrica V2 — bloqueio destruição" ficam sem uso.
 - Testes puros (sem rede): `scripts/test_notificacao_criacao_v2.py`, `scripts/test_notificacao_bootstrapper.py` e `scripts/test_destruir_secao_api.py`.
 
@@ -113,7 +114,7 @@ flowchart LR
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
 - **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
 - **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o link do artefato.
-- **Regra 32:** o Arquiteto acrescenta, no mesmo turno, uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`; seção nova cria o arquivo na primeira linha): `pergunta-aberta` (com `aguardando` `true`, a pergunta exata e as opções) quando pergunta algo ao humano que bloqueia o fluxo, `pergunta-respondida` (com `aguardando` `false` e o texto exato da pergunta respondida) quando o humano responde no chat ou pelo painel, e `fase-mudou` ao mudar de fase. Alimenta o painel de demandas pelo serviço local em `127.0.0.1:8790`. Decisão: `markdown/decisoes/2026-12-01-estado-pergunta-respondida.md`.
+- **Sem registros (regra 32 removida em 01/12/2026):** o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento: sem arquivo de estado por seção, sem respostas do painel, sem livro-razão nem índice de branches, sem log nem anotação automática. A fonte é o próprio histórico do chat (ler não é gravar), o Cursor e o repositório. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.
 
@@ -137,7 +138,7 @@ Fabrica-Agentica-V2/
 │   ├── automacoes/            # comunicacao-bidirecional-cursor.md
 │   ├── decisoes/              # registro das decisões, por data
 │   └── comunicacao.md
-├── painel/
+├── painel/                     # DESATIVADO desde 01/12/2026: código mantido, serviço parado, sem uso
 │   ├── painel-de-demandas.html          # painel real (Atualizar chama 127.0.0.1:8790)
 │   ├── painel-de-demandas-simulado.html # painel simulado, com dados de exemplo
 │   ├── img/                             # capturas do painel
@@ -158,13 +159,14 @@ Fabrica-Agentica-V2/
 | Visão geral e regras comuns | `markdown/modelos/fábrica-agêntica-v2.md` |
 | Scripts, config e testes | `scripts/` |
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
-| Painel de demandas | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado) |
-| Arquivos de estado das seções (regra 32) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git |
-| Respostas dos cartões enviadas pelo painel | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\respostas\<id-da-seção>\<data-hora>.json`, fora do Git |
-| Aviso da resposta ao Arquiteto | webhook assinado (`X-Painel-Signature`, HMAC-SHA256) da rotina do Mestre de obras, que repassa por mensagem entre agentes só ao Arquiteto da seção. URL e segredo nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` / `_KEY`, nunca no Git |
+| Painel de demandas (desativado desde 01/12/2026) | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado), só como histórico |
+| Arquivos de estado e respostas antigos (sem uso desde 01/12/2026) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git; ficaram como estavam e nada novo é gravado |
+| Aviso da resposta ao Arquiteto (sem uso desde 01/12/2026) | webhook assinado (`X-Painel-Signature`, HMAC-SHA256) da rotina do Mestre de obras, que repassa por mensagem entre agentes só ao Arquiteto da seção. URL e segredo nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` / `_KEY`, nunca no Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 
-## 10. Painel de demandas
+## 10. Painel de demandas (desativado)
+
+> **Desativado desde 01/12/2026, a pedido do Elienaldo.** O serviço em `127.0.0.1:8790` foi parado e não sobe sozinho (não há atalho, tarefa agendada nem entrada de inicialização apontando para ele). O Arquiteto não grava mais arquivo de estado, e nenhuma resposta passa pelo painel. Os arquivos do painel ficam no repositório só como histórico: o código não foi apagado sem decisão. Não rode `painel/servico/iniciar-painel.cmd`. O texto abaixo descreve o funcionamento anterior. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
 
 Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](painel/painel-de-demandas.html). A versão simulada, com dados de exemplo, fica em [`painel/painel-de-demandas-simulado.html`](painel/painel-de-demandas-simulado.html).
 

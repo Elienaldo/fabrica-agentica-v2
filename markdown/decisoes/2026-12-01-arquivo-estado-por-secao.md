@@ -3,6 +3,7 @@
 **Data:** 01/12/2026, ~00:03 (horário da Bahia)
 **Pedido de:** Elienaldo (por voz)
 **Executado por:** Mestre de obras
+**Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 
 ## Problema
 O painel de demandas precisa refletir a fase e as pendências de cada seção sem gastar uma rodada de bot a cada clique em Atualizar. O Arquiteto já está no turno quando a fase muda ou quando abre (e quando o humano responde) uma pergunta ou decisão.

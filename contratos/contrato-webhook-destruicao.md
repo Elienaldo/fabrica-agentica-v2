@@ -15,7 +15,7 @@ py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\destruir-secao-ap
 - **Somente o Bootstrapper** (por ID ou nome exato). Se aparecer no alvo, o script para antes de excluir qualquer coisa.
 
 ## Saída
-- JSON no terminal e linha no log `scripts\logs\destruir-secao-api.jsonl`, com `status`, `erro`, `stage`, `needs_human_notification` e `motivos_aviso_humano`.
+- JSON só no terminal (sem log em disco desde 01/12/2026), com `status`, `erro`, `stage`, `needs_human_notification` e `motivos_aviso_humano`.
 - Exit: 0 sucesso ou dry-run; 2 bloqueio; 1 falha.
 
 ## Aviso ao humano (sem webhook)

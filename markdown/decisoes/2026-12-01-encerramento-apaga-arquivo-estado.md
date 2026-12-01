@@ -3,6 +3,7 @@
 **Data:** 01/12/2026, 00:04 (horário da Bahia)
 **Pedido de:** Elienaldo (por voz)
 **Executado por:** Mestre de obras
+**Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 **Complementa:** `2026-11-17-encerramento-feature-bootstrapper.md` (a cadeia de exclusão continua igual) e a regra §32 de `arquiteto-regras` (arquivo de estado por seção).
 
 ## Problema

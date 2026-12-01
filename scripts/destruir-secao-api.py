@@ -56,6 +56,8 @@ api_interna.room_delete. A exclusão de grupos (room_delete, via DeleteGrokBotAg
 {id: <id do room>}) foi validada em 13/11/2026 às 19:39 (Bahia), conforme
 contrato-destruicao-api-interna.md, seção "Etapa 6 — grupos da feature". A
 exclusão real de grupos exige autorização humana e --confirmar-grupos.
+Sem registros (01/12/2026, pedido do Elienaldo): o script não grava log em disco e não
+apaga nem grava arquivo de estado da seção; o resultado sai só no JSON do terminal.
 """
 from __future__ import annotations
 
@@ -65,7 +67,6 @@ import sys
 import unicodedata
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Set, Tuple
 
@@ -141,10 +142,6 @@ def norm_nome(value: str) -> str:
     text = unicodedata.normalize("NFD", text)
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
     return " ".join(text.split())
-
-
-def agora_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
 
 
 @dataclass
@@ -519,35 +516,6 @@ def etapa6_excluir_grupos_da_feature(client: GrokBotClient, plano: Sequence[Dict
     return {"removed": removed, "failed": failed}
 
 
-SECRET_KEYS = (
-    "token", "cookie", "header", "authorization", "secret", "password",
-    "set-cookie", "access_token", "refresh_token",
-)
-
-
-def sanitizar_log(payload: Dict[str, Any]) -> Dict[str, Any]:
-    def clean(value: Any) -> Any:
-        if isinstance(value, dict):
-            return {
-                k: ("[redacted]" if any(s in k.lower() for s in SECRET_KEYS) else clean(v))
-                for k, v in value.items()
-            }
-        if isinstance(value, list):
-            return [clean(v) for v in value]
-        return value
-
-    return clean(payload)
-
-
-def escrever_log(log_dir: Path, record: Dict[str, Any]) -> Path:
-    log_dir.mkdir(parents=True, exist_ok=True)
-    path = log_dir / "destruir-secao-api.jsonl"
-    line = json.dumps(sanitizar_log(record), ensure_ascii=False, separators=(",", ":"))
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write(line + "\n")
-    return path
-
-
 def montar_resultado(
     *,
     status: str,
@@ -560,7 +528,6 @@ def montar_resultado(
     removed: Optional[List[str]] = None,
     failed: Optional[List[Dict[str, str]]] = None,
     secao_excluida: bool = False,
-    log_path: Optional[str] = None,
     grupos: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     alvos = []
@@ -575,7 +542,7 @@ def montar_resultado(
         ids_na_secao = []
         orfaos = []
         protegidos = []
-    # Aviso ao humano (mecanismo existente: needs_human_notification no resultado/log,
+    # Aviso ao humano (mecanismo existente: needs_human_notification no resultado,
     # lido pelo Bootstrapper, que chama o script). Bloqueio/falha, Arquiteto não resolvido na seção
     # (grupos.arquiteto_fixo sem id) e grupos recusados/pendentes ligam o aviso.
     g = grupos or {}
@@ -606,7 +573,6 @@ def montar_resultado(
         "grupos": grupos or {"plano": [], "recusados": [], "removed": [], "failed": [], "pendentes": []},
         "needs_human_notification": bool(motivos_aviso),
         "motivos_aviso_humano": motivos_aviso,
-        "log_path": log_path,
     }
 
 
@@ -617,7 +583,6 @@ def executar(
     executar_real: bool,
     confirmar_exclusao: Optional[str],
     confirmar_bots: Optional[Sequence[str]],
-    log_dir: Optional[Path],
     execution_id: Optional[str] = None,
     confirmar_grupos: Optional[Sequence[Tuple[str, str]]] = None,
     liberacao_grupos: Optional[Callable[[], Tuple[bool, str]]] = None,
@@ -637,9 +602,6 @@ def executar(
             stage=kwargs.pop("stage", stage),
             **kwargs,
         )
-        if log_dir is not None:
-            path = escrever_log(log_dir, {"timestamp": agora_iso(), **result})
-            result["log_path"] = str(path)
         return result
 
     if not secao_id:
@@ -804,90 +766,6 @@ def executar(
     )
 
 
-# Passo final da cadeia (01/12/2026, aprovado pelo Elienaldo às 00:04 Bahia): depois que o
-# Arquiteto (etapa 4) e a seção (etapa 5) foram excluídos com sucesso, apaga o arquivo de
-# estado da seção (arquiteto-regras §32): <PASTA_ESTADO>\<id-da-seção>.jsonl. Sem histórico.
-# Acréscimo puro: executar() acima não muda; este invólucro roda depois dela, no fim da cadeia.
-# Só apaga aquele caminho exato: id no padrão section-..., caminho resolvido dentro de
-# PASTA_ESTADO, sem curingas. Sem arquivo: registra "não havia arquivo de estado" e segue.
-# Falha da exclusão do Arquiteto ou da seção (ou dry-run): o arquivo é preservado.
-PASTA_ESTADO = Path(r"C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado")
-
-
-def etapa_final_apagar_arquivo_estado(secao_id: str, pasta_estado: Optional[Path] = None) -> Dict[str, Any]:
-    import os
-    import re
-
-    pasta = Path(pasta_estado) if pasta_estado is not None else PASTA_ESTADO
-    sid = nfc_strip(secao_id or "")
-    saida: Dict[str, Any] = {"executado": True, "secao_id": sid, "caminho": None,
-                             "apagado": False, "resultado": "", "erro": ""}
-    if not re.fullmatch(r"section-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", sid) or len(sid) > 128:
-        saida.update(resultado="recusado", erro=f"id de seção fora do padrão section-...: {sid!r}")
-        return saida
-    try:
-        base = pasta.resolve()
-        alvo = (pasta / f"{sid}.jsonl").resolve()
-    except Exception as exc:
-        saida.update(resultado="recusado", erro=f"caminho do arquivo de estado não resolvido: {exc}")
-        return saida
-    saida["caminho"] = str(alvo)
-    if alvo.parent != base or alvo.name != f"{sid}.jsonl":
-        saida.update(resultado="recusado", erro="caminho resolvido fora da pasta do arquivo de estado")
-        return saida
-    if not os.path.lexists(alvo):
-        saida["resultado"] = "não havia arquivo de estado"
-        return saida
-    if alvo.is_symlink() or not alvo.is_file():
-        saida.update(resultado="recusado", erro="o caminho do arquivo de estado não é um arquivo comum")
-        return saida
-    try:
-        alvo.unlink()
-    except Exception as exc:
-        saida.update(resultado="falha", erro=f"arquivo de estado não apagado: {exc}")
-        return saida
-    saida.update(apagado=True, resultado="arquivo de estado apagado")
-    return saida
-
-
-_executar_cadeia = executar
-
-
-def executar(**kwargs: Any) -> Dict[str, Any]:  # noqa: F811 (acréscimo: passo final da cadeia)
-    pasta_estado = kwargs.pop("pasta_estado", None)
-    result = _executar_cadeia(**kwargs)
-    arq_id = ((result.get("grupos") or {}).get("arquiteto_fixo") or {}).get("id")
-    removidos = {norm_id(x) for x in result.get("removed") or []}
-    cadeia_ok = (
-        result.get("dry_run") is False
-        and result.get("secao_excluida") is True
-        and not result.get("failed")
-        and bool(arq_id)
-        and norm_id(arq_id) in removidos
-    )
-    if not cadeia_ok:
-        result["arquivo_estado"] = {"executado": False, "apagado": False,
-                                    "resultado": "preservado: exclusão do Arquiteto e da seção não concluída com sucesso"
-                                    if result.get("dry_run") is False else "não executado (dry-run)"}
-        return result
-    sid_resultado = nfc_strip((result.get("secao") or {}).get("id") or "")
-    if sid_resultado != nfc_strip(kwargs.get("secao_id") or ""):
-        estado = {"executado": True, "apagado": False, "resultado": "recusado",
-                  "erro": "id da seção do resultado difere de --secao-id"}
-    else:
-        estado = etapa_final_apagar_arquivo_estado(sid_resultado, pasta_estado)
-    result["arquivo_estado"] = estado
-    if estado.get("erro"):
-        motivo = "arquivo de estado: " + estado["erro"]
-        result["motivos_aviso_humano"] = list(result.get("motivos_aviso_humano") or []) + [motivo]
-        result["needs_human_notification"] = True
-    log_dir = kwargs.get("log_dir")
-    if log_dir is not None:
-        escrever_log(Path(log_dir), {"timestamp": agora_iso(), "execution_id": result.get("execution_id"),
-                                     "stage": "apagar-arquivo-estado", "arquivo_estado": estado})
-    return result
-
-
 def codigo_saida(result: Dict[str, Any]) -> int:
     status = result.get("status")
     if status in {"sucesso", "dry-run"}:
@@ -944,11 +822,6 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Config com o bloco api_interna (padrão: destruir-secao-config.json ao lado do script).",
     )
-    parser.add_argument(
-        "--log-dir",
-        default=None,
-        help="Pasta de log JSONL, sem segredos. Padrão: logs/ ao lado deste script.",
-    )
     return parser
 
 
@@ -966,11 +839,7 @@ def build_client(args: argparse.Namespace) -> GrokBotClient:
     return RefusedRealApiClient()
 
 
-def default_log_dir() -> Path:
-    return Path(__file__).resolve().parent / "logs"
-
-
-def emitir_resultado(result: Dict[str, Any], log_dir: Optional[Path]) -> int:
+def emitir_resultado(result: Dict[str, Any]) -> int:
     code = codigo_saida(result)
     json.dump(result, sys.stdout, ensure_ascii=False, indent=2)
     sys.stdout.write("\n")
@@ -985,7 +854,6 @@ def main(argv: Optional[Sequence[str]] = None, client: Optional[GrokBotClient] =
             pass
     parser = build_parser()
     args = parser.parse_args(argv)
-    log_dir = Path(args.log_dir) if args.log_dir else default_log_dir()
     if client is None and getattr(args, "api_real", False) and args.executar:
         motivos = []
         caps = CAPACIDADES_BASE + (("room_delete",) if args.confirmar_grupos is not None else ())
@@ -1002,8 +870,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Optional[GrokBotClient] =
                 dry_run=False,
                 stage="preflight",
             )
-            result["log_path"] = str(escrever_log(log_dir, {"timestamp": agora_iso(), **result}))
-            return emitir_resultado(result, log_dir)
+            return emitir_resultado(result)
     used_client = client if client is not None else build_client(args)
     if args.confirmar_bots is not None:
         confirm_bots = parse_lista_bots(args.confirmar_bots)
@@ -1016,8 +883,7 @@ def main(argv: Optional[Sequence[str]] = None, client: Optional[GrokBotClient] =
     except ValueError as exc:
         result = montar_resultado(status="bloqueado", erro=str(exc), execution_id=str(uuid.uuid4()),
                                   secao_id=nfc_strip(args.secao_id), dry_run=not args.executar, stage="preflight")
-        result["log_path"] = str(escrever_log(log_dir, {"timestamp": agora_iso(), **result}))
-        return emitir_resultado(result, log_dir)
+        return emitir_resultado(result)
     cfg_path = Path(args.config) if args.config else None
     result = executar(
         secao_id=args.secao_id,
@@ -1025,12 +891,11 @@ def main(argv: Optional[Sequence[str]] = None, client: Optional[GrokBotClient] =
         executar_real=bool(args.executar),
         confirmar_exclusao=args.confirmar_exclusao,
         confirmar_bots=confirm_bots,
-        log_dir=log_dir,
         confirmar_grupos=confirm_grupos,
         liberacao_grupos=(lambda: liberacao_api_interna(cfg_path, "room_delete"))
         if getattr(args, "api_real", False) else None,
     )
-    return emitir_resultado(result, log_dir)
+    return emitir_resultado(result)
 
 
 if __name__ == "__main__":

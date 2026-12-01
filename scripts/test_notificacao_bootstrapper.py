@@ -154,12 +154,11 @@ class IntegracaoDestruicaoTest(unittest.TestCase):
     """Desde 17/11/2026 o chamador do script é o Bootstrapper: o script não envia aviso por webhook."""
 
     def rodar(self, argv, client=None):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = io.StringIO()
-            with redirect_stdout(out):
-                code = api.main(argv + ["--log-dir", tmp], client=client)
-            log = (Path(tmp) / "destruir-secao-api.jsonl").read_text(encoding="utf-8").splitlines()
-        return code, json.loads(out.getvalue()), [json.loads(x) for x in log]
+        # Desde 01/12/2026 o script não grava log em disco: o resultado é só o JSON do terminal.
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = api.main(argv, client=client)
+        return code, json.loads(out.getvalue())
 
     def test_bloqueio_preflight_nao_envia_aviso_e_preserva_exit(self):
         with tempfile.TemporaryDirectory() as cfgdir:
@@ -167,7 +166,7 @@ class IntegracaoDestruicaoTest(unittest.TestCase):
             cfg.write_text("{}", encoding="utf-8")
             with mock.patch.object(nb, "notify_bloqueio_inicial", side_effect=AssertionError("não deve enviar")), \
                     mock.patch.object(nb, "_post", side_effect=AssertionError("não deve enviar")):
-                code, out, log = self.rodar(["--secao-id", "section-x", "--api-real", "--executar",
+                code, out = self.rodar(["--secao-id", "section-x", "--api-real", "--executar",
                                              "--confirmar-exclusao", "section-x", "--confirmar-bots", "a",
                                              "--config", str(cfg)])
         self.assertEqual(code, 2)
@@ -175,11 +174,11 @@ class IntegracaoDestruicaoTest(unittest.TestCase):
         self.assertTrue(out["erro"].startswith("rota API não liberada"))
         self.assertTrue(out["needs_human_notification"])
         self.assertNotIn("notification", out)
-        self.assertFalse(any("notification" in r for r in log))
+        self.assertNotIn("log_path", out)
 
     def test_bloqueio_preflight_em_executar_sem_aviso(self):
         with mock.patch.object(nb, "notify_bloqueio_inicial", side_effect=AssertionError("não deve enviar")):
-            code, out, log = self.rodar(["--secao-id", " "], client=object())
+            code, out = self.rodar(["--secao-id", " "], client=object())
         self.assertEqual(code, 2)
         self.assertEqual(out["stage"], "preflight")
         self.assertNotIn("notification", out)
@@ -197,7 +196,7 @@ class IntegracaoDestruicaoTest(unittest.TestCase):
             out = io.StringIO()
             with mock.patch.object(nb, "notify_bloqueio_inicial", side_effect=AssertionError("não deve enviar")), \
                     redirect_stdout(out):
-                self.assertEqual(api.emitir_resultado(dict(r), None), code)
+                self.assertEqual(api.emitir_resultado(dict(r)), code)
             self.assertNotIn("notification", json.loads(out.getvalue()))
 
 if __name__ == "__main__":

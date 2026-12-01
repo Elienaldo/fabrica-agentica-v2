@@ -52,7 +52,7 @@ Toda fase nova (research, plan, implement e review) começa com o Arquiteto soli
 
 Esta regra vale somente para a fase de research. Não é uma nova rotina, webhook ou serviço.
 
-O Arquiteto registra no documento/estado da demanda a matriz de TODAS as objeções: ID/descrição, resposta, evidências/limites, decisão ou estado pendente/resolvida e motivo. Nenhuma objeção sem resposta registrada pode avançar; critérios de aceite futuros não são resultados já verificados.
+O Arquiteto registra no documento da demanda (artefato da research) a matriz de TODAS as objeções: ID/descrição, resposta, evidências/limites, decisão ou estado pendente/resolvida e motivo. Nenhuma objeção sem resposta registrada pode avançar; critérios de aceite futuros não são resultados já verificados.
 
 Escolha que o Arquiteto não consegue resolver com a evidência disponível vai ao humano, com as opções. A decisão humana é registrada na matriz e refletida nos insumos, sem baixar automaticamente as objeções restantes. A síntese segue a execução/skill prevista para a fase. Uma abertura por pedido/versão de insumos, sem duplicação ou laços.
 

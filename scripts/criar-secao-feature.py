@@ -1,11 +1,18 @@
-"""Launcher local: não usa API do app; o companion executa UIA Windows."""
+"""Launcher local: não usa API do app; o companion executa UIA Windows.
+
+Sem registros (01/12/2026, pedido do Elienaldo): não grava log nem relatório em disco.
+O relatório do companion vai para um arquivo temporário, lido e apagado na hora;
+o resultado sai só no JSON do terminal.
+"""
 from __future__ import annotations
 import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 import uuid
 from notificacao_criacao_v2 import notify_creation
@@ -38,7 +45,7 @@ class CreationParser(argparse.ArgumentParser):
         raise CommandLineError(message)
 
 
-def finish(report: dict, code: int, execution_id: str, root: Path) -> int:
+def finish(report: dict, code: int, execution_id: str) -> int:
     report['execution_id'] = execution_id
     report['exit_code'] = code
     try:
@@ -47,14 +54,6 @@ def finish(report: dict, code: int, execution_id: str, root: Path) -> int:
         notice = {'status':'notifier_error', 'delivery_confirmed':False, 'error_type':type(error).__name__}
         report['notification'] = notice
     report['needs_human_notification'] = code != 0 or notice.get('status') != 'http_accepted'
-    try:
-        logs = root/'logs'
-        logs.mkdir(exist_ok=True)
-        path = logs/(execution_id+'-final.json')
-        report['final_report_path'] = str(path)
-        path.write_text(json.dumps(report, ensure_ascii=False), encoding='utf-8')
-    except OSError:
-        report['final_report_saved'] = False
     print(json.dumps(report, ensure_ascii=False))
     return code
 
@@ -81,41 +80,42 @@ def main(argv: list[str] | None = None) -> int:
         powershell = Path(os.environ.get('SystemRoot', r'C:\Windows'))/'System32/WindowsPowerShell/v1.0/powershell.exe'
         if not companion.is_file() or not powershell.is_file():
             raise RuntimeError('Companion .ps1 ou Windows PowerShell ausente.')
-        logs = root/'logs'
-        logs.mkdir(exist_ok=True)
-        result_path = logs/(execution_id+'.json')
+        tmp_dir = Path(tempfile.mkdtemp(prefix='criar-secao-'))
+        result_path = tmp_dir/'resultado.json'
         command = [str(powershell), '-NoLogo', '-NoProfile', '-NonInteractive', '-File', str(companion), '-FeatureName', name, '-ResultPath', str(result_path)]
         try:
-            completed = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=90, check=False)
-        except subprocess.TimeoutExpired:
-            report.update(read_report(result_path))
-            report.update(status='ABORTADO_TIMEOUT', position_current_uncertain=True,
-                          message='Companion de diagnóstico encerrado após 90s; app não é terminado. Conferir UI, não repetir automaticamente.', result_path=str(result_path))
-            return finish(report, 124, execution_id, root)
-        except KeyboardInterrupt:
-            report.update(read_report(result_path))
-            report.update(status='INTERROMPIDO', position_current_uncertain=True,
-                          message='Interrupção humana; companion encerrado pelo subprocess, sem rollback. Conferir UI antes de repetir.', result_path=str(result_path))
-            return finish(report, 130, execution_id, root)
-        saved = read_report(result_path)
+            try:
+                completed = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=90, check=False)
+            except subprocess.TimeoutExpired:
+                report.update(read_report(result_path))
+                report.update(status='ABORTADO_TIMEOUT', position_current_uncertain=True,
+                              message='Companion de diagnóstico encerrado após 90s; app não é terminado. Conferir UI, não repetir automaticamente.')
+                return finish(report, 124, execution_id)
+            except KeyboardInterrupt:
+                report.update(read_report(result_path))
+                report.update(status='INTERROMPIDO', position_current_uncertain=True,
+                              message='Interrupção humana; companion encerrado pelo subprocess, sem rollback. Conferir UI antes de repetir.')
+                return finish(report, 130, execution_id)
+            saved = read_report(result_path)
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
         if not saved:
             raise RuntimeError('Companion não produziu relatório válido; possível policy bloqueada. Não usar ExecutionPolicy Bypass. stderr: '+completed.stderr[-1600:])
         report.update(saved)
-        report['result_path'] = str(result_path)
         if completed.returncode != 0 or report.get('status') != 'CONCLUIDO':
             if report.get('status') == 'CONCLUIDO':
                 report['companion_status'] = 'CONCLUIDO'
                 report['status'] = 'ABORTADO_COMPANION'
             if not report.get('message'):
                 report['message'] = 'Companion retornou código '+str(completed.returncode)+'; resultado não confirmado como concluído.'
-            return finish(report, 3, execution_id, root)
-        return finish(report, 0, execution_id, root)
+            return finish(report, 3, execution_id)
+        return finish(report, 0, execution_id)
     except CommandLineError as error:
         report.update(status='ABORTADO_ARGUMENTOS', message=str(error))
-        return finish(report, 2, execution_id, root)
+        return finish(report, 2, execution_id)
     except Exception as error:
         report.update(status='ABORTADO', message=str(error))
-        return finish(report, 3, execution_id, root)
+        return finish(report, 3, execution_id)
 
 
 if __name__ == '__main__':

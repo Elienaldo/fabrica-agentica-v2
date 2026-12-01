@@ -16,14 +16,14 @@ py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\criar-secao-featu
 - Devolve `section_id=null`. Só depois de sucesso confirmado (exit 0 e status `CONCLUIDO`) o Bootstrapper busca o ID real da seção (`ListSections`) e cria o Arquiteto nela.
 
 ## Saída
-- JSON no terminal e em `scripts\logs\criar-secao-<uuid>-final.json`, com `execution_id`, `section_name`, `section_id`, `status`, `exit_code`, `notification` e `needs_human_notification`.
+- JSON só no terminal (sem log nem relatório em disco desde 01/12/2026; o relatório do companion vai para um arquivo temporário, lido e apagado na hora), com `execution_id`, `section_name`, `section_id`, `status`, `exit_code`, `notification` e `needs_human_notification`.
 - Exit: 0 sucesso; 2 argumentos inválidos; 3 falha; 124 timeout; 130 interrupção.
 - Em falha, conferir o estado antes de repetir: a seção pode ter sido criada pela metade.
 
 ## Aviso por webhook (sempre ao terminar)
 - **Quando envia:** sempre que o script termina, com sucesso ou com falha (inclusive timeout e interrupção), desde que haja nome de seção válido. Sem nome válido: `not_sent_invalid_section`, sem envio.
 - **Quem envia:** `scripts\notificacao_criacao_v2.py`, chamado pelo próprio `criar-secao-feature.py`. O `.ps1` não envia nada.
-- **Receptora:** rotina do Bootstrapper **"Fábrica V2 — bloqueio criação"**. Ela só registra o evento e avisa o humano. Não cria, não executa, não corrige e não aciona outro bot.
+- **Receptora:** rotina do Bootstrapper **"Fábrica V2 — bloqueio criação"**. Ela só avisa o humano. Não cria, não executa, não corrige e não aciona outro bot.
 - **Variáveis:** `FABRICA_V2_CRIACAO_WEBHOOK_URL` e `FABRICA_V2_CRIACAO_WEBHOOK_KEY`. Ainda a configurar pelo humano no PC, a partir da barra lateral do Bootstrapper. Lidas do ambiente do processo ou, se faltarem, das variáveis User do Windows. Chave nunca no código, em argumentos, no chat ou em documentos.
 - **Validação:** a URL precisa seguir `https://api2.cursor.sh/automations/webhook/<id>`; fora disso, `invalid_configuration` e nada é enviado. Sem URL ou chave: `not_configured`.
 - **Envio:** POST JSON com `Authorization: Bearer <chave>` e `X-Automation-Key: <chave>`. Timeout de 8 s, **uma tentativa, sem retry** e sem redirecionamento. Chave e URL são trocadas por `[redigido]` no texto do erro.

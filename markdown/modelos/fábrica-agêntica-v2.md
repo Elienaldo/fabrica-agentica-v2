@@ -168,42 +168,5 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 ## 28. Conversa nova por fase e handoff enxuto (economia de contexto)
 Decisão do Elienaldo em 11/11/2026. Cada fase abre uma conversa, grupo ou sessão nova; o handoff leva só a decisão tomada e o link ou caminho do artefato; evita-se vaivém de status; com os agentes do Cursor, o pedido completo vai só na abertura da sessão da fase; confirmação de sim ou não em uma frase. Texto completo em cada ficha (`modelos/arquiteto.md`, `modelos/bootstrapper.md`) e na skill `arquiteto-fases`. A regra não remove gates, autorizações nem validações humanas.
 
-## 32. Arquivo de estado por seção (painel de demandas)
-Decisão do Elienaldo em 01/12/2026, ~00:03 (horário da Bahia, por voz). Texto canônico na skill `arquiteto-regras` (§32), copiado abaixo, sem divergir. Atualizada em 01/12/2026, 13:08 (autorização do Elienaldo): pergunta que bloqueia o fluxo grava `pergunta-aberta`; a resposta (no chat ou pelo painel) grava `pergunta-respondida` com o texto exato da pergunta; mudança de fase grava `fase-mudou` (`markdown/decisoes/2026-12-01-estado-pergunta-respondida.md`). A pasta de estado é criada pelos Arquitetos.
-
-O arquivo de estado mantém o painel fiel ao fluxo. No mesmo turno do evento, o Arquiteto acrescenta uma linha:
-- **Pergunta que bloqueia o fluxo** (cartão ou mensagem que espera resposta do humano): `evento` `pergunta-aberta`, `aguardando` `true`, `pergunta` com o texto exato e `opcoes` com as opções exatas (`[]` se for resposta livre). Duas perguntas abertas são duas linhas.
-- **Humano respondeu** (no chat ou pelo painel): `evento` `pergunta-respondida`, `aguardando` `false` e `pergunta` com o texto exato da pergunta respondida (o mesmo da linha `pergunta-aberta`). Uma linha por pergunta respondida.
-- **Mudou de fase:** `evento` `fase-mudou`. Grave a resposta antes (linha `pergunta-respondida`) se a mudança veio dela.
-- **Prioridade definida ou mudou:** `evento` `prioridade-definida`.
-- Não grave `aguardando` `false` nem `fase-mudou` com pergunta ainda sem resposta: o painel trata linha posterior com `aguardando` `false` ou mudança de fase como resposta e tira o cartão.
-- Caminho, no PC do humano: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Um arquivo por seção, fora do repositório e do Git. Seção nova: crie a pasta e o arquivo na primeira linha (primeira pergunta ou mudança de fase), com `seq` 1.
-- Só acrescenta (append). Uma linha JSON por evento, UTF-8 sem BOM. Nunca edita nem apaga linhas anteriores. No PowerShell 5: `[IO.File]::AppendAllText($caminho, $linha + "`n", (New-Object Text.UTF8Encoding $false))`.
-- Cada linha é o retrato completo da demanda naquele momento. O serviço do painel lê todas as linhas (conversa e cartões, em ordem) e usa a última como situação atual.
-- Campos, nesta ordem:
-  - `v`: 1 (versão do formato).
-  - `seq`: número crescente; o da última linha + 1 (1 no arquivo novo).
-  - `em`: data/hora ISO 8601 com fuso -03:00.
-  - `secao`: id da seção (ex.: `section-mx3cnx08-1`).
-  - `demanda`: nome oficial da feature (ex.: `feat-adega-iniciar-sem-console`).
-  - `sistema`, `tipo` (`feature` ou `fix`), `titulo` (curto, legível).
-  - `fase`: `pesquisa`, `planejamento`, `implementacao`, `revisao`, `testes` ou `concluida`.
-  - `evento`: `fase-mudou`, `pergunta-aberta`, `pergunta-respondida` ou `prioridade-definida`.
-  - `aguardando`: `true` ou `false`. Com `true`, `pergunta` (texto exato) e `opcoes` (lista) preenchidos. Com `false`, `opcoes` `[]` e `pergunta` `null`, exceto em `pergunta-respondida`, que leva o texto exato da pergunta respondida.
-  - `prioridade`: `P1`, `P2`, `P3` ou `null`.
-  - `prioridadeDefinidaPor`: `humano`, `arquiteto-sugestao` ou `null`.
-  - `prioridadeMotivo`: motivo curto, opcional, ou `null`.
-  - `autor`: id do Arquiteto que escreveu a linha.
-- Prioridade só com fonte: a que o humano definiu, ou sugestão do Arquiteto marcada como `arquiteto-sugestao`. Sem fonte, `null`. Nunca inventar nenhum campo.
-- Falha ao gravar não trava o fluxo: avisa o humano no mesmo turno e segue.
-- Não substitui o livro-razão nem o registro do estado da demanda (§10); é só o retrato para o painel.
-
-Exemplo de linha:
-```json
-{"v":1,"seq":7,"em":"2026-11-30T14:40:00-03:00","secao":"section-mx3cnx08-1","demanda":"feat-adega-iniciar-sem-console","sistema":"adega","tipo":"feature","titulo":"Iniciar sem console","fase":"testes","evento":"pergunta-aberta","aguardando":true,"pergunta":"Posso instalar no ambiente de testes (porta 8081)?","opcoes":["Sim, pode instalar no dev","Ainda não"],"prioridade":null,"prioridadeDefinidaPor":null,"prioridadeMotivo":null,"autor":"04e56f4f-0bbc-490f-bc6d-f69d77d344c3"}
-```
-
-Resposta à mesma pergunta (linha seguinte):
-```json
-{"v":1,"seq":8,"em":"2026-11-30T15:02:00-03:00","secao":"section-mx3cnx08-1","demanda":"feat-adega-iniciar-sem-console","sistema":"adega","tipo":"feature","titulo":"Iniciar sem console","fase":"testes","evento":"pergunta-respondida","aguardando":false,"pergunta":"Posso instalar no ambiente de testes (porta 8081)?","opcoes":[],"prioridade":null,"prioridadeDefinidaPor":null,"prioridadeMotivo":null,"autor":"04e56f4f-0bbc-490f-bc6d-f69d77d344c3"}
-```
+## 32. Arquivo de estado por seção (removida em 01/12/2026)
+Removida a pedido do Elienaldo em 01/12/2026 (por voz): o painel de demandas foi desligado e o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento (arquivo de estado, respostas do painel, livro-razão, log ou anotação automática). Os arquivos antigos em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\` ficaram como estavam. Decisão: `../decisoes/2026-12-01-painel-desligado-sem-registros.md`.

@@ -3,6 +3,7 @@
 **Data:** 01/12/2026, 13:08 (horário da Bahia)
 **Pedido de:** Elienaldo (autorização para ajustar a regra dos dois Arquitetos)
 **Executado por:** Mestre de obras
+**Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 
 ## Problema
 O painel de demandas mostrava cartão velho como pendente. Na seção `section-mx3g4jyo-1` (fix-adega-consultas-fornecedor), o Arquiteto 6c20f4e9 gravou a pergunta das 11:07 (`pergunta-aberta`) e depois só `fase-mudou` (12:08 e 12:29), porque a resposta veio pelo chat. E a linha `pergunta-respondida` das 10:46 veio com `pergunta` `null`, como a §32 mandava ("com `false`, `null` e `[]`"), então o painel não sabia qual cartão ela fechava.

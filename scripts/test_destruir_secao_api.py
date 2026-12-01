@@ -22,9 +22,6 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)
-# Passo final (arquivo de estado): os testes nunca tocam a pasta real; padrão aponta para temporária.
-_PASTA_ESTADO_TESTE = tempfile.TemporaryDirectory()
-mod.PASTA_ESTADO = Path(_PASTA_ESTADO_TESTE.name) / "Fabrica-Agentica-estado"
 
 SEC = "section-feat-teste-1"
 A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
@@ -69,7 +66,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=False,
             confirmar_exclusao=None,
             confirmar_bots=[],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "bloqueado")
         self.assertEqual(mod.codigo_saida(result), 2)
@@ -82,7 +78,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=False,
             confirmar_exclusao=None,
             confirmar_bots=[],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "bloqueado")
         self.assertIn("protegida", result["erro"].lower())
@@ -99,7 +94,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ, BOOT],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "bloqueado")
         self.assertIn("bootstrapper", result["erro"].lower())
@@ -113,7 +107,7 @@ class DestruirSecaoApiTests(unittest.TestCase):
         c.agents[mod.norm_id(outro)] = mod.Agent(outro, " Bootstrapper ")
         c.sections[mod.norm_id(SEC)].agent_ids = [ARQ, outro]
         result = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                              confirmar_bots=[ARQ, outro], log_dir=None)
+                              confirmar_bots=[ARQ, outro])
         self.assertEqual(result["status"], "bloqueado")
         self.assertEqual(c.delete_agent_calls, [])
         self.assertFalse(mod.eh_protegido(mod.Agent(outro, "bootstrapper")))
@@ -121,7 +115,7 @@ class DestruirSecaoApiTests(unittest.TestCase):
     def test_bootstrapper_em_confirmar_bots_recusa(self):
         c = client_base()
         result = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                              confirmar_bots=[ARQ, BOOT], log_dir=None)
+                              confirmar_bots=[ARQ, BOOT])
         self.assertEqual(result["status"], "bloqueado")
         self.assertEqual(c.delete_agent_calls, [])
         self.assertEqual(c.delete_section_calls, [])
@@ -135,7 +129,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=False,
             confirmar_exclusao=None,
             confirmar_bots=[],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "dry-run")
         self.assertEqual(mod.codigo_saida(result), 0)
@@ -152,7 +145,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=None,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "bloqueado")
         self.assertEqual(c.delete_agent_calls, [])
@@ -165,7 +157,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[B],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "bloqueado")
         self.assertIn("Arquiteto", result["erro"])
@@ -179,7 +170,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "sucesso")
         self.assertEqual(mod.codigo_saida(result), 0)
@@ -197,7 +187,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "falha")
         self.assertEqual(mod.codigo_saida(result), 1)
@@ -214,29 +203,9 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertIn(C_OTHER, {a.agent_id for a in c.list_agents()})
         self.assertNotIn(C_OTHER, c.delete_agent_calls)
-
-    def test_log_nao_guarda_segredos(self):
-        c = client_base()
-        with tempfile.TemporaryDirectory() as tmp:
-            log_dir = Path(tmp)
-            result = mod.executar(
-                secao_id=SEC,
-                client=c,
-                executar_real=False,
-                confirmar_exclusao=None,
-                confirmar_bots=[],
-                log_dir=log_dir,
-            )
-            text = Path(result["log_path"]).read_text(encoding="utf-8")
-            self.assertNotIn("authorization", text.lower())
-            self.assertNotIn("cookie", text.lower())
-            sanitized = mod.sanitizar_log({"authorization": "secret", "ok": 1})
-            self.assertEqual(sanitized["authorization"], "[redacted]")
-            self.assertEqual(sanitized["ok"], 1)
 
     def test_cli_dry_run_com_fixture(self):
         c = client_base()
@@ -252,26 +221,23 @@ class DestruirSecaoApiTests(unittest.TestCase):
             fx = tmp_path / "fixture.json"
             fx.write_text(json.dumps(fixture), encoding="utf-8")
             code = mod.main(
-                ["--secao-id", SEC, "--fixture", str(fx), "--log-dir", str(tmp_path / "logs")]
+                ["--secao-id", SEC, "--fixture", str(fx)]
             )
             self.assertEqual(code, 0)
 
     def test_cli_executar_sem_fixture_nao_le_credencial_e_bloqueia(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            code = mod.main(
-                [
-                    "--secao-id",
-                    SEC,
-                    "--executar",
-                    "--confirmar-exclusao",
-                    SEC,
-                    "--confirmar-bots",
-                    f"{ARQ}",
-                    "--log-dir",
-                    tmp,
-                ]
-            )
-            self.assertEqual(code, 2)
+        code = mod.main(
+            [
+                "--secao-id",
+                SEC,
+                "--executar",
+                "--confirmar-exclusao",
+                SEC,
+                "--confirmar-bots",
+                f"{ARQ}",
+            ]
+        )
+        self.assertEqual(code, 2)
 
     def test_orfaos_nao_impedem_exclusao_da_secao(self):
         # Regra órfão-ciente (Stage B 12/11): id inexistente na conta não conta como bot.
@@ -284,7 +250,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertEqual(result["status"], "sucesso")
         self.assertTrue(result["secao_excluida"])
@@ -299,7 +264,6 @@ class DestruirSecaoApiTests(unittest.TestCase):
             executar_real=True,
             confirmar_exclusao=SEC,
             confirmar_bots=[ARQ],
-            log_dir=None,
         )
         self.assertNotEqual(result["status"], "sucesso")
         self.assertFalse(result["secao_excluida"])
@@ -361,7 +325,7 @@ class DestruirSecaoApiTests(unittest.TestCase):
                 p = self._cfg(tmp, {"validated": True, "validation_evidence": "tela"})
                 code = mod.main(["--secao-id", SEC, "--api-real", "--executar",
                                  "--confirmar-exclusao", SEC, "--confirmar-bots", f"{ARQ}",
-                                 "--config", str(p), "--log-dir", tmp])
+                                 "--config", str(p)])
                 self.assertEqual(code, 2)
         finally:
             mod.build_client = original
@@ -454,7 +418,7 @@ class Etapa6GruposTests(unittest.TestCase):
         sala = mod.Agent(R_RES, f"research-{FEAT}", kind=ROOM, member_ids=[A, ARQ_FORA])
         c.agents[sala.key()] = sala
         r = mod.executar(secao_id=SEC, client=c, executar_real=False, confirmar_exclusao=None,
-                         confirmar_bots=[], log_dir=None)
+                         confirmar_bots=[])
         self.assertEqual(r["status"], "dry-run")
         self.assertIsNone(r["grupos"]["arquiteto_fixo"]["id"])
         self.assertEqual(r["grupos"]["plano"], [])
@@ -463,7 +427,7 @@ class Etapa6GruposTests(unittest.TestCase):
     def test_dry_run_resolve_arquiteto_da_secao_alvo(self):
         c = client_base()
         r = mod.executar(secao_id=SEC, client=c, executar_real=False, confirmar_exclusao=None,
-                         confirmar_bots=[], log_dir=None)
+                         confirmar_bots=[])
         self.assertEqual(r["grupos"]["arquiteto_fixo"]["id"], ARQ)
 
     def test_grupo_so_aceita_arquiteto(self):
@@ -485,7 +449,7 @@ class Etapa6GruposTests(unittest.TestCase):
     def test_dry_run_lista_plano_e_recusados_sem_excluir(self):
         c = client_grupos()
         r = mod.executar(secao_id=SEC, client=c, executar_real=False, confirmar_exclusao=None,
-                         confirmar_bots=[], log_dir=None)
+                         confirmar_bots=[])
         self.assertEqual(r["status"], "dry-run")
         self.assertEqual({g["id"] for g in r["grupos"]["plano"]}, {R_IMPL, R_RES})
         self.assertEqual({g["id"] for g in r["grupos"]["recusados"]}, {R_INTRUSO, R_SEMMEMB})
@@ -496,7 +460,7 @@ class Etapa6GruposTests(unittest.TestCase):
     def test_sem_confirmar_grupos_nao_exclui_grupos(self):
         c = client_grupos()
         r = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                         confirmar_bots=[ARQ], log_dir=None)
+                         confirmar_bots=[ARQ])
         self.assertEqual(r["status"], "sucesso")
         self.assertEqual(c.delete_room_calls, [])
         self.assertEqual(len(r["grupos"]["pendentes"]), 2)
@@ -505,7 +469,7 @@ class Etapa6GruposTests(unittest.TestCase):
     def test_confirmar_grupos_divergente_bloqueia_antes_de_tudo(self):
         c = client_grupos()
         r = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                         confirmar_bots=[ARQ], log_dir=None, confirmar_grupos=pares_plano()[:1])
+                         confirmar_bots=[ARQ], confirmar_grupos=pares_plano()[:1])
         self.assertEqual(r["status"], "bloqueado")
         self.assertEqual(c.delete_agent_calls, [])
         self.assertEqual(c.delete_room_calls, [])
@@ -513,7 +477,7 @@ class Etapa6GruposTests(unittest.TestCase):
     def test_liberacao_grupos_travada_bloqueia_no_preflight(self):
         c = client_grupos()
         r = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                         confirmar_bots=[ARQ], log_dir=None, confirmar_grupos=pares_plano(),
+                         confirmar_bots=[ARQ], confirmar_grupos=pares_plano(),
                          liberacao_grupos=lambda: (False, "room_delete travada"))
         self.assertEqual(r["status"], "bloqueado")
         self.assertEqual(r["stage"], "preflight")
@@ -523,7 +487,7 @@ class Etapa6GruposTests(unittest.TestCase):
         c = client_grupos()
         c.fail_room_ids = {R_RES}
         r = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                         confirmar_bots=[ARQ], log_dir=None, confirmar_grupos=pares_plano())
+                         confirmar_bots=[ARQ], confirmar_grupos=pares_plano())
         self.assertTrue(r["secao_excluida"])
         self.assertEqual(r["status"], "falha")
         self.assertEqual(r["stage"], "excluir-grupos")
@@ -549,7 +513,7 @@ class Etapa6GruposTests(unittest.TestCase):
             return orig_room(i)
         c.delete_agent, c.delete_section, c.delete_room = del_agent, del_secao, del_room
         r = mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                         confirmar_bots=[ARQ], log_dir=None, confirmar_grupos=pares_plano())
+                         confirmar_bots=[ARQ], confirmar_grupos=pares_plano())
         self.assertEqual(r["status"], "sucesso")
         self.assertEqual(r["grupos"]["arquiteto_fixo"]["id"], ARQ)
         i_arq = ordem.index(("agent", ARQ))
@@ -576,7 +540,7 @@ class Etapa6GruposTests(unittest.TestCase):
                 code = mod.main(["--secao-id", SEC, "--api-real", "--executar",
                                  "--confirmar-exclusao", SEC, "--confirmar-bots", f"{ARQ}",
                                  "--confirmar-grupos", f"{R_IMPL}=implement-{FEAT}",
-                                 "--config", str(p), "--log-dir", tmp])
+                                 "--config", str(p)])
                 self.assertEqual(code, 2)
         finally:
             mod.build_client = original
@@ -587,7 +551,7 @@ class Etapa4SoArquitetoTests(unittest.TestCase):
 
     def _exec(self, c, bots):
         return mod.executar(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                            confirmar_bots=bots, log_dir=None)
+                            confirmar_bots=bots)
 
     def _assert_bloqueio_com_aviso(self, c, r, trecho):
         self.assertEqual(r["status"], "bloqueado")
@@ -647,135 +611,10 @@ class Etapa4SoArquitetoTests(unittest.TestCase):
         c = client_base()
         c.sections[mod.norm_id(SEC)].agent_ids = [A]
         r = mod.executar(secao_id=SEC, client=c, executar_real=False, confirmar_exclusao=None,
-                         confirmar_bots=[], log_dir=None)
+                         confirmar_bots=[])
         self.assertEqual(r["status"], "dry-run")
         self.assertTrue(r["needs_human_notification"])
         self.assertIn(r["grupos"]["arquiteto_fixo"]["motivo"], r["motivos_aviso_humano"])
-
-
-class ArquivoEstadoPassoFinalTests(unittest.TestCase):
-    """Passo final (01/12/2026): apagar o arquivo de estado da seção só depois do sucesso
-    do Arquiteto e da seção. Só pasta temporária; nunca a pasta real."""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.raiz = Path(self._tmp.name)
-        self.pasta = self.raiz / "Fabrica-Agentica-estado"
-        self.pasta.mkdir()
-        self.arquivo = self.pasta / f"{SEC}.jsonl"
-        self.arquivo.write_text('{"v":1,"seq":1}\n', encoding="utf-8")
-        self.vizinho = self.pasta / "section-outra.jsonl"
-        self.vizinho.write_text('{"v":1,"seq":1}\n', encoding="utf-8")
-
-    def tearDown(self):
-        self._tmp.cleanup()
-
-    def _exec(self, c, **kw):
-        base = dict(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
-                    confirmar_bots=[ARQ], log_dir=None, pasta_estado=self.pasta)
-        base.update(kw)
-        return mod.executar(**base)
-
-    def test_a_sucesso_apaga_so_o_arquivo_da_secao(self):
-        c = client_base()
-        r = self._exec(c)
-        self.assertEqual(r["status"], "sucesso")
-        self.assertTrue(r["arquivo_estado"]["apagado"])
-        self.assertFalse(self.arquivo.exists())
-        self.assertTrue(self.vizinho.exists())
-        self.assertFalse(r["needs_human_notification"])
-
-    def test_a_sucesso_registra_no_log(self):
-        c = client_base()
-        log_dir = self.raiz / "logs"
-        r = self._exec(c, log_dir=log_dir)
-        linhas = (log_dir / "destruir-secao-api.jsonl").read_text(encoding="utf-8").splitlines()
-        ult = json.loads(linhas[-1])
-        self.assertEqual(ult["stage"], "apagar-arquivo-estado")
-        self.assertEqual(ult["execution_id"], r["execution_id"])
-        self.assertTrue(ult["arquivo_estado"]["apagado"])
-
-    def test_a_grupos_falham_depois_da_secao_ainda_apaga(self):
-        c = client_grupos()
-        c.fail_room_ids = {R_RES}
-        r = self._exec(c, confirmar_grupos=pares_plano())
-        self.assertEqual(r["stage"], "excluir-grupos")
-        self.assertTrue(r["secao_excluida"])
-        self.assertTrue(r["arquivo_estado"]["apagado"])
-        self.assertFalse(self.arquivo.exists())
-
-    def test_b_falha_do_arquiteto_preserva(self):
-        c = client_base()
-        c.fail_agent_ids.add(ARQ)
-        r = self._exec(c)
-        self.assertEqual(r["status"], "falha")
-        self.assertFalse(r["arquivo_estado"]["executado"])
-        self.assertTrue(self.arquivo.exists())
-
-    def test_b_falha_da_secao_preserva(self):
-        c = client_base()
-        c.fail_section = True
-        r = self._exec(c)
-        self.assertEqual(r["stage"], "excluir-secao")
-        self.assertFalse(r["secao_excluida"])
-        self.assertFalse(r["arquivo_estado"]["executado"])
-        self.assertTrue(self.arquivo.exists())
-
-    def test_b_bloqueio_e_dry_run_preservam(self):
-        r = self._exec(client_base(), confirmar_bots=[])
-        self.assertEqual(r["status"], "bloqueado")
-        self.assertTrue(self.arquivo.exists())
-        c = client_base()
-        r2 = self._exec(c, executar_real=False, confirmar_exclusao=None, confirmar_bots=[])
-        self.assertEqual(r2["status"], "dry-run")
-        self.assertFalse(r2["arquivo_estado"]["executado"])
-        self.assertTrue(self.arquivo.exists())
-
-    def test_c_sem_arquivo_segue(self):
-        self.arquivo.unlink()
-        r = self._exec(client_base())
-        self.assertEqual(r["status"], "sucesso")
-        self.assertEqual(mod.codigo_saida(r), 0)
-        self.assertEqual(r["arquivo_estado"]["resultado"], "não havia arquivo de estado")
-        self.assertFalse(r["needs_human_notification"])
-        self.assertTrue(self.vizinho.exists())
-
-    def test_c_sem_pasta_segue(self):
-        r = self._exec(client_base(), pasta_estado=self.raiz / "nao-existe")
-        self.assertEqual(r["status"], "sucesso")
-        self.assertEqual(r["arquivo_estado"]["resultado"], "não havia arquivo de estado")
-
-    def test_d_id_invalido_ou_fora_da_pasta_recusa(self):
-        fora = self.raiz / "x.jsonl"
-        fora.write_text("x", encoding="utf-8")
-        for sid in ["../x", "section-*", "section-?", "section-a/../../x", "section-a\\..\\..\\x",
-                    "outra-1", "", "section-", "section-a.jsonl", "section-a b", "section-[ab]"]:
-            out = mod.etapa_final_apagar_arquivo_estado(sid, self.pasta)
-            self.assertEqual(out["resultado"], "recusado", sid)
-            self.assertFalse(out["apagado"], sid)
-        self.assertTrue(fora.exists())
-        self.assertTrue(self.arquivo.exists())
-        self.assertTrue(self.vizinho.exists())
-
-    def test_d_caminho_que_nao_e_arquivo_recusa(self):
-        self.arquivo.unlink()
-        self.arquivo.mkdir()
-        out = mod.etapa_final_apagar_arquivo_estado(SEC, self.pasta)
-        self.assertEqual(out["resultado"], "recusado")
-        self.assertTrue(self.arquivo.is_dir())
-
-    def test_d_recusa_liga_aviso_sem_mudar_status(self):
-        orig = mod.etapa_final_apagar_arquivo_estado
-        mod.etapa_final_apagar_arquivo_estado = lambda sid, p=None: {
-            "executado": True, "apagado": False, "resultado": "recusado", "erro": "teste"}
-        try:
-            r = self._exec(client_base())
-        finally:
-            mod.etapa_final_apagar_arquivo_estado = orig
-        self.assertEqual(r["status"], "sucesso")
-        self.assertTrue(r["needs_human_notification"])
-        self.assertIn("arquivo de estado: teste", r["motivos_aviso_humano"])
-        self.assertTrue(self.arquivo.exists())
 
 
 if __name__ == "__main__":
