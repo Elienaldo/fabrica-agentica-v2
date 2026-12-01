@@ -348,6 +348,7 @@ function Get-LinhaDoTempo($sec, $linhas) {
   $msgs = New-Object System.Collections.Generic.List[object]
   $cartoes = New-Object System.Collections.Generic.List[object]
   $respostas = New-Object System.Collections.Generic.List[object]
+  $faseDe = @{}
   foreach ($it in $ord) {
     if ($it.tipo -eq 'resposta') {
       $rp = $it.rp
@@ -364,6 +365,13 @@ function Get-LinhaDoTempo($sec, $linhas) {
     }
     $e = $it.e
     $pq = $(if ($null -ne $e.pergunta) { [string]$e.pergunta } else { '' })
+    # O fluxo só avança com resposta humana: linha posterior com aguardando=false, evento
+    # fase-mudou ou fase diferente da que o cartão tinha fecha os cartões abertos antes dela.
+    foreach ($c in @($cartoes | Where-Object { -not $_.respondido })) {
+      if ($e.aguardando -ne $true -or [string]$e.evento -eq 'fase-mudou' -or [string]$e.fase -ne $faseDe[$c.cartaoId]) {
+        $c.respondido = $true; $c.fonte = 'avanco'
+      }
+    }
     if ([string]$e.evento -eq 'pergunta-respondida') {
       $abertos = @($cartoes | Where-Object { -not $_.respondido })
       if ($pq) { $abertos = @($abertos | Where-Object { [string]$_.dec.q -eq $pq }) }
@@ -377,6 +385,7 @@ function Get-LinhaDoTempo($sec, $linhas) {
           cartaoId = $sec.secao + ':' + [string]$e.seq + ':' + $it.numero
           dec = (New-DecPergunta $pq $e.opcoes); at = $msgs.Count; respondido = $false; resposta = $null; fonte = $null
         })
+        $faseDe[$sec.secao + ':' + [string]$e.seq + ':' + $it.numero] = [string]$e.fase
       }
     }
   }
@@ -404,7 +413,7 @@ function New-DadoSecao($sec, [string]$id) {
       id = $id; sys = (Get-SistemaPorNome $sec.nome); t = $tipoNome; p = $null; st = 'run'; stage = -1
       phase = $SemEstado; name = $sec.nome; sub = $SemEstado + $motivoSem; when = ''
       waitMin = 0; sum = 'Sem estado registrado ainda: o Arquiteto grava o arquivo de estado (regra 32) quando muda a fase ou abre uma pergunta.'
-      msgs = $tlv.msgs; respostas = $tlv.respostas; dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
+      msgs = $tlv.msgs; respostas = $tlv.respostas; temEstado = (Test-Path -LiteralPath $caminho -PathType Leaf); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
       src = 'Fonte: seção ' + $sec.secao + ' no cache do app; arquivo de estado ausente em ' + $caminho + $motivoSem + '.'
     }
     return [pscustomobject]@{ data = $d; updatedAt = $null }
@@ -444,7 +453,7 @@ function New-DadoSecao($sec, [string]$id) {
     name = $(if ($e.titulo) { [string]$e.titulo } else { $sec.nome })
     sub = $sub; when = $whenTxt; waitMin = 0; sum = $sum
     msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome; aguardando = $aguardando; cartaoId = $tl.cartaoId
-    cartoes = $tl.cartoes; respostas = $tl.respostas
+    cartoes = $tl.cartoes; respostas = $tl.respostas; temEstado = $true
     src = $src
   }
   if ($dec -and $null -ne $tl.decAt) { $d['decAt'] = $tl.decAt }

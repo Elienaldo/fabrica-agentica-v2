@@ -223,7 +223,7 @@ const MODES = [
 /* Versão deste HTML. O serviço lê esta linha no arquivo do PC e devolve em painelVersao no diff;
    se for diferente, a aba está com o painel antigo e aparece o aviso para recarregar.
    Troque o valor a cada mudança no painel. */
-const PAINEL_VERSAO = '2026-12-01.11';
+const PAINEL_VERSAO = '2026-12-01.12';
 
 /* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
 const SERVER = { sections: {} };
@@ -901,6 +901,8 @@ function convHtml(d, cards) {
   let out = '', ci = 0;
   for (let i = 0; i <= msgs.length; i++) {
     while (ci < ord.length && pos(ord[ci].c) <= i) {
+      /* Cartão respondido some do chat; a resposta fica como mensagem "Você" (respostas do serviço). */
+      if (ord[ci].c.respondido) { ci++; continue; }
       out += decHtml(ord[ci].c).replace('<div class="dc', '<div data-card="' + ord[ci].k + '" class="dc');
       ci++;
     }
@@ -913,8 +915,11 @@ function convHtml(d, cards) {
    Cada demanda tem uma lista de cartões (d.cards), cada um com o seu cartaoId, posição (at) e
    estado local do assistente. Um cartão fica clicável até haver resposta do humano para ele:
    resposta enviada pelo painel (ligada pelo cartaoId ou pelo texto exato das perguntas) ou
-   registro pergunta-respondida do estado (o serviço liga e manda respondido). Atualizar,
-   recarga e pergunta nova não tiram nem trocam cartão: a pergunta nova entra como outro cartão. */
+   registro pergunta-respondida do estado, ou linha posterior do estado que mostra o fluxo avançando
+   (aguardando=false ou mudança de fase; o serviço liga e manda respondido). Cartão respondido some
+   do chat. Atualizar, recarga e pergunta nova não tiram nem trocam cartão: a pergunta nova entra
+   como outro cartão. Seção com arquivo de estado (temEstado) não usa nada do snapshot embutido:
+   nem o cartão (embutido:/legado:) nem as mensagens sem chave do serviço. */
 function cardPending(c) {
   return !c.respondido && !c.localResposta;
 }
@@ -951,7 +956,9 @@ function mergeCards(oldCards, inc, merged, incMsgs) {
     : (inc.dec ? [{ cartaoId: inc.cartaoId || ('legado:' + inc.id + ':' + inc.dec.q), dec: inc.dec, at: inc.decAt, respondido: false }] : []);
   for (const ic of lista) {
     if (!ic || !ic.cartaoId) continue;
-    let c = cards.find(x => x.cartaoId === ic.cartaoId)
+    const antes = cards.find(x => x.cartaoId === ic.cartaoId);
+    if (antes && inc.temEstado === true) antes.at = cardPos(merged, incMsgs, ic.at);
+    let c = antes
       || cards.find(x => !x.respondido && String(x.cartaoId).startsWith('embutido:') && x.dec && ic.dec && x.dec.q === ic.dec.q);
     if (!c) {
       c = { cartaoId: ic.cartaoId, dec: ic.dec, at: cardPos(merged, incMsgs, ic.at), respondido: false, resposta: null, fonte: null };
@@ -1118,7 +1125,14 @@ function mergeItem(old, inc) {
   }
   out.msgs = merged;
   normCards(old);
-  out.cards = mergeCards(old.cards, inc, merged, incMsgs);
+  let oldCards = old.cards;
+  if (inc.temEstado === true) {
+    /* Fantasmas do snapshot: mensagens sem chave e cartões embutido:/legado: saem; fica o que o
+       serviço mandou (mensagens com chave, cartões do estado). */
+    for (let i = merged.length - 1; i >= 0; i--) if (!merged[i] || !merged[i][2]) merged.splice(i, 1);
+    oldCards = oldCards.filter(c => !/^(embutido|legado):/.test(String(c.cartaoId)));
+  }
+  out.cards = mergeCards(oldCards, inc, merged, incMsgs);
   return normCards(out);
 }
 
