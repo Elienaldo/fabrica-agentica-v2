@@ -196,7 +196,7 @@ button.opt{cursor:pointer}
   <div class="stats" id="stats"></div>
   <button type="button" class="th" id="tm" title="Alternar entre tema escuro e claro">Tema</button>
 </header>
-<p class="aviso">Os botões e o campo de resposta deste painel só registram a escolha aqui; não enviam nada ao Arquiteto. Snapshot estático das demandas abertas.</p>
+<p class="aviso">Concluir e enviar e os botões de sim/não gravam a resposta pelo serviço local (127.0.0.1:8790) e avisam o Arquiteto quando o aviso estiver configurado. O campo de anotação continua só neste painel.</p>
 <div class="toolbar" id="bar"></div>
 <div class="main">
   <div class="col">
@@ -678,9 +678,61 @@ function render() {
   thread();
 }
 
+const AVISO_TXT = {
+  not_configured: 'aviso ao Arquiteto ainda não configurado',
+  arquiteto_nao_identificado: 'Arquiteto da seção não identificado',
+  invalid_configuration: 'configuração do aviso inválida',
+  http_rejected: 'o webhook do Arquiteto recusou o aviso',
+  send_failed: 'falha ao chamar o webhook do Arquiteto'
+};
+
 function localNote(d) {
   if (!d.localResposta) return '';
-  return '<p class="local">Escolha registrada só neste painel: “' + esc(d.localResposta) + '”. Não foi enviada ao Arquiteto. O cartão no chat dele continua pendente.</p>';
+  const e = d.envio || {};
+  const p = (cor, txt) => '<p class="local" id="envio" data-st="' + esc(e.st || '') + '"' + (cor ? ' style="color:var(' + cor + ')"' : '') + '>' + esc(txt) + '</p>';
+  if (e.st === 'enviando') return p('', 'Enviando…');
+  if (e.st === 'enviado') return p('--ok', 'Enviado ao Arquiteto. Gravado em ' + e.arquivo + '.');
+  if (e.st === 'pendente') return p('--am', 'Gravado, aviso pendente: ' + (AVISO_TXT[e.aviso] || e.aviso || 'aviso não enviado') + '. Arquivo: ' + e.arquivo + '.');
+  if (e.st === 'semservico') return p('--am', 'Para enviar ao Arquiteto, abra o painel pelo serviço local em http://127.0.0.1:8790/ (painel\\servico\\iniciar-painel.cmd). A resposta ficou só neste painel.');
+  if (e.st === 'erro') return p('--rd', 'Erro ao enviar: ' + e.msg + '. A resposta ficou só neste painel.')
+    + '<div class="ac"><button type="button" class="yes" id="wz-retry">Tentar de novo</button></div>';
+  return p('', 'Resposta registrada neste painel.');
+}
+
+const ORIGEM_SERVICO = 'http://127.0.0.1:8790';
+
+async function sendResposta(d) {
+  if (location.origin !== ORIGEM_SERVICO) {
+    d.envio = { st: 'semservico' };
+    toast('Precisa do serviço local para enviar');
+    render();
+    return;
+  }
+  d.envio = { st: 'enviando' };
+  render();
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 20000);
+  try {
+    const r = await fetch('/resposta-cartao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d.envioPayload),
+      signal: ac.signal
+    });
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!r.ok || !j || j.ok !== true) throw new Error((j && j.erro) || ('HTTP ' + r.status));
+    d.envio = j.avisado
+      ? { st: 'enviado', arquivo: j.arquivo }
+      : { st: 'pendente', arquivo: j.arquivo, aviso: (j.aviso && j.aviso.status) || '' };
+    toast(j.avisado ? 'Enviado ao Arquiteto' : 'Gravado, aviso pendente');
+  } catch (err) {
+    d.envio = { st: 'erro', msg: err && err.name === 'AbortError' ? 'tempo esgotado' : ((err && err.message) || String(err)) };
+    toast('Erro ao enviar a resposta');
+  } finally {
+    clearTimeout(timer);
+  }
+  render();
 }
 
 const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -706,7 +758,9 @@ function decHtml(d) {
   if (!d.dec) return '';
   const waiting = d.st === 'wait' && !d.localResposta;
   if (!waiting) {
-    return '<div class="dc res"><div class="lb">Decisão registrada só neste painel</div><h3>' + esc(d.dec.q) + '</h3>'
+    const st = (d.envio || {}).st;
+    const lb = st === 'enviado' ? 'Resposta enviada' : st === 'pendente' ? 'Resposta gravada' : 'Resposta registrada neste painel';
+    return '<div class="dc res"><div class="lb">' + lb + '</div><h3>' + esc(d.dec.q) + '</h3>'
       + (d.choice || d.localResposta ? '<p>' + esc(d.choice || d.localResposta) + '</p>' : '')
       + localNote(d) + '</div>';
   }
@@ -741,11 +795,25 @@ function decHtml(d) {
     + localNote(d) + '</div>';
 }
 
-function rememberLocal(d, label) {
+function rememberLocal(d, label, perguntas) {
   d.localResposta = label;
   d.choice = label;
-  toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
-  render();
+  d.envioPayload = {
+    secao: d.secao || '',
+    demanda: d.id,
+    perguntas: perguntas,
+    resumo: label,
+    timestamp: new Date().toISOString(),
+    teste: d.teste === true
+  };
+  sendResposta(d);
+}
+
+function wzPerguntas(d) {
+  return (d.dec.steps || []).map((s, k) => {
+    const a = wzAnswer(d, k);
+    return { pergunta: s.prompt, opcoes: (s.options || []).filter(o => a.sel.includes(o)), textoLivre: a.free.trim(), pulada: !!a.skipped };
+  });
 }
 
 function thread() {
@@ -772,8 +840,11 @@ function thread() {
   const bd = $('#bd');
   if (bd) bd.scrollTop = waiting ? 0 : bd.scrollHeight;
   const y = $('#y'), nbtn = $('#n');
-  if (y) y.onclick = () => rememberLocal(d, d.dec.yes);
-  if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não');
+  const sn = label => [{ pergunta: d.dec.q, opcoes: [label], textoLivre: '', pulada: false }];
+  if (y) y.onclick = () => rememberLocal(d, d.dec.yes, sn(d.dec.yes));
+  if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não', sn(d.dec.no || 'Ainda não'));
+  const retry = $('#wz-retry');
+  if (retry) retry.onclick = ev => { ev.stopPropagation(); sendResposta(d); };
   T.querySelectorAll('.dc [data-opt]').forEach(btn => {
     btn.onclick = ev => {
       ev.stopPropagation();
@@ -795,7 +866,7 @@ function thread() {
   const wzGo = () => {
     const n = (d.dec.steps || []).length;
     const i = Math.min(d.localStep || 0, n - 1);
-    if (i >= n - 1) rememberLocal(d, wzResumo(d));
+    if (i >= n - 1) rememberLocal(d, wzResumo(d), wzPerguntas(d));
     else { d.localStep = i + 1; render(); }
   };
   if (free) {

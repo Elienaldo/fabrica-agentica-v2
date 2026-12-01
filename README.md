@@ -141,9 +141,9 @@ Fabrica-Agentica-V2/
 │   ├── painel-de-demandas.html          # painel real (Atualizar chama 127.0.0.1:8790)
 │   ├── painel-de-demandas-simulado.html # painel simulado, com dados de exemplo
 │   ├── img/                             # capturas do painel
-│   └── servico/                         # a criar: serviço local do painel
-│       ├── servico-painel.ps1           # a criar
-│       └── iniciar-painel.cmd           # a criar
+│   └── servico/                         # serviço local do painel, só em 127.0.0.1:8790
+│       ├── servico-painel.ps1           # GET / (painel), POST /api/demandas/diff, POST /resposta-cartao
+│       └── iniciar-painel.cmd           # dois cliques: sobe o serviço e abre o painel
 └── exemplos/
     └── review-visual/         # modelo e exemplos reais do resumo visual da review
 ```
@@ -159,6 +159,7 @@ Fabrica-Agentica-V2/
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
 | Painel de demandas | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado) |
 | Arquivos de estado das seções (regra 32) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git |
+| Respostas dos cartões enviadas pelo painel | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\respostas\<id-da-seção>\<data-hora>.json`, fora do Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 
 ## 10. Painel de demandas
@@ -167,7 +168,9 @@ Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](
 
 Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome da feature. Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, com o card de decisão fixo no topo quando a demanda aguarda o humano. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro.
 
-No painel real, o botão Atualizar só lê no clique: chama o serviço local em `127.0.0.1:8790` (`POST /api/demandas/diff`), com diff por hash de cada demanda. O serviço lê as seções `feat-`/`fix-` do app e o arquivo de estado de cada seção (regra 32). Enquanto o serviço não estiver no ar, o painel mostra "Serviço local fora do ar em 127.0.0.1:8790", sem cair em dados simulados. O serviço (`painel/servico/`) ainda não foi construído. As capturas abaixo usam dados de exemplo.
+No painel real, o botão Atualizar só lê no clique: chama o serviço local em `127.0.0.1:8790` (`POST /api/demandas/diff`), com diff por hash de cada demanda. O serviço lê as seções `feat-`/`fix-` do app e o arquivo de estado de cada seção (regra 32). Enquanto o serviço não estiver no ar, o painel mostra "Serviço local fora do ar em 127.0.0.1:8790", sem cair em dados simulados. Para subir o serviço, dê dois cliques em `painel/servico/iniciar-painel.cmd`.
+
+Nos cartões de decisão, "Concluir e enviar" e os botões de sim ou não chamam `POST /resposta-cartao` no mesmo serviço. O serviço grava a resposta em `Fabrica-Agentica-estado\respostas\<id-da-seção>\` e tenta avisar o Arquiteto da seção, que ele descobre pelo cache de seções do app. O aviso só sai quando existirem as variáveis `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` e `_WEBHOOK_KEY`, apontando para uma rotina de webhook do Arquiteto. Hoje nenhum Arquiteto tem essa rotina, então o painel mostra "Gravado, aviso pendente". Aberto direto do arquivo (`file://`), o painel avisa que precisa do serviço para enviar. As capturas abaixo usam dados de exemplo.
 
 ![Painel no tema escuro, aba Mesa de operação](painel/img/painel-de-demandas-escuro.png)
 
