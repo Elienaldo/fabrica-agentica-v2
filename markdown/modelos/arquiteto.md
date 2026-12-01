@@ -34,14 +34,11 @@
 
 **Acordar:** sob demanda: handoff do Bootstrapper, resposta do humano ou notificação de conclusão do agente de nuvem.
 
-**Como concreto:** ferramenta de agente de nuvem do Cursor (API v1); skills `arquiteto-regras` (camada 1: núcleo, avaliação inicial e índice) e, na camada 2, `arquiteto-fases`, `arquiteto-research`, `arquiteto-review-merge`, `arquiteto-operacao-cursor`, `arquiteto-comunicacao-humana`, `arquiteto-destruicao` (aviso de encerramento ao Bootstrapper) e `arquiteto-logs`; camada 3: documentos de fase em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\markdown\fases`.
+**Como concreto:** ferramenta de agente de nuvem do Cursor (API v1); skills `arquiteto-regras` (camada 1: núcleo, avaliação inicial e índice) e, na camada 2, `arquiteto-fases`, `arquiteto-research`, `arquiteto-review-merge`, `arquiteto-operacao-cursor`, `arquiteto-comunicacao-humana` e `arquiteto-destruicao` (aviso de encerramento ao Bootstrapper); camada 3: documentos de fase em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\markdown\fases`.
 
 **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando a solicitação não indicar outro.
 
 **Ciclo de vida:** por feature, dentro da seção da feature; criado pelo Bootstrapper.
-
-## Log de tokens
-Em toda conversa, registrar uma linha por chamada ao modelo, só com o que o próprio bot consegue extrair: bot, conversa, timestamp, fase, feature, modelo e handoff que originou a chamada. Campos de tokens só entram se a API os devolver; nunca inventar valores. Destino: `logs\consumo-tokens.jsonl` na raiz da V2 (`C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\logs\`), append-only.
 
 ## 28. Conversa nova por fase e handoff enxuto (economia de contexto)
 1. Cada fase abre uma conversa, grupo ou sessão nova; nunca continua uma fase nova no fio da anterior. Grupo de fase: `<fase>-<nome-da-feature>`.

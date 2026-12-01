@@ -95,7 +95,6 @@ Funções sem fase carregam o bloco pela ação:
 - avisar o Bootstrapper do encerramento da feature (o Arquiteto não exclui nada) -> `arquiteto-destruicao`
 - lançar/operar o Cursor (workspace, branch, livro-razão, VM, créditos, modelo padrão) -> `arquiteto-operacao-cursor`
 - contatar o humano -> `arquiteto-comunicacao-humana`
-- registrar tokens -> `arquiteto-logs`
 
 ## Índice das seções (camada 2)
 Referências a "seção N de arquiteto-regras" em outros artefatos resolvem por este índice:
@@ -106,7 +105,7 @@ Referências a "seção N de arquiteto-regras" em outros artefatos resolvem por 
 - `arquiteto-fases`: §14, §15, §20, §21, §22, §28
 - `arquiteto-research`: §19, §25
 - `arquiteto-destruicao`: §24
-- `arquiteto-logs`: §29
+- §29 (log de tokens): removida em 01/12/2026, sem bloco.
 
 ## Camada 3 — contexto de fase
 Documentos em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\markdown\fases` (fase-research.md, fase-plan.md, fase-implement.md, fase-review.md). Leia o documento da fase antes de conduzi-la. (§20, no bloco `arquiteto-fases`)

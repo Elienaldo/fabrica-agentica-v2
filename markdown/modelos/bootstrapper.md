@@ -44,9 +44,6 @@
 
 **Ciclo de vida:** permanente; não pertence a nenhuma feature.
 
-## Log de tokens
-Em toda conversa, registrar uma linha por chamada ao modelo, só com o que o próprio bot consegue extrair: bot, conversa, timestamp, fase (`start`), feature, modelo e handoff que originou a chamada. Campos de tokens só entram se a API os devolver; nunca inventar valores. Destino: `logs\consumo-tokens.jsonl` na raiz da V2 (`C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\logs\`), append-only.
-
 ## 28. Conversa nova e handoff enxuto (economia de contexto)
 1. Cada feature começa numa conversa nova; o Bootstrapper não continua uma feature no fio de outra.
 2. O handoff ao Arquiteto leva só a decisão tomada (nome da feature, pedido original do humano) e o link ou caminho dos artefatos; nunca o fio da conversa, transcrições ou resumos longos.

@@ -31,7 +31,7 @@ Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 | Bot | Tipo | Função |
 | --- | --- | --- |
 | **Bootstrapper** | Permanente (porta de entrada) | Recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção, confere a seção, cria o Arquiteto dentro dela e sai de cena. Também repassa o aviso do webhook de criação ao humano e, no fim da feature, recebe o handoff de encerramento do Arquiteto, valida as travas e roda `destruir-secao-api.py` inteiro (Arquiteto, seção e grupos), que no passo final apaga o arquivo de estado da seção. Não classifica e não fala com o Cursor. Ficha: `markdown/modelos/bootstrapper.md`. Skills: `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e `bootstrapper-encerramento`. |
-| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). Registra cada mudança de fase e cada pergunta ao humano no arquivo de estado da seção (regra 32). É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 7 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
+| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). Registra cada mudança de fase e cada pergunta ao humano no arquivo de estado da seção (regra 32). É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 6 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
 | **Âncora V2** | Permanente, de apoio | Não participa da feature. O script de criação usa o Âncora V2 para abrir a seção nova e depois o devolve à seção Fábrica Agêntica V2. |
 
 **Bootstrapper com dois papéis, por design:** (1) dar a partida de cada feature — criar o nome, a seção e o Arquiteto — e sair de cena; (2) encerrar a feature (validar o handoff do Arquiteto e rodar a destruição). O encerramento fica com o Bootstrapper porque ele é fixo e permanente: o Arquiteto é excluído nessa mesma execução e não pode encerrar a própria feature. Ele também repassa ao humano o aviso do webhook de criação.
@@ -116,14 +116,13 @@ flowchart LR
 - **Regra 32:** ao mudar de fase ou abrir pergunta/decisão para o humano, o Arquiteto acrescenta no mesmo turno uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`), que alimenta o painel de demandas pelo serviço local em `127.0.0.1:8790`. O serviço local do painel ainda não foi construído.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.
-- **Log de tokens:** uma linha por chamada ao modelo em `logs/consumo-tokens.jsonl`, sem inventar valores. O arquivo é local, gerado em runtime e ignorado pelo Git.
 
 ## 8. Estrutura de pastas
 
 ```
 Fabrica-Agentica-V2/
 ├── README.md
-├── skills/                    # espelho das skills do box: arquiteto-* (8) e bootstrapper-* (3)
+├── skills/                    # espelho das skills do box: arquiteto-* (7) e bootstrapper-* (3)
 ├── contratos/
 │   ├── contrato-webhook-criacao.md
 │   ├── contrato-webhook-destruicao.md
@@ -145,7 +144,6 @@ Fabrica-Agentica-V2/
 │   └── servico/                         # a criar: serviço local do painel
 │       ├── servico-painel.ps1           # a criar
 │       └── iniciar-painel.cmd           # a criar
-├── logs/                      # gerada em runtime (consumo-tokens.jsonl); ignorada no .gitignore, não versionada
 └── exemplos/
     └── review-visual/         # modelo e exemplos reais do resumo visual da review
 ```
@@ -159,7 +157,6 @@ Fabrica-Agentica-V2/
 | Visão geral e regras comuns | `markdown/modelos/fábrica-agêntica-v2.md` |
 | Scripts, config e testes | `scripts/` |
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
-| Log de tokens | `logs/consumo-tokens.jsonl` (gerado em runtime, fora do Git) |
 | Painel de demandas | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado) |
 | Arquivos de estado das seções (regra 32) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
