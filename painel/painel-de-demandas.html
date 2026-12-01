@@ -149,8 +149,6 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
 .m b{display:block;font-size:13px;color:var(--arch)}
 .m.u{align-self:flex-end;background:color-mix(in srgb,var(--act) 16%,var(--pn));border-color:color-mix(in srgb,var(--act) 40%,var(--ln))}
 .m.u b{color:var(--you)}
-.m.e{align-self:center;max-width:92%;background:transparent;border-style:dashed;font-size:13px;color:var(--mu)}
-.m.e b{color:var(--mu)}
 .in{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}
 .in input{flex:1;min-width:0;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--tx)}
 .in button{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:0 16px;font-weight:600}
@@ -225,7 +223,7 @@ const MODES = [
 /* Versão deste HTML. O serviço lê esta linha no arquivo do PC e devolve em painelVersao no diff;
    se for diferente, a aba está com o painel antigo e aparece o aviso para recarregar.
    Troque o valor a cada mudança no painel. */
-const PAINEL_VERSAO = '2026-12-01.8';
+const PAINEL_VERSAO = '2026-12-01.9';
 
 /* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
 const SERVER = { sections: {} };
@@ -858,9 +856,11 @@ function wzPerguntas(d) {
 function convHtml(d, dc) {
   const msgs = d.msgs || [];
   const at = typeof d.decAt === 'number' ? Math.min(Math.max(d.decAt, 0), msgs.length) : msgs.length;
-  const quem = { a: 'Arquiteto', u: 'Você', e: 'Registro do estado' };
-  const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (quem[w] || 'Você') + '</b>' + esc(t) + '</div>';
-  return msgs.slice(0, at).map(m).join('') + dc + msgs.slice(at).map(m).join('');
+  /* O chat mostra só a conversa humano x Arquiteto: registros de estado ('e', de versões
+     anteriores do serviço) ficam fora. O corte é depois de achar a posição do cartão. */
+  const conversa = x => x && (x[0] === 'a' || x[0] === 'u');
+  const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>';
+  return msgs.slice(0, at).filter(conversa).map(m).join('') + dc + msgs.slice(at).filter(conversa).map(m).join('');
 }
 
 function thread() {

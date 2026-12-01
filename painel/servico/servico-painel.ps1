@@ -268,39 +268,11 @@ function Get-QuandoBahia($em) {
 }
 
 # ---------- Linha do tempo da seção ----------
-# Só com o que está gravado: cada linha do arquivo de estado vira um registro ('e') e cada
-# resposta enviada pelo painel (respostas\<seção>\*.json, sem TESTE-) vira uma mensagem sua ('u').
+# Só a conversa, com o que está gravado: a pergunta de cada linha pergunta-aberta vira fala do
+# Arquiteto ('a', texto exato) e cada resposta enviada pelo painel (respostas\<seção>\*.json,
+# sem TESTE-) vira uma mensagem sua ('u').
 # Cada item é [quem, texto, chave]; a chave estável deixa o painel mesclar sem duplicar.
 # A linha que abriu o cartão ainda aberto não vira registro: o cartão entra nessa posição (decAt).
-function Get-FaseLabel([string]$chave) {
-  $f = $Fases[$chave]
-  if ($f) { return $f[0] }
-  return $chave
-}
-
-function Get-TextoEvento($e) {
-  $ev = [string]$e.evento
-  $fase = Get-FaseLabel ([string]$e.fase)
-  switch ($ev) {
-    'fase-mudou' { return 'Fase: ' + $fase }
-    'pergunta-aberta' {
-      $t = 'Pergunta aberta: ' + [string]$e.pergunta
-      $op = @(); if ($null -ne $e.opcoes) { $op = @($e.opcoes | ForEach-Object { [string]$_ }) }
-      if ($op.Count) { $t += ' · Opções: ' + ($op -join ' / ') }
-      return $t + ' · fase ' + $fase
-    }
-    'pergunta-respondida' { return 'Pergunta respondida · fase ' + $fase }
-    'prioridade-definida' {
-      $t = 'Prioridade: ' + $(if ($e.prioridade) { [string]$e.prioridade } else { 'sem prioridade' })
-      if ($e.prioridadeDefinidaPor) { $t += ' (' + [string]$e.prioridadeDefinidaPor + ')' }
-      if ($e.prioridadeMotivo) { $t += ': ' + [string]$e.prioridadeMotivo }
-      return $t + ' · fase ' + $fase
-    }
-  }
-  $nome = $Eventos[$ev]; if (-not $nome) { $nome = $ev }
-  return $nome + ' · fase ' + $fase
-}
-
 function Get-RespostasSecao([string]$secao) {
   $r = New-Object System.Collections.Generic.List[object]
   $pasta = Join-Path (Join-Path $PastaEstado 'respostas') $secao
@@ -349,9 +321,13 @@ function Get-LinhaDoTempo($sec, $linhas) {
     $e = $linhas[$i].linha
     $q = Get-QuandoBahia $e.em
     if ($q) { $msAnt = [int64]$q.ms }
+    # No chat só entra conversa: a pergunta que o Arquiteto abriu (texto exato do campo pergunta).
+    # Fase, prioridade e outros eventos não viram balão.
+    $abriu = ([string]$e.evento -eq 'pergunta-aberta' -and [string]$e.pergunta -ne '')
+    if (-not $abriu -and $i -ne $abertura) { continue }
     $itens.Add([pscustomobject]@{
-      ms = $msAnt; ord = $i; quem = 'e'; cartao = ($i -eq $abertura)
-      texto = $(if ($q) { $q.texto + ' · ' } else { '' }) + (Get-TextoEvento $e)
+      ms = $msAnt; ord = $i; quem = 'a'; cartao = ($i -eq $abertura)
+      texto = [string]$e.pergunta
       chave = 'estado:' + $sec.secao + ':' + [string]$e.seq + ':' + $linhas[$i].numero
     })
   }
