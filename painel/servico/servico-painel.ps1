@@ -1,6 +1,8 @@
 ﻿<#
   Serviço local do painel de demandas da Fábrica Agêntica V2.
-  - Escuta só em http://127.0.0.1:8790/ (loopback). Sem timer nem polling: só atende requisições.
+  - Escuta só em http://127.0.0.1:8790/ (loopback). Sem polling de dados: só atende requisições.
+  - POST /api/vivo  corpo {aba, estado:'visivel'|'oculta'|'saiu'}  -> 204. Sinal de vida de cada aba do painel.
+    Desliga sozinho quando nenhuma aba dá sinal no prazo (ver Test-Desligar), depois da espera inicial.
   - GET /  e  GET /painel-de-demandas.html  -> serve ..\painel-de-demandas.html
   - POST /api/demandas/diff  corpo {hashes:{id:hash}}  -> {changes:[{id,hash,updatedAt,data}], removed:[ids], painelVersao}
   - Fontes: cache de seções do app (sidebar.last-sections, só nomes feat*/fix*) e
@@ -12,7 +14,11 @@
 #>
 param(
   [string]$PastaEstado = 'C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado',
-  [string]$ArquivoSecoes = ''
+  [string]$ArquivoSecoes = '',
+  # Desligamento automático: espera inicial após subir, prazo de aba visível (ou que saiu) e de aba oculta.
+  [int]$EsperaInicial = 60,
+  [int]$Tolerancia = 30,
+  [int]$ToleranciaOculta = 90
 )
 
 $ErrorActionPreference = 'Stop'
@@ -658,11 +664,52 @@ function Invoke-RespostaCartao($req, $res) {
   Send-Json $res 200 ([ordered]@{ ok = $true; arquivo = $arquivo; avisado = $avisado; aviso = $aviso; arquitetoId = $arquiteto })
 }
 
+# ---------- Sinal de vida das abas e desligamento automático ----------
+# Cada aba manda POST /api/vivo a cada 10 s (e na troca de visibilidade) e, ao sair (pagehide),
+# um sendBeacon com estado 'saiu'. O prazo de cada aba conta do último sinal: 30 s se visível ou
+# se saiu (uma recarga manda sinal novo antes disso), 90 s se oculta, porque o navegador pode
+# segurar timers de aba em segundo plano em ~1 por minuto. Sem nenhuma aba no prazo, depois da
+# espera inicial, e sem pedido nos últimos 30 s, o serviço encerra. Os pedidos são atendidos um
+# por vez neste laço, então nunca desliga no meio de um POST /resposta-cartao.
+$Abas = @{}
+$Inicio = Get-Date
+$UltimoPedido = Get-Date
+
+function Invoke-Vivo($req, $res) {
+  $corpo = ''
+  $sr = New-Object IO.StreamReader($req.InputStream, $Utf8)
+  try { $corpo = $sr.ReadToEnd() } finally { $sr.Dispose() }
+  $o = $null
+  try { $o = $corpo | ConvertFrom-Json } catch { }
+  $aba = $(if ($o -and $o.aba) { [string]$o.aba } else { '' })
+  $estado = $(if ($o -and $o.estado) { [string]$o.estado } else { 'visivel' })
+  if ($aba -notmatch '^[A-Za-z0-9-]{1,64}$' -or $estado -notin @('visivel', 'oculta', 'saiu')) {
+    Send-Json $res 400 ([ordered]@{ ok = $false; erro = 'Corpo esperado: {aba, estado: visivel|oculta|saiu}.' })
+    return
+  }
+  $Abas[$aba] = [pscustomobject]@{ visto = (Get-Date); estado = $estado }
+  $res.StatusCode = 204
+  $res.OutputStream.Close()
+}
+
+function Test-Desligar {
+  $agora = Get-Date
+  if (($agora - $Inicio).TotalSeconds -lt $EsperaInicial) { return $false }
+  if (($agora - $UltimoPedido).TotalSeconds -lt $Tolerancia) { return $false }
+  foreach ($k in @($Abas.Keys)) {
+    $a = $Abas[$k]
+    $prazo = $(if ($a.estado -eq 'oculta') { $ToleranciaOculta } else { $Tolerancia })
+    if (($agora - $a.visto).TotalSeconds -lt $prazo) { return $false }
+    $Abas.Remove($k)
+  }
+  return $true
+}
+
 function Invoke-Requisicao($ctx) {
   $req = $ctx.Request
   $res = $ctx.Response
   $caminho = $req.Url.AbsolutePath
-  Write-Log ($req.HttpMethod + ' ' + $caminho)
+  if ($caminho -ne '/api/vivo') { Write-Log ($req.HttpMethod + ' ' + $caminho) }
   Set-Cors $req $res
   if ($req.HttpMethod -eq 'OPTIONS') {
     $res.StatusCode = 204
@@ -684,6 +731,15 @@ function Invoke-Requisicao($ctx) {
       return
     }
     Invoke-RespostaCartao $req $res
+    return
+  }
+  if ($caminho -eq '/api/vivo') {
+    if ($req.HttpMethod -ne 'POST') {
+      $res.AddHeader('Allow', 'POST, OPTIONS')
+      Send-Json $res 405 ([ordered]@{ erro = 'Use POST.' })
+      return
+    }
+    Invoke-Vivo $req $res
     return
   }
   if ($caminho -eq '/api/demandas/diff') {
@@ -715,10 +771,18 @@ try {
 }
 Write-Log ('Serviço do painel no ar em ' + $Prefixo + ' (Ctrl+C para parar)')
 Write-Log ('Pasta de estado: ' + $PastaEstado)
+Write-Log ('Desliga sozinho: espera inicial {0} s; sem sinal de aba há {1} s ({2} s se oculta)' -f $EsperaInicial, $Tolerancia, $ToleranciaOculta)
+$Inicio = Get-Date
+$UltimoPedido = Get-Date
 try {
-  while ($listener.IsListening) {
+  $desligar = $false
+  while ($listener.IsListening -and -not $desligar) {
     $tarefa = $listener.GetContextAsync()
-    while (-not $tarefa.AsyncWaitHandle.WaitOne(500)) { }
+    # Espera com prazo: entre um pedido e outro confere se ainda há aba viva.
+    while (-not $tarefa.AsyncWaitHandle.WaitOne(1000)) {
+      if (Test-Desligar) { $desligar = $true; break }
+    }
+    if ($desligar) { Write-Log 'Nenhuma aba do painel aberta: desligando sozinho.'; break }
     if (-not $listener.IsListening) { break }
     try {
       $ctx = $tarefa.GetAwaiter().GetResult()
@@ -728,6 +792,7 @@ try {
     }
     try {
       Invoke-Requisicao $ctx
+      $UltimoPedido = Get-Date
     } catch {
       Write-Log ('ERRO na requisição: ' + $_.Exception.Message)
       try { Send-Json $ctx.Response 500 ([ordered]@{ erro = $_.Exception.Message }) } catch { try { $ctx.Response.Abort() } catch { } }

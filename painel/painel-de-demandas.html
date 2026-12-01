@@ -223,7 +223,7 @@ const MODES = [
 /* Versão deste HTML. O serviço lê esta linha no arquivo do PC e devolve em painelVersao no diff;
    se for diferente, a aba está com o painel antigo e aparece o aviso para recarregar.
    Troque o valor a cada mudança no painel. */
-const PAINEL_VERSAO = '2026-12-01.9';
+const PAINEL_VERSAO = '2026-12-01.10';
 
 /* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
 const SERVER = { sections: {} };
@@ -361,6 +361,42 @@ function seedServer() {
  *      senão absoluta http://127.0.0.1:8790/api/demandas/diff.
  * Timeout: 5s. Sem fallback para snapshot/simulado.
  */
+/* Sinal de vida: o serviço desliga sozinho quando nenhuma aba do painel dá sinal no prazo.
+   A aba manda POST /api/vivo a cada 10 s e na troca de visibilidade; ao sair (pagehide, inclusive
+   F5 e a recarga por PAINEL_VERSAO) manda um sendBeacon com estado 'saiu', que só marca a saída:
+   quem desliga é o serviço, 30 s depois, se nenhuma aba voltar a dar sinal. O id da aba fica no
+   sessionStorage, então a recarga continua com o mesmo id. Sem serviço (ou via file:// com o
+   serviço fora), as falhas são ignoradas. Content-Type text/plain e no-cors: sem preflight. */
+const VIVO_URL = 'http://127.0.0.1:8790/api/vivo';
+const ABA_ID = (() => {
+  let id = '';
+  try { id = sessionStorage.getItem('painel-aba') || ''; } catch (e) { }
+  if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+    id = 'aba-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    try { sessionStorage.setItem('painel-aba', id); } catch (e) { }
+  }
+  return id;
+})();
+
+function sinalDeVida(estado) {
+  const corpo = JSON.stringify({ aba: ABA_ID, estado: estado });
+  try {
+    if (estado === 'saiu' && navigator.sendBeacon) {
+      navigator.sendBeacon(VIVO_URL, new Blob([corpo], { type: 'text/plain' }));
+      return;
+    }
+    fetch(VIVO_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: corpo }).catch(() => { });
+  } catch (e) { }
+}
+
+function iniciarSinalDeVida() {
+  const estadoAtual = () => (document.visibilityState === 'hidden' ? 'oculta' : 'visivel');
+  sinalDeVida(estadoAtual());
+  setInterval(() => sinalDeVida(estadoAtual()), 10000);
+  document.addEventListener('visibilitychange', () => sinalDeVida(estadoAtual()));
+  window.addEventListener('pagehide', () => sinalDeVida('saiu'));
+}
+
 function diffUrl() {
   return location.origin === 'http://127.0.0.1:8790'
     ? '/api/demandas/diff'
@@ -1150,6 +1186,7 @@ render();
 /* Uma leitura ao abrir (sem timer nem repetição), para o snapshot embutido não ficar na tela
    com cartão já respondido. Sem serviço, o snapshot fica e aparece o aviso de fora do ar. */
 atualizar();
+iniciarSinalDeVida();
 </script>
 </body>
 </html>
