@@ -133,7 +133,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
 .th-h .k{font:600 12px/1.4 monospace;letter-spacing:.02em;color:var(--mu)}
 .th-h h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.4px}
 .body{flex:1;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.dc{background:var(--dec-bg);border-left:4px solid var(--dec-bd);border-radius:4px 12px 12px 4px;padding:14px 16px;position:sticky;top:-16px;z-index:2}
+.dc{background:var(--dec-bg);border-left:4px solid var(--dec-bd);border-radius:4px 12px 12px 4px;padding:14px 16px;margin:0 0 12px}
 .dc.res{background:var(--p2);border-left-color:var(--ln)}
 .dc .lb{color:var(--am);font-weight:600;font-size:13px}
 .dc.res .lb{color:var(--ok)}
@@ -252,6 +252,7 @@ function seedServer() {
       t: 'fix',
       p: null,
       st: 'wait',
+      decAt: 4, /* na sessão do Arquiteto 6c20f4e9 o cartão veio depois da 4ª mensagem e antes da 5ª */
       name: 'Consultas e fornecedor',
       sub: 'Dúvidas da pesquisa (fornecedores e consultas)',
       phase: 'Pesquisa',
@@ -782,14 +783,14 @@ function decHtml(d) {
     const nav = (i > 0 ? '<button type="button" class="no" id="wz-back">Voltar</button>' : '')
       + '<button type="button" class="no" id="wz-skip">Pular</button>'
       + '<button type="button" class="yes" id="wz-next">' + (last ? 'Concluir e enviar' : 'Avançar') + '</button>';
-    return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
+    return '<div class="dc"><div class="lb">Decisão sua</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
       + (n > 1 ? '<div class="local" id="wz-prog" style="margin:0 0 8px">Pergunta ' + (i + 1) + ' de ' + n + '</div>' : '')
       + '<div class="step"><b>' + esc(s.prompt) + '</b><div class="ac">' + opts + free + '</div></div>'
       + (nav ? '<div class="ac" style="margin-top:10px">' + nav + '</div>' : '')
       + localNote(d) + '</div>';
   }
   const noLabel = d.dec.no || 'Ainda não';
-  return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
+  return '<div class="dc"><div class="lb">Decisão sua</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
     + '<div class="ac"><button type="button" class="yes" id="y">' + esc(d.dec.yes) + '</button>'
     + '<button type="button" class="no" id="n">' + esc(noLabel) + '</button></div>'
     + localNote(d) + '</div>';
@@ -816,6 +817,15 @@ function wzPerguntas(d) {
   });
 }
 
+/* Conversa em ordem de chegada (mais antigo em cima). O cartão de decisão entra na posição
+   em que apareceu na sessão: decAt = quantas mensagens vieram antes dele; sem decAt, no fim. */
+function convHtml(d, dc) {
+  const msgs = d.msgs || [];
+  const at = typeof d.decAt === 'number' ? Math.min(Math.max(d.decAt, 0), msgs.length) : msgs.length;
+  const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>';
+  return msgs.slice(0, at).map(m).join('') + dc + msgs.slice(at).map(m).join('');
+}
+
 function thread() {
   const d = D.find(x => x.id === sel);
   const T = $('#thread');
@@ -825,6 +835,9 @@ function thread() {
     return;
   }
   const waiting = d.st === 'wait' && d.dec && !d.localResposta;
+  const prevBd = $('#bd');
+  const keepScroll = thread.lastId === d.id && prevBd ? prevBd.scrollTop : null;
+  thread.lastId = d.id;
   const dc = decHtml(d);
   T.className = 'thread ' + d.st;
   T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · ' + esc(priLabel(d)) + '</div>'
@@ -833,12 +846,12 @@ function thread() {
     + '<div class="read">' + esc(readLine(d.id)) + '</div>'
     + (d.src ? '<div class="src">' + esc(d.src) + '</div>' : '')
     + '</div>'
-    + '<div class="body" id="bd">' + dc + '<div class="cv">Conversa com o Arquiteto</div>'
-    + d.msgs.map(([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>').join('')
+    + '<div class="body" id="bd"><div class="cv">Conversa com o Arquiteto</div>'
+    + convHtml(d, dc)
     + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="Anotar aqui (não envia ao Arquiteto)…" aria-label="Anotação local" value="'
     + esc(drafts[d.id] || d.draft || '') + '"><button>Registrar</button></form>';
   const bd = $('#bd');
-  if (bd) bd.scrollTop = waiting ? 0 : bd.scrollHeight;
+  if (bd) bd.scrollTop = keepScroll == null ? bd.scrollHeight : keepScroll;
   const y = $('#y'), nbtn = $('#n');
   const sn = label => [{ pergunta: d.dec.q, opcoes: [label], textoLivre: '', pulada: false }];
   if (y) y.onclick = () => rememberLocal(d, d.dec.yes, sn(d.dec.yes));
@@ -899,7 +912,9 @@ function thread() {
       if (!v) return;
       const cur = byId(sel);
       if (!cur) return;
+      if (cur.dec && typeof cur.decAt !== 'number') cur.decAt = cur.msgs.length;
       cur.msgs.push(['u', v]);
+      thread.lastId = null;
       drafts[cur.id] = '';
       cur.draft = '';
       toast('Anotação só neste painel; não foi enviada ao Arquiteto.');
