@@ -149,6 +149,8 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
 .m b{display:block;font-size:13px;color:var(--arch)}
 .m.u{align-self:flex-end;background:color-mix(in srgb,var(--act) 16%,var(--pn));border-color:color-mix(in srgb,var(--act) 40%,var(--ln))}
 .m.u b{color:var(--you)}
+.m.e{align-self:center;max-width:92%;background:transparent;border-style:dashed;font-size:13px;color:var(--mu)}
+.m.e b{color:var(--mu)}
 .in{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}
 .in input{flex:1;min-width:0;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--tx)}
 .in button{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:0 16px;font-weight:600}
@@ -785,7 +787,8 @@ function decHtml(d) {
   const waiting = d.st === 'wait' && !d.localResposta;
   if (!waiting) {
     const st = (d.envio || {}).st;
-    const lb = st === 'enviado' ? 'Resposta enviada' : st === 'pendente' ? 'Resposta gravada' : 'Resposta registrada neste painel';
+    const lb = st === 'enviado' ? 'Resposta enviada' : st === 'pendente' ? 'Resposta gravada'
+      : (d.choice || d.localResposta) ? 'Resposta registrada neste painel' : 'Cartão sem resposta pendente';
     return '<div class="dc res"><div class="lb">' + lb + '</div><h3>' + esc(d.dec.q) + '</h3>'
       + (d.choice || d.localResposta ? '<p>' + esc(d.choice || d.localResposta) + '</p>' : '')
       + localNote(d) + '</div>';
@@ -847,7 +850,8 @@ function wzPerguntas(d) {
 function convHtml(d, dc) {
   const msgs = d.msgs || [];
   const at = typeof d.decAt === 'number' ? Math.min(Math.max(d.decAt, 0), msgs.length) : msgs.length;
-  const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>';
+  const quem = { a: 'Arquiteto', u: 'Você', e: 'Registro do estado' };
+  const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (quem[w] || 'Você') + '</b>' + esc(t) + '</div>';
   return msgs.slice(0, at).map(m).join('') + dc + msgs.slice(at).map(m).join('');
 }
 
@@ -951,6 +955,53 @@ function thread() {
 
 const ERRO_SERVICO = 'Serviço local fora do ar em 127.0.0.1:8790';
 
+/* Mescla o que o serviço trouxe no item que o painel já tem. Nunca troca por vazio:
+   mensagens novas entram no fim, sem repetir (chave estável do serviço, senão quem+texto);
+   sem cartão no serviço, o cartão que já estava fica (e a posição dele também).
+   Campos só do painel (rascunho, respostas do assistente, estado do envio) são mantidos,
+   a não ser que o serviço traga um cartão com outra pergunta. */
+function msgKey(m) {
+  return m && m[2] ? 'k:' + m[2] : 't:' + (m && m[0]) + '|' + (m && m[1]);
+}
+
+function mergeItem(old, inc) {
+  if (!old) return inc;
+  const out = Object.assign({}, inc);
+  const local = k => /^(local|envio)/.test(k) || k === 'draft';
+  for (const k of Object.keys(old)) if (local(k)) out[k] = old[k];
+  const incMsgs = Array.isArray(inc.msgs) ? inc.msgs : [];
+  const merged = (old.msgs || []).slice();
+  const seen = new Set(merged.map(msgKey));
+  for (const m of incMsgs) {
+    const k = msgKey(m);
+    if (!seen.has(k)) { seen.add(k); merged.push(m); }
+  }
+  out.msgs = merged;
+  delete out.decAt;
+  if (!inc.dec) {
+    out.dec = old.dec || null;
+    if (typeof old.decAt === 'number') out.decAt = old.decAt;
+    return out;
+  }
+  const same = old.dec && old.dec.q === inc.dec.q;
+  if (same && typeof old.decAt === 'number') {
+    out.decAt = old.decAt;
+    return out;
+  }
+  if (!same) for (const k of Object.keys(out)) if (local(k) && k !== 'draft') delete out[k];
+  const at = typeof inc.decAt === 'number' ? Math.min(Math.max(inc.decAt, 0), incMsgs.length) : incMsgs.length;
+  let pos = merged.length;
+  if (at < incMsgs.length) {
+    const i = merged.findIndex(m => msgKey(m) === msgKey(incMsgs[at]));
+    if (i >= 0) pos = i;
+  } else if (at > 0) {
+    const i = merged.findIndex(m => msgKey(m) === msgKey(incMsgs[at - 1]));
+    if (i >= 0) pos = i + 1;
+  }
+  out.decAt = pos;
+  return out;
+}
+
 async function atualizar() {
   saveDraft();
   const hashes = {};
@@ -980,7 +1031,8 @@ async function atualizar() {
     if (!ch || !ch.id || !ch.data) continue;
     const i = D.findIndex(d => d.id === ch.id);
     const draft = drafts[ch.id] || (i >= 0 ? D[i].draft : '') || '';
-    const data = clone(ch.data);
+    const data = mergeItem(i >= 0 ? D[i] : null, clone(ch.data));
+    if (ch.id === sel && i >= 0 && (data.msgs || []).length !== (D[i].msgs || []).length) thread.lastId = null;
     data.draft = draft;
     if (i >= 0) D[i] = data;
     else D.push(data);

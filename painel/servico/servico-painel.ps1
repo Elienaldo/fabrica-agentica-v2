@@ -214,6 +214,24 @@ function Read-UltimaLinhaValida([string]$caminho) {
   return $null
 }
 
+# Todas as linhas válidas, na ordem do arquivo (só acrescenta, regra 32).
+function Read-LinhasValidas([string]$caminho) {
+  $texto = Read-TextoCompartilhado $caminho
+  $linhas = $texto -split "`r?`n"
+  $r = New-Object System.Collections.Generic.List[object]
+  for ($i = 0; $i -lt $linhas.Length; $i++) {
+    $l = $linhas[$i].Trim()
+    if (-not $l) { continue }
+    try {
+      $o = $l | ConvertFrom-Json
+      if ($o -is [psobject] -and -not ($o -is [array]) -and $o.PSObject.Properties['fase']) {
+        $r.Add([pscustomobject]@{ linha = $o; numero = $i + 1 })
+      }
+    } catch { }
+  }
+  return ,$r
+}
+
 $Fases = [ordered]@{
   pesquisa = @('Pesquisa', 0); planejamento = @('Planejamento', 1); implementacao = @('Implementação', 2)
   revisao = @('Revisão', 3); testes = @('Testes', 4); concluida = @('Concluída', 4)
@@ -249,6 +267,112 @@ function Get-QuandoBahia($em) {
   } catch { return $null }
 }
 
+# ---------- Linha do tempo da seção ----------
+# Só com o que está gravado: cada linha do arquivo de estado vira um registro ('e') e cada
+# resposta enviada pelo painel (respostas\<seção>\*.json, sem TESTE-) vira uma mensagem sua ('u').
+# Cada item é [quem, texto, chave]; a chave estável deixa o painel mesclar sem duplicar.
+# A linha que abriu o cartão ainda aberto não vira registro: o cartão entra nessa posição (decAt).
+function Get-FaseLabel([string]$chave) {
+  $f = $Fases[$chave]
+  if ($f) { return $f[0] }
+  return $chave
+}
+
+function Get-TextoEvento($e) {
+  $ev = [string]$e.evento
+  $fase = Get-FaseLabel ([string]$e.fase)
+  switch ($ev) {
+    'fase-mudou' { return 'Fase: ' + $fase }
+    'pergunta-aberta' {
+      $t = 'Pergunta aberta: ' + [string]$e.pergunta
+      $op = @(); if ($null -ne $e.opcoes) { $op = @($e.opcoes | ForEach-Object { [string]$_ }) }
+      if ($op.Count) { $t += ' · Opções: ' + ($op -join ' / ') }
+      return $t + ' · fase ' + $fase
+    }
+    'pergunta-respondida' { return 'Pergunta respondida · fase ' + $fase }
+    'prioridade-definida' {
+      $t = 'Prioridade: ' + $(if ($e.prioridade) { [string]$e.prioridade } else { 'sem prioridade' })
+      if ($e.prioridadeDefinidaPor) { $t += ' (' + [string]$e.prioridadeDefinidaPor + ')' }
+      if ($e.prioridadeMotivo) { $t += ': ' + [string]$e.prioridadeMotivo }
+      return $t + ' · fase ' + $fase
+    }
+  }
+  $nome = $Eventos[$ev]; if (-not $nome) { $nome = $ev }
+  return $nome + ' · fase ' + $fase
+}
+
+function Get-RespostasSecao([string]$secao) {
+  $r = New-Object System.Collections.Generic.List[object]
+  $pasta = Join-Path (Join-Path $PastaEstado 'respostas') $secao
+  if (-not (Test-Path -LiteralPath $pasta -PathType Container)) { return ,$r }
+  foreach ($f in @(Get-ChildItem -LiteralPath $pasta -Filter '*.json' -File | Sort-Object Name)) {
+    if ($f.Name -like 'TESTE-*') { continue }
+    try {
+      $o = (Read-TextoCompartilhado $f.FullName) | ConvertFrom-Json
+      if ($o.teste -eq $true) { continue }
+      $q = Get-QuandoBahia $o.recebidoEm
+      $partes = @()
+      $k = 0
+      foreach ($p in @($o.perguntas)) {
+        $k++
+        if ($p.pulada -eq $true) { $txt = '(pulada)' }
+        else {
+          $itens = @(); if ($null -ne $p.opcoes) { $itens = @($p.opcoes | ForEach-Object { [string]$_ }) }
+          if ($p.textoLivre) { $itens += 'texto livre: ' + [string]$p.textoLivre }
+          $txt = $(if ($itens.Count) { $itens -join '; ' } else { '(sem resposta)' })
+        }
+        $partes += ([string]$k + ') ' + [string]$p.pergunta + ' → ' + $txt)
+      }
+      $r.Add([pscustomobject]@{
+        ms = $(if ($q) { $q.ms } else { $null })
+        texto = 'Resposta enviada pelo painel' + $(if ($q) { ' em ' + $q.texto } else { '' }) + ': ' + ($partes -join ' | ')
+        chave = 'resposta:' + $secao + ':' + $f.BaseName
+      })
+    } catch { }
+  }
+  return ,$r
+}
+
+function Get-LinhaDoTempo($sec, $linhas) {
+  # Linha que abriu o cartão ainda aberto: início do trecho final com aguardando=true e a mesma pergunta.
+  $abertura = -1
+  if ($linhas.Count -and $linhas[$linhas.Count - 1].linha.aguardando -eq $true) {
+    $q = [string]$linhas[$linhas.Count - 1].linha.pergunta
+    for ($i = $linhas.Count - 1; $i -ge 0; $i--) {
+      $l = $linhas[$i].linha
+      if ($l.aguardando -eq $true -and [string]$l.pergunta -eq $q) { $abertura = $i } else { break }
+    }
+  }
+  $itens = New-Object System.Collections.Generic.List[object]
+  $msAnt = [int64]0
+  for ($i = 0; $i -lt $linhas.Count; $i++) {
+    $e = $linhas[$i].linha
+    $q = Get-QuandoBahia $e.em
+    if ($q) { $msAnt = [int64]$q.ms }
+    $itens.Add([pscustomobject]@{
+      ms = $msAnt; ord = $i; quem = 'e'; cartao = ($i -eq $abertura)
+      texto = $(if ($q) { $q.texto + ' · ' } else { '' }) + (Get-TextoEvento $e)
+      chave = 'estado:' + $sec.secao + ':' + [string]$e.seq + ':' + $linhas[$i].numero
+    })
+  }
+  $j = 0
+  foreach ($rp in (Get-RespostasSecao $sec.secao)) {
+    $j++
+    $itens.Add([pscustomobject]@{
+      ms = $(if ($null -ne $rp.ms) { [int64]$rp.ms } else { [int64]::MaxValue }); ord = 100000 + $j; quem = 'u'; cartao = $false
+      texto = $rp.texto; chave = $rp.chave
+    })
+  }
+  $ord = @($itens | Sort-Object -Property @{ Expression = { $_.ms } }, @{ Expression = { $_.ord } })
+  $msgs = New-Object System.Collections.Generic.List[object]
+  $decAt = $null
+  foreach ($it in $ord) {
+    if ($it.cartao) { $decAt = $msgs.Count; continue }
+    $msgs.Add([object[]]@($it.quem, $it.texto, $it.chave))
+  }
+  return [pscustomobject]@{ msgs = $msgs; decAt = $decAt }
+}
+
 function New-DadoSecao($sec, [string]$id) {
   $caminho = Join-Path $PastaEstado ($sec.secao + '.jsonl')
   $tipoNome = Get-TipoPorNome $sec.nome
@@ -263,12 +387,13 @@ function New-DadoSecao($sec, [string]$id) {
       id = $id; sys = (Get-SistemaPorNome $sec.nome); t = $tipoNome; p = $null; st = 'run'; stage = -1
       phase = $SemEstado; name = $sec.nome; sub = $SemEstado + $motivoSem; when = ''
       waitMin = 0; sum = 'Sem estado registrado ainda: o Arquiteto grava o arquivo de estado (regra 32) quando muda a fase ou abre uma pergunta.'
-      msgs = @(); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
+      msgs = (Get-LinhaDoTempo $sec (New-Object System.Collections.Generic.List[object])).msgs; dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
       src = 'Fonte: seção ' + $sec.secao + ' no cache do app; arquivo de estado ausente em ' + $caminho + $motivoSem + '.'
     }
     return [pscustomobject]@{ data = $d; updatedAt = $null }
   }
   $e = $estado.linha
+  $tl = Get-LinhaDoTempo $sec (Read-LinhasValidas $caminho)
   $faseChave = [string]$e.fase
   $faseInfo = $Fases[$faseChave]
   if ($faseInfo) { $faseLabel = $faseInfo[0]; $stage = $faseInfo[1] } else { $faseLabel = $faseChave; $stage = -1 }
@@ -310,9 +435,10 @@ function New-DadoSecao($sec, [string]$id) {
     t = $tipo; p = $p; st = $st; stage = $stage; phase = $faseLabel
     name = $(if ($e.titulo) { [string]$e.titulo } else { $sec.nome })
     sub = $sub; when = $whenTxt; waitMin = 0; sum = $sum
-    msgs = @(); dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
+    msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
     src = $src
   }
+  if ($dec -and $null -ne $tl.decAt) { $d['decAt'] = $tl.decAt }
   return [pscustomobject]@{ data = $d; updatedAt = $(if ($quando) { $quando.ms } else { $null }) }
 }
 
