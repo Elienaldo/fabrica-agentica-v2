@@ -1,7 +1,12 @@
 ---
 name: Bootstrapper — encerramento da feature
 description: >-
-  Carregue quando o Arquiteto enviar o handoff de encerramento de uma feature, ou quando o humano pedir para encerrar ou destruir uma feature: validar o handoff pelas travas, rodar destruir-secao-api.py (Arquiteto, depois a seção, depois os grupos) e reportar o resultado. O handoff do próprio Arquiteto da seção já traz a autorização do humano; qualquer outro pedido exige confirmação direta do humano.
+  Carregue quando o Arquiteto enviar o handoff de encerramento de uma feature,
+  ou quando o humano pedir para encerrar ou destruir uma feature: validar o
+  handoff pelas travas, rodar destruir-secao-api.py (Arquiteto, depois a seção,
+  depois os grupos) e reportar o resultado. O handoff do próprio Arquiteto da
+  seção já traz a autorização do humano; qualquer outro pedido exige confirmação
+  direta do humano.
 ---
 # Bootstrapper — encerramento da feature
 
@@ -45,7 +50,9 @@ py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\destruir-secao-ap
 ```
 - `--confirmar-exclusao` repete o id da seção (não o nome). `--confirmar-bots` leva só o id do Arquiteto. `--confirmar-grupos` (trava d) leva só os pares `id=nome` exatos do handoff que batem com o plano do dry-run; sem ele os grupos não são excluídos e ficam pendentes (avise o humano). Exige `api_interna.room_delete` validado.
 - Ordem fixa do script (trava d): etapa 4 exclui o Arquiteto, etapa 5 a seção (só se vazia, regra órfão-ciente), etapa 6 os grupos `<fase>-<feature>` de kind ROOM, só com o Arquiteto como membro. Uma tentativa por item, sem retry, com releitura. O Bootstrapper é o único bot protegido (por id `f99cfa31-bd1e-4687-a134-e31c3e7444f9` ou nome exato) e nunca é alvo; as seções Fábrica Agêntica, Fábrica Agêntica V2 e Uso Pessoal são protegidas.
+- **Passo final da cadeia (desde 01/12/2026), automático no próprio script:** só depois do sucesso confirmado da exclusão do Arquiteto (etapa 4) e da seção (etapa 5), o script apaga o arquivo de estado da seção (`arquiteto-regras` §32), `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`, sem manter histórico. Apaga só aquele caminho exato: o id tem de seguir o padrão `section-...` e o caminho resolvido tem de ficar dentro da pasta `Fabrica-Agentica-estado`, sem curingas; fora disso, recusa e liga o aviso ao humano. Sem arquivo: registra `não havia arquivo de estado` e segue, sem erro. Falha ou bloqueio na exclusão do Arquiteto ou da seção, ou dry-run: o arquivo é preservado. Se só os grupos (etapa 6) falharem, o arquivo é apagado, porque o Arquiteto e a seção já saíram. Não apague o arquivo à mão nem fora do script.
 - A API interna do Grok Bot é rota aprovada só dentro desse script (`contratos\contrato-destruicao-api-interna.md`): sessão do app do humano no PC, token só em memória, nunca impresso nem logado. Não faça POST manual, exclusão extra nem rollback para limpar erro. Não abra uma segunda execução para repetir falha.
 
 ## 5. Reportar ao humano
 Capture exit, o JSON, o log `scripts\logs\destruir-secao-api.jsonl`, `stage`, `removed`, `secao_excluida`, `grupos`, `needs_human_notification` e `motivos_aviso_humano`. O script não envia aviso por conta própria: o Bootstrapper lê o resultado e avisa o humano, em linguagem comum, de sucesso, falha ou bloqueio, com a feature, o que foi excluído e o que ficou (inclusive grupos recusados ou pendentes), e diz se a execução seguiu a autorização do handoff do Arquiteto (com a posição, a janela de hora, o texto da opção ou da mensagem, e se veio de mensagem digitada ou de cartão/botão) ou o sim direto dele. Exit 2 (bloqueio), falha ou estado desconhecido não são sucesso: não conclua que nada foi excluído só pelo exit, leia `stage` e `removed` e reconcilie. Confirme sucesso só pelo resultado final reconciliado.
+- Leia também o campo `arquivo_estado` do JSON (`resultado`: `arquivo de estado apagado`, `não havia arquivo de estado`, `recusado`, `falha` ou `preservado`/`não executado`) e a linha de log com `stage` `apagar-arquivo-estado`, e diga ao humano se o arquivo de estado da seção foi apagado, se não existia ou se ficou (com o motivo). Recusa ou falha nesse passo não muda o status nem o exit da exclusão, mas liga `needs_human_notification` com o motivo em `motivos_aviso_humano`.

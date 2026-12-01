@@ -804,6 +804,90 @@ def executar(
     )
 
 
+# Passo final da cadeia (01/12/2026, aprovado pelo Elienaldo às 00:04 Bahia): depois que o
+# Arquiteto (etapa 4) e a seção (etapa 5) foram excluídos com sucesso, apaga o arquivo de
+# estado da seção (arquiteto-regras §32): <PASTA_ESTADO>\<id-da-seção>.jsonl. Sem histórico.
+# Acréscimo puro: executar() acima não muda; este invólucro roda depois dela, no fim da cadeia.
+# Só apaga aquele caminho exato: id no padrão section-..., caminho resolvido dentro de
+# PASTA_ESTADO, sem curingas. Sem arquivo: registra "não havia arquivo de estado" e segue.
+# Falha da exclusão do Arquiteto ou da seção (ou dry-run): o arquivo é preservado.
+PASTA_ESTADO = Path(r"C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado")
+
+
+def etapa_final_apagar_arquivo_estado(secao_id: str, pasta_estado: Optional[Path] = None) -> Dict[str, Any]:
+    import os
+    import re
+
+    pasta = Path(pasta_estado) if pasta_estado is not None else PASTA_ESTADO
+    sid = nfc_strip(secao_id or "")
+    saida: Dict[str, Any] = {"executado": True, "secao_id": sid, "caminho": None,
+                             "apagado": False, "resultado": "", "erro": ""}
+    if not re.fullmatch(r"section-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", sid) or len(sid) > 128:
+        saida.update(resultado="recusado", erro=f"id de seção fora do padrão section-...: {sid!r}")
+        return saida
+    try:
+        base = pasta.resolve()
+        alvo = (pasta / f"{sid}.jsonl").resolve()
+    except Exception as exc:
+        saida.update(resultado="recusado", erro=f"caminho do arquivo de estado não resolvido: {exc}")
+        return saida
+    saida["caminho"] = str(alvo)
+    if alvo.parent != base or alvo.name != f"{sid}.jsonl":
+        saida.update(resultado="recusado", erro="caminho resolvido fora da pasta do arquivo de estado")
+        return saida
+    if not os.path.lexists(alvo):
+        saida["resultado"] = "não havia arquivo de estado"
+        return saida
+    if alvo.is_symlink() or not alvo.is_file():
+        saida.update(resultado="recusado", erro="o caminho do arquivo de estado não é um arquivo comum")
+        return saida
+    try:
+        alvo.unlink()
+    except Exception as exc:
+        saida.update(resultado="falha", erro=f"arquivo de estado não apagado: {exc}")
+        return saida
+    saida.update(apagado=True, resultado="arquivo de estado apagado")
+    return saida
+
+
+_executar_cadeia = executar
+
+
+def executar(**kwargs: Any) -> Dict[str, Any]:  # noqa: F811 (acréscimo: passo final da cadeia)
+    pasta_estado = kwargs.pop("pasta_estado", None)
+    result = _executar_cadeia(**kwargs)
+    arq_id = ((result.get("grupos") or {}).get("arquiteto_fixo") or {}).get("id")
+    removidos = {norm_id(x) for x in result.get("removed") or []}
+    cadeia_ok = (
+        result.get("dry_run") is False
+        and result.get("secao_excluida") is True
+        and not result.get("failed")
+        and bool(arq_id)
+        and norm_id(arq_id) in removidos
+    )
+    if not cadeia_ok:
+        result["arquivo_estado"] = {"executado": False, "apagado": False,
+                                    "resultado": "preservado: exclusão do Arquiteto e da seção não concluída com sucesso"
+                                    if result.get("dry_run") is False else "não executado (dry-run)"}
+        return result
+    sid_resultado = nfc_strip((result.get("secao") or {}).get("id") or "")
+    if sid_resultado != nfc_strip(kwargs.get("secao_id") or ""):
+        estado = {"executado": True, "apagado": False, "resultado": "recusado",
+                  "erro": "id da seção do resultado difere de --secao-id"}
+    else:
+        estado = etapa_final_apagar_arquivo_estado(sid_resultado, pasta_estado)
+    result["arquivo_estado"] = estado
+    if estado.get("erro"):
+        motivo = "arquivo de estado: " + estado["erro"]
+        result["motivos_aviso_humano"] = list(result.get("motivos_aviso_humano") or []) + [motivo]
+        result["needs_human_notification"] = True
+    log_dir = kwargs.get("log_dir")
+    if log_dir is not None:
+        escrever_log(Path(log_dir), {"timestamp": agora_iso(), "execution_id": result.get("execution_id"),
+                                     "stage": "apagar-arquivo-estado", "arquivo_estado": estado})
+    return result
+
+
 def codigo_saida(result: Dict[str, Any]) -> int:
     status = result.get("status")
     if status in {"sucesso", "dry-run"}:

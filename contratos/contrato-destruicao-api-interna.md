@@ -23,6 +23,7 @@
 2. **Etapa 4 — Arquiteto:** primeiro e único alvo desta etapa (único bot da seção na V2), por `DeleteGrokBotAgent {id}`.
 3. **Etapa 5 — seção:** relida e excluída só se o Arquiteto foi excluído e a seção ficou vazia.
 4. **Etapa 6 — grupos da feature:** por último, por `DeleteGrokBotAgent {id do grupo}`.
+5. **Passo final — arquivo de estado da seção (local, sem API):** só depois do sucesso confirmado das etapas 4 e 5, apaga `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl` (regra §32 do Arquiteto), sem histórico. Só aquele caminho exato: id no padrão `section-...`, caminho resolvido dentro da pasta `Fabrica-Agentica-estado`, sem curingas. Sem arquivo, registra `não havia arquivo de estado` e segue. Falha ou bloqueio nas etapas 4 ou 5, ou dry-run, preserva o arquivo. Resultado no campo `arquivo_estado` e no log (`stage` `apagar-arquivo-estado`).
 
 Uma tentativa por item, sem retry. Falha ou estado incerto para tudo e mantém o que ainda não foi excluído. O ID do Arquiteto, para a confirmação e para a guarda dos grupos, é resolvido do inventário lido antes de qualquer exclusão.
 

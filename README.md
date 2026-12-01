@@ -4,7 +4,7 @@ A Fábrica Agêntica V2 é a versão nova e atualizada da Fábrica Agêntica (V1
 
 A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo mostrou que a quantidade de bots era o grande vilão: o autoconsumo dos bots e o cache relido a cada mensagem. Por isso a V2 reduziu o número de bots. Os motivos são conhecidos, mas essa redução ainda não foi comprovada em teste real.
 
-**Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-11-27
+**Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-12-01
 
 ## Resumo visual da review (exclusivo da Fábrica)
 
@@ -88,6 +88,7 @@ flowchart LR
 - Como o Bootstrapper processa o aviso: valida a seção por `ListSections` e pelo dry-run, só pergunta ao humano se houver divergência, roda com `--api-real --executar` e as confirmações exatas e reporta o resultado (skill `bootstrapper-encerramento`).
 - Script: `scripts/destruir-secao-api.py`, com `grokbot_api_client.py` e `destruir-secao-config.json` (rota única: API interna; bot, seção e grupos validados no bloco `api_interna`).
 - Ordem, em uma passagem: Arquiteto (etapa 4), seção (etapa 5) e grupos `<fase>-<feature>` (etapa 6, só com `--confirmar-grupos`).
+- Passo final, no mesmo script: só depois do sucesso confirmado do Arquiteto e da seção, apaga o arquivo de estado da seção (`Fabrica-Agentica-estado\<id-da-seção>.jsonl`, fora do Git), sem histórico; só aquele caminho exato. Sem arquivo, registra e segue; falha na exclusão do Arquiteto ou da seção preserva o arquivo. Decisão: `markdown/decisoes/2026-12-01-encerramento-apaga-arquivo-estado.md`.
 - Bots protegidos: o cliente da API (`FIXOS_POR_ID` em `scripts/grokbot_api_client.py`) recusa excluir três: Âncora V2 (`3aa31f55…`), Mestre de obras (`c48d6f40…`) e Bootstrapper (`f99cfa31…`); o script de destruição, no plano, bloqueia o Bootstrapper. Seções protegidas: Fábrica Agêntica V2, Fábrica Agêntica e Uso Pessoal.
 - Sem `--executar` o script só planeja (dry-run).
 - Contratos: `contratos/contrato-destruicao-api-interna.md` e `contratos/contrato-webhook-destruicao.md`. Desenho: `excalidraw/destruicao-api-interna.excalidraw`.
@@ -112,6 +113,7 @@ flowchart LR
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
 - **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
 - **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o link do artefato.
+- **Regra 32:** ao mudar de fase ou abrir pergunta/decisão para o humano, o Arquiteto acrescenta no mesmo turno uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`), que alimenta o painel de demandas. O serviço local do painel ainda não foi construído.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.
 - **Log de tokens:** uma linha por chamada ao modelo em `logs/consumo-tokens.jsonl`, sem inventar valores.

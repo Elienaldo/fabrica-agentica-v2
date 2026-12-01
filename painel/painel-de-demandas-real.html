@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fábrica Agêntica V2 – Painel de demandas</title>
+<style>
+:root{
+  --bg:#1a1b1e;--pn:#232529;--p2:#2a2c31;--ln:#3a3d44;--tx:#e5e7eb;--mu:#9ca3af;
+  --hd:#1a1b1e;--ht:#e5e7eb;--hs:#9ca3af;
+  --logo-bg:#b5eace;--logo-fg:#11372b;
+  --wait-bg:#2a2418;--wait-bd:#c56d18;
+  --badge:#1a2a30;--badge-fg:#9ec4d4;
+  --badge-w:#3d2a08;--badge-wf:#ffdfa5;
+  --track:#3a3d44;--track-on:#3d827f;--track-w:#be813c;
+  --lane:#1e1f23;--conn:#7aa89e;
+  --dec-bg:#2a2418;--dec-bd:#c56d18;
+  --act:#1a7a6c;--act-fg:#fff;
+  --stat-w:#f59e0b;--nav:#9ca3af;--nav-on:#7dcdc0;--nav-bd:#3d827f;
+  --am:#f59e0b;--arch:#7dcdc0;--you:#7dcdc0;
+  --rd:#ef4444;--hover:#3d827f;
+  --ok:#5eead4;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{
+  --bg:#f4f6f9;--pn:#fff;--p2:#e9eef2;--ln:#d2dae1;--tx:#18283a;--mu:#536477;
+  --hd:#112737;--ht:#fff;--hs:#c4d6df;
+  --logo-bg:#b5eace;--logo-fg:#11372b;
+  --wait-bg:#fffaf0;--wait-bd:#c56d18;
+  --badge:#e9f1f7;--badge-fg:#335c78;
+  --badge-w:#ffdfa5;--badge-wf:#783900;
+  --track:#e4eaf0;--track-on:#3d827f;--track-w:#be813c;
+  --lane:#e9eef2;--conn:#44685f;
+  --dec-bg:#fff4df;--dec-bd:#c2730d;
+  --act:#155e53;--act-fg:#fff;
+  --stat-w:#ab4b08;--nav:#586778;--nav-on:#104e48;--nav-bd:#147568;
+  --am:#c56d18;--arch:#176157;--you:#176157;
+  --rd:#ab4b08;--hover:#489687;
+  --ok:#155e53;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+h1,h2,h3{font-family:inherit;margin:0;font-weight:700;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--nav-bd);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 24px;background:var(--hd);color:var(--ht);border-bottom:1px solid var(--ln);flex:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{font:700 20px/1 monospace;background:var(--logo-bg);color:var(--logo-fg);border-radius:9px;padding:6px 9px;flex:none}
+.brand h1{font-size:18px;letter-spacing:-.4px}
+.brand p{margin:2px 0 0;color:var(--hs);font-size:13px}
+.stats{display:flex;gap:22px;margin-left:auto}
+.stats b{display:block;font:600 26px/1.15 monospace}
+.stats small{color:var(--hs);font-size:12px}
+.stats .w b{color:var(--stat-w)}
+.th{margin-left:8px;border:1px solid color-mix(in srgb,var(--ht) 35%,transparent);background:transparent;color:var(--ht);border-radius:8px;padding:6px 10px;font-size:13px;flex:none}
+.th:hover{background:color-mix(in srgb,var(--ht) 10%,transparent)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 24px;border-bottom:1px solid var(--ln);background:var(--pn);flex:none}
+.f{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--tx)}
+.f[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.f.hot{border-color:var(--wait-bd);color:var(--wait-bd);font-weight:600}
+.f.hot[aria-pressed=true]{background:var(--wait-bd);color:#fff}
+.go{background:var(--wait-bd);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.up{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.demo{border:1px dashed var(--ln);background:none;border-radius:8px;padding:6px 10px;color:var(--mu);font-size:13px}
+.sync{color:var(--mu);font-size:13px;margin-left:4px}
+.sync.hit{color:var(--am);font-weight:600}
+
+.main{flex:1;min-height:0;display:grid;container-type:inline-size;--mesa-card-w:calc(((100cqw - 20px)*5.5/12 - 12px)/2);--indep-card-w:calc(((100cqw - 20px)*5.5/12 - 42px)/2);grid-template-columns:minmax(340px,5.5fr) 6.5fr;gap:20px;padding:16px 24px 12px;overflow:hidden}
+.main.mode-deps{grid-template-columns:minmax(800px,6.2fr) minmax(400px,5.8fr)}
+.col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:0}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--ln);margin-bottom:12px;overflow:auto;flex:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0 10px;color:var(--nav);white-space:nowrap;font-size:14px}
+.tabs button[aria-pressed=true]{color:var(--nav-on);border-color:var(--nav-bd);font-weight:700}
+#board{flex:1;min-height:0}
+
+.section{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 8px}
+.section:first-child{margin-top:0}
+.section h2{font-size:16px;letter-spacing:-.3px}
+.section small{color:var(--mu);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.list{display:grid;gap:8px}
+
+.card{width:100%;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px 18px;text-align:left;color:inherit}
+.card:hover{border-color:var(--hover);box-shadow:0 3px 12px color-mix(in srgb,var(--hover) 16%,transparent)}
+.card.wait{background:var(--wait-bg);border-top:3px solid var(--wait-bd)}
+.card.sel{outline:2px solid var(--tx);outline-offset:2px}
+.card.done{opacity:.72}
+.card.fresh{box-shadow:0 0 0 2px var(--am)}
+.meta{display:flex;align-items:center;gap:8px;font:600 12px/1.4 monospace;color:var(--mu);letter-spacing:.02em}
+.priority{margin-left:auto}
+.card h3{margin:10px 0 4px;font-size:17px;letter-spacing:-.4px;font-weight:700}
+.card .sub{font-size:14px;margin:0;color:var(--mu)}
+.foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mu);gap:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;background:var(--badge);color:var(--badge-fg);font-weight:650}
+.wait .badge,.badge.amber{background:var(--badge-w);color:var(--badge-wf)}
+.right{font:600 12px monospace}
+.track{display:flex;gap:4px;margin-top:14px}
+.track i{height:4px;flex:1;background:var(--track);border-radius:2px}
+.track .on{background:var(--track-on)}
+.wait .track .on{background:var(--track-w)}
+.read{color:var(--mu);font-size:11px;margin-top:8px;font-family:ui-monospace,monospace}
+
+.list .card{display:grid;grid-template-columns:minmax(220px,auto) 1fr auto;align-items:center;gap:12px;padding:12px 14px}
+.list .card h3{margin:0;font-size:15px}
+.list .card .sub{font-size:13px}
+.list .foot{margin:0;flex-direction:column;align-items:flex-end;text-align:right}
+.list .track,.list .read{display:none}
+.list .meta{flex-wrap:wrap}
+.list .priority{margin:0}
+
+.lanes{display:grid;gap:12px}
+.lane{background:var(--lane);border-radius:14px;padding:13px 15px}
+.lane .section{margin:0 0 9px}
+.flow{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;overflow-x:auto}
+.flow .card{flex:0 0 auto;width:var(--mesa-card-w);max-width:none;box-sizing:border-box}
+.connector{color:var(--conn);display:flex;flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:none;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+.connector .arrow{font-size:1.2em;line-height:1}
+.main.mode-deps .solo .grid{grid-template-columns:repeat(2,var(--indep-card-w));justify-content:start}
+.solo .grid{margin:0}
+
+.thread{background:var(--pn);border:1px solid var(--ln);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.thread.wait{border-color:var(--wait-bd)}
+.th-h{padding:14px 18px;border-bottom:1px solid var(--ln)}
+.th-h.wait{background:var(--wait-bg)}
+.th-h .k{font:600 12px/1.4 monospace;letter-spacing:.02em;color:var(--mu)}
+.th-h h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.4px}
+.body{flex:1;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.dc{background:var(--dec-bg);border-left:4px solid var(--dec-bd);border-radius:4px 12px 12px 4px;padding:14px 16px;position:sticky;top:-16px;z-index:2}
+.dc.res{background:var(--p2);border-left-color:var(--ln)}
+.dc .lb{color:var(--am);font-weight:600;font-size:13px}
+.dc.res .lb{color:var(--ok)}
+.dc h3{font-size:17px;margin:4px 0 6px}
+.dc p{margin:0 0 12px;color:var(--mu);font-size:14px}
+.ac{display:flex;gap:8px;flex-wrap:wrap}
+.yes{background:var(--act);color:var(--act-fg);border:0;border-radius:7px;padding:8px 14px;font-weight:600}
+.no,.cancel{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:8px 14px}
+.cv{font-weight:600;font-size:14px;color:var(--mu);margin-top:4px}
+.m{max-width:82%;border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:9px 13px}
+.m b{display:block;font-size:13px;color:var(--arch)}
+.m.u{align-self:flex-end;background:color-mix(in srgb,var(--act) 16%,var(--pn));border-color:color-mix(in srgb,var(--act) 40%,var(--ln))}
+.m.u b{color:var(--you)}
+.in{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}
+.in input{flex:1;min-width:0;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--tx)}
+.in button{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:0 16px;font-weight:600}
+.empty{margin:16px 0;color:var(--mu);text-align:center}
+.page-foot{flex:none;padding:8px 24px 14px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
+
+@media (max-width:860px){
+  body{height:auto}
+  header{padding:12px 16px}
+  .stats{margin-left:0}
+  .stats b{font-size:20px}
+  .toolbar{padding:10px 16px}
+  .main{display:block;overflow:visible;padding:14px 16px}
+  .col{overflow:visible}
+  .thread{margin-top:16px;min-height:60vh}
+  .body{overflow:visible}
+  .list .card{display:block}
+  .list .foot{margin-top:8px;align-items:flex-start;text-align:left;flex-direction:row}
+  .main.mode-deps{grid-template-columns:minmax(340px,5.5fr) 6.5fr}
+  .flow{flex-direction:column;align-items:stretch;overflow:visible}
+  .flow .card{width:auto}
+  .connector{flex-basis:auto}
+}
+.aviso{flex:none;padding:8px 24px;background:var(--p2);color:var(--mu);font-size:13px;border-bottom:1px solid var(--ln)}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0 0 4px}
+.step{border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:10px 12px}
+.step b{display:block;margin-bottom:6px;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--ln);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--tx);background:var(--pn)}
+button.opt{cursor:pointer}
+.local{margin-top:8px;color:var(--mu);font-size:13px}
+.src{color:var(--mu);font-size:11px;margin-top:6px;line-height:1.35}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">ƒa</span>
+    <div>
+      <h1>Fábrica Agêntica V2</h1>
+      <p>Demandas simultâneas · Operação</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <button type="button" class="th" id="tm" title="Alternar entre tema escuro e claro">Tema</button>
+</header>
+<p class="aviso">Os botões e o campo de resposta deste painel só registram a escolha aqui; não enviam nada ao Arquiteto. Snapshot estático das demandas abertas.</p>
+<div class="toolbar" id="bar"></div>
+<div class="main">
+  <div class="col">
+    <nav class="tabs" id="tabs" aria-label="Visualização"></nav>
+    <div id="board"></div>
+  </div>
+  <section class="thread" id="thread" aria-live="polite"></section>
+</div>
+<footer class="page-foot">Dados reais lidos em 30/11/2026 23:48 (Bahia) · Atualizar lê o serviço local 127.0.0.1:8790</footer>
+<div id="toast" role="status"></div>
+<script>
+const PHASES = ['Pesquisa', 'Planejamento', 'Implementação', 'Revisão', 'Testes'];
+const MODES = [
+  { id: 'mesa', label: 'Mesa de operação' },
+  { id: 'fila', label: 'Fila de decisões' },
+  { id: 'deps', label: 'Dependências' }
+];
+
+/* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
+const SERVER = { sections: {} };
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function computeHash(d) {
+  const canon = JSON.stringify({
+    id: d.id, sys: d.sys || '', t: d.t, p: d.p, st: d.st, stage: d.stage, phase: d.phase,
+    name: d.name, sub: d.sub, when: d.when, waitMin: d.waitMin, sum: d.sum,
+    msgs: d.msgs, dec: d.dec || null, hold: !!d.hold, choice: d.choice || '',
+    dependsOn: d.dependsOn || []
+  });
+  let h = 2166136261;
+  for (let i = 0; i < canon.length; i++) {
+    h ^= canon.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+
+function seedServer() {
+  /* Snapshot lido em 30/11/2026 23:48 (America/Bahia).
+     Demandas abertas (nao encerradas no Bootstrapper), cada uma com seu Arquiteto.
+     Fontes: transcrições cursor.bot dos Arquitetos 04e56f4f e 6c20f4e9;
+     transcrição do Bootstrapper (criação das seções, sem handoff de encerramento);
+     livro-razao e estado.md em /workspace/fabrica-v2; GitHub PR 20; git read-only em D:/Projetos/Adega.
+     Nao disponivel: cursor.team ListSections (namespace nao instalado neste agente).
+     settings.json da box nao lista as seções de feature (desatualizado).
+     Livro-razao versionado nao existe na raiz da V2 no PC; so logs/consumo-tokens.jsonl.
+     Prioridade: sem fonte — deixada vazia (exibida como —). Dependencias: nenhuma documentada.
+  */
+  const items = [
+    {
+      id: 'fix-adega-consultas-fornecedor',
+      sys: 'adega',
+      t: 'fix',
+      p: null,
+      st: 'wait',
+      name: 'Consultas e fornecedor',
+      sub: 'Dúvidas da pesquisa (fornecedores e consultas)',
+      phase: 'Pesquisa',
+      stage: 0,
+      when: 'hoje, 13:02',
+      waitMin: 646,
+      dependsOn: [],
+      sum: 'Pesquisa parada: quatro dúvidas aguardam sua resposta (versão 1.4.0 já mapeada).',
+      dec: {
+        kind: 'multi',
+        q: 'Dúvidas da pesquisa (fornecedores e consultas)',
+        b: 'A pesquisa parou em quatro dúvidas que só você decide. A versão 1.4.0 já está mapeada. Uma coisa importante: as garrafas e doses não guardam de qual fornecedor vieram, só as compras guardam. Então o filtro por fornecedor na Consulta funcionaria ligando cada garrafa ou dose a uma compra recebida daquele fornecedor com o mesmo rótulo. Garrafa cadastrada à mão, sem compra, não apareceria nesse filtro.',
+        steps: [
+          {
+            prompt: 'Botão no quadro do fornecedor: como mostrar todas as compras?',
+            options: [
+              'No próprio quadro, com rolagem (botão some se tiver 4 ou menos)',
+              'Numa janela maior por cima da tela',
+              'Levar para a Consulta já filtrada'
+            ]
+          },
+          {
+            prompt: 'Filtro de fornecedor na Consulta: o que conta como comprado dele?',
+            options: [
+              'Garrafa ou dose com compra recebida dele do mesmo rótulo',
+              'Passar a gravar o fornecedor em cada garrafa e dose'
+            ]
+          },
+          {
+            prompt: 'Filtro de quantidade maior que um: qual quantidade?',
+            options: [
+              'Caixa "Só com mais de 1" pelo estoque atual (o Qtd do card)',
+              'Campo de quantidade mínima'
+            ]
+          },
+          {
+            prompt: 'Escolha de fornecedor na Consulta',
+            options: [
+              'Um por vez, lista com busca, ativos e inativos',
+              'Vários fornecedores ao mesmo tempo'
+            ]
+          }
+        ]
+      },
+      msgs: [
+        ['u', 'Adiciona alterar a versão para 1.4.0'],
+        ['a', 'Anotado: a mudança da versão para 1.4.0 entra no escopo desta feature. Já avisei a pesquisa que está rodando.'],
+        ['a', 'Classifiquei como risco baixo, complexidade média e comecei pela pesquisa, porque a tela de consultas ganha filtros novos e isso exige protótipo clicável antes do plano. Se surgir dúvida que só você responde, como o que "ampliar a listagem" quer dizer, eu te trago aqui. Depois vêm os cenários visuais e o protótipo, cada um para você aprovar.'],
+        ['a', 'A pesquisa parou em quatro dúvidas que só você decide. A versão 1.4.0 já está mapeada. Uma coisa importante: as garrafas e doses não guardam de qual fornecedor vieram, só as compras guardam. Então o filtro por fornecedor na Consulta funcionaria ligando cada garrafa ou dose a uma compra recebida daquele fornecedor com o mesmo rótulo. Garrafa cadastrada à mão, sem compra, não apareceria nesse filtro.'],
+        ['a', 'A pesquisa continua parada até você responder as quatro perguntas do cartão acima. Assim que responder, eu passo as respostas adiante e sigo com os cenários visuais, o protótipo clicável e o documento de decisão.']
+      ],
+      src: 'Fontes: transcrição do Arquiteto, Bootstrapper (seção criada e não encerrada), livro-razão na box. Sem prioridade documentada.'
+    },
+    {
+      id: 'feat-adega-iniciar-sem-console',
+      sys: 'adega',
+      t: 'feature',
+      p: null,
+      st: 'wait',
+      name: 'Iniciar sem console',
+      sub: 'Posso instalar no ambiente de testes (porta 8081)?',
+      phase: 'Testes',
+      stage: 4,
+      when: 'hoje, 14:32',
+      waitMin: 556,
+      dependsOn: [],
+      sum: 'PR #20 já está na main. Aguarda autorização para instalar no ambiente de testes (porta 8081).',
+      dec: {
+        kind: 'yesno',
+        q: 'Posso instalar no ambiente de testes (porta 8081)?',
+        b: 'A revisão foi aprovada e as mudanças já foram juntadas à versão principal. O próximo passo é instalar no ambiente de testes (AdegaDev.exe, porta 8081). Antes de rodar, o Arquiteto pretende acrescentar -H windowsgui no atualizar-dev.ps1, para não trazer a janela preta de volta. Esse ajuste você já tinha autorizado.',
+        yes: 'Sim, pode instalar no dev',
+        no: 'Ainda não'
+      },
+      msgs: [
+        ['a', 'A implementação terminou e as 25 verificações passaram. As mudanças estão no pedido de alteração no GitHub (PR #20) e ainda não tinham entrado no Adega. A nuvem não roda Windows, então abrir sem a janela preta, o aviso de erro na tela e a abertura do navegador só vão ser vistos de verdade no seu PC, depois da instalação. A revisão então começou.'],
+        ['a', 'A revisão foi aprovada e eu já juntei as mudanças à versão principal. A revisão apontou três ajustes importantes e um detalhe pequeno, e todos foram corrigidos. O mais relevante: a página agora religa sozinha o aviso de que está aberta, então o Adega não desliga com ela aberta. Os testes automáticos do GitHub também passaram.'],
+        ['a', 'O próximo passo é instalar no ambiente de testes (AdegaDev.exe, porta 8081). Antes de rodar, vou acrescentar -H windowsgui no atualizar-dev.ps1, para ele não trazer a janela preta de volta. Esse ajuste você já tinha autorizado. Cartão pendente, ainda sem resposta: “Posso instalar no ambiente de testes (porta 8081)?” — Sim, pode instalar no dev / Ainda não.']
+      ],
+      src: 'Fontes: transcrição do Arquiteto, Bootstrapper (seção criada e não encerrada), PR #20 no GitHub (já mesclado). Sem prioridade documentada.'
+    }
+  ];
+  SERVER.sections = {};
+  const now = Date.now();
+  for (const d of items) {
+    SERVER.sections[d.id] = { hash: computeHash(d), updatedAt: now, data: clone(d) };
+  }
+}
+
+/*
+ * fetchDiff — ponto único de troca da fonte no clique em Atualizar.
+ * Contrato: POST { hashes: { [sectionId]: hashDaUltimaLeitura } }
+ * Resposta: { changes: [{ id, hash, updatedAt, data }], removed: [id...] }
+ *   changes vazio e removed vazio = nada mudou.
+ * URL: relativa /api/demandas/diff quando o painel é servido em http://127.0.0.1:8790;
+ *      senão absoluta http://127.0.0.1:8790/api/demandas/diff.
+ * Timeout: 5s. Sem fallback para snapshot/simulado.
+ */
+function diffUrl() {
+  return location.origin === 'http://127.0.0.1:8790'
+    ? '/api/demandas/diff'
+    : 'http://127.0.0.1:8790/api/demandas/diff';
+}
+
+async function fetchDiff(hashes) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 5000);
+  try {
+    const r = await fetch(diffUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hashes: hashes }),
+      signal: ac.signal
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    let json;
+    try {
+      json = await r.json();
+    } catch (e) {
+      throw new Error('json');
+    }
+    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('json');
+    if (!Array.isArray(json.changes)) throw new Error('json');
+    if (json.removed != null && !Array.isArray(json.removed)) throw new Error('json');
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
+/* ========== Estado local da UI ========== */
+let D = [];
+let meta = {};
+let sel = 'fix-adega-consultas-fornecedor';
+let flt = 'all';
+let mode = 'mesa';
+let syncMsg = '';
+let syncHit = false;
+const fresh = new Set();
+const drafts = {};
+
+function loadFromServer() {
+  const keep = {};
+  D.forEach(d => { keep[d.id] = { draft: drafts[d.id] || d.draft || '' }; });
+  D = [];
+  meta = {};
+  const now = Date.now();
+  for (const [id, sec] of Object.entries(SERVER.sections)) {
+    const d = clone(sec.data);
+    d.draft = (keep[id] && keep[id].draft) || drafts[id] || '';
+    D.push(d);
+    meta[id] = { hash: sec.hash, readAt: now };
+  }
+}
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function typeLabel(t) { return t === 'fix' ? 'FIX' : 'FEATURE'; }
+
+function identLine(d) {
+  return [d.sys, d.t].filter(Boolean).join(' · ');
+}
+
+function priLabel(d) {
+  return d.p == null ? '—' : ('P' + d.p);
+}
+
+function rank(d) {
+  const st = ({ wait: 0, run: 1, done: 2 }[d.st] ?? 3);
+  const pri = d.p == null ? 99 : d.p;
+  return st * 10000 + pri * 100 - (d.waitMin || 0);
+}
+
+function vis() {
+  return D.filter(d => flt === 'all' || (flt === 'wait' ? d.st === 'wait' : d.t === flt))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+function fmtHora(ts) {
+  return new Date(ts).toLocaleTimeString('pt-BR', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Bahia'
+  });
+}
+
+function toast(t) {
+  const e = $('#toast');
+  e.textContent = t;
+  e.classList.add('show');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => e.classList.remove('show'), 2200);
+}
+
+function readLine(id) {
+  const m = meta[id];
+  if (!m) return 'ainda não lida';
+  return 'última leitura ' + fmtHora(m.readAt) + ' · hash ' + m.hash;
+}
+
+function barsOn(d) {
+  if (d.st === 'done') return PHASES.length;
+  const i = typeof d.stage === 'number' ? d.stage : Math.max(0, PHASES.indexOf(d.phase));
+  return i + 1;
+}
+
+function track(d) {
+  const n = barsOn(d);
+  return '<div class="track" aria-hidden="true">'
+    + PHASES.map((_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('')
+    + '</div>';
+}
+
+function badge(d) {
+  if (d.st === 'wait') return '◆ Sua decisão';
+  if (d.choice) return 'Retomada';
+  if (d.st === 'done') return 'Concluída';
+  return d.phase;
+}
+
+function saveDraft() {
+  const inp = $('#tx');
+  if (!inp || !sel) return;
+  drafts[sel] = inp.value;
+  const d = D.find(x => x.id === sel);
+  if (d) d.draft = inp.value;
+}
+
+function counts() {
+  return {
+    all: D.length,
+    wait: D.filter(d => d.st === 'wait').length,
+    run: D.filter(d => d.st === 'run').length,
+    feature: D.filter(d => d.t === 'feature').length,
+    fix: D.filter(d => d.t === 'fix').length
+  };
+}
+
+function byId(id) { return D.find(d => d.id === id); }
+
+function card(d, opts) {
+  const o = opts || {};
+  const waiting = d.st === 'wait';
+  const cls = ['card', 'p' + d.p, d.st, d.id === sel ? 'sel' : '', fresh.has(d.id) ? 'fresh' : '']
+    .filter(Boolean).join(' ');
+  return '<button type="button" class="' + cls + '" data-id="' + esc(d.id) + '" aria-current="' + (d.id === sel) + '">'
+    + '<div class="meta">' + esc(identLine(d)) + ' <span class="priority">' + esc(priLabel(d)) + '</span></div>'
+    + '<div><h3>' + esc(d.name) + '</h3><p class="sub">' + esc(d.choice || d.sub) + '</p></div>'
+    + '<div class="foot"><span class="badge' + (waiting ? ' amber' : '') + '">' + esc(badge(d)) + '</span>'
+    + '<span class="right">' + esc(d.when) + '</span></div>'
+    + (o.track !== false ? track(d) : '')
+    + (o.read ? '<div class="read">' + esc(readLine(d.id)) + '</div>' : '')
+    + '</button>';
+}
+
+function group(title, info, items, cl, opts) {
+  if (!items.length) return '';
+  return '<div class="section"><h2>' + esc(title) + '</h2><small>' + esc(info) + '</small></div>'
+    + '<div class="' + cl + '">' + items.map(d => card(d, opts)).join('') + '</div>';
+}
+
+function depComponents() {
+  const ids = D.map(d => d.id);
+  const adj = {};
+  ids.forEach(id => { adj[id] = new Set(); });
+  for (const d of D) {
+    for (const p of (d.dependsOn || [])) {
+      if (!adj[p]) adj[p] = new Set();
+      adj[d.id].add(p);
+      adj[p].add(d.id);
+    }
+  }
+  const seen = new Set();
+  const comps = [];
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const stack = [id], comp = [];
+    seen.add(id);
+    while (stack.length) {
+      const x = stack.pop();
+      comp.push(x);
+      for (const y of (adj[x] || [])) {
+        if (!seen.has(y) && adj[y]) { seen.add(y); stack.push(y); }
+      }
+    }
+    comps.push(comp);
+  }
+  return comps;
+}
+
+function topo(ids) {
+  const set = new Set(ids);
+  const indeg = {};
+  ids.forEach(id => { indeg[id] = 0; });
+  for (const d of D) {
+    if (!set.has(d.id)) continue;
+    for (const p of (d.dependsOn || [])) {
+      if (set.has(p)) indeg[d.id]++;
+    }
+  }
+  const q = ids.filter(id => indeg[id] === 0);
+  const out = [];
+  while (q.length) {
+    const id = q.shift();
+    out.push(id);
+    for (const d of D) {
+      if (set.has(d.id) && (d.dependsOn || []).includes(id)) {
+        indeg[d.id]--;
+        if (indeg[d.id] === 0) q.push(d.id);
+      }
+    }
+  }
+  ids.forEach(id => { if (!out.includes(id)) out.push(id); });
+  return out;
+}
+
+function hasEdge(ids) {
+  const set = new Set(ids);
+  return D.some(d => set.has(d.id) && (d.dependsOn || []).some(p => set.has(p)));
+}
+
+function renderDeps(visibleIds) {
+  const visSet = new Set(visibleIds);
+  const comps = depComponents();
+  const flows = [];
+  const independents = [];
+  for (const comp of comps) {
+    if (!comp.some(id => visSet.has(id))) continue;
+    const items = topo(comp).map(byId).filter(Boolean);
+    if (hasEdge(comp)) flows.push(items);
+    else independents.push(...items);
+  }
+  if (!flows.length && !independents.length) {
+    return '<p class="empty">Nenhuma dependência neste filtro.</p>';
+  }
+  let h = '<div class="lanes">';
+  flows.forEach((items, i) => {
+    const nums = items.map(d => d.p).filter(p => p != null);
+    const pri = nums.length ? 'P' + Math.min(...nums) : '—';
+    const names = items.map(d => d.name).join(' → ');
+    h += '<section class="lane"><div class="section"><h2>Fluxo ' + (i + 1) + '</h2><small>'
+      + esc(pri + ' · ' + names) + '</small></div><div class="flow">';
+    items.forEach((d, j) => {
+      if (j) h += '<div class="connector"><span class="lbl">pré-requisito</span><span class="arrow">→</span></div>';
+      h += card(d, { track: true });
+    });
+    h += '</div></section>';
+  });
+  if (independents.length) {
+    h += '<section class="lane solo"><div class="section"><h2>Demandas independentes</h2>'
+      + '<small>Por prioridade</small></div>'
+      + '<div class="grid">' + independents.sort((a, b) => rank(a) - rank(b)).map(d => card(d, { track: true })).join('') + '</div></section>';
+  }
+  return h + '</div>';
+}
+
+function renderBoard() {
+  const L = vis();
+  const w = L.filter(d => d.st === 'wait');
+  const r = L.filter(d => d.st === 'run').sort((a, b) => a.p - b.p || b.waitMin - a.waitMin);
+  const dn = L.filter(d => d.st === 'done');
+  if (mode === 'deps') {
+    $('#board').innerHTML = renderDeps(L.map(d => d.id));
+    return;
+  }
+  if (!L.length) {
+    $('#board').innerHTML = '<p class="empty">Nenhuma demanda neste filtro.</p>';
+    return;
+  }
+  const list = mode === 'fila';
+  const cl = list ? 'list' : 'grid';
+  const opts = list ? { track: false } : { track: true, read: true };
+  let h = '';
+  if (w.length) {
+    h += group(
+      list ? 'Para decidir' : 'Aguardam você',
+      list ? 'Prioridade e tempo de espera' : 'Por prioridade',
+      w, cl, opts
+    );
+  } else if (list) {
+    h += '<p class="empty">Decisões em dia.</p>';
+  }
+  const follow = r.concat(dn);
+  if (follow.length) {
+    h += group(
+      list ? 'Acompanhamento' : 'Em execução',
+      'Por prioridade',
+      follow, cl, opts
+    );
+  }
+  $('#board').innerHTML = h;
+}
+
+function render() {
+  const n = counts();
+  $('#stats').innerHTML =
+    '<div class="w"><b>' + n.wait + '</b><small>aguardam você</small></div>'
+    + '<div><b>' + n.run + '</b><small>em execução</small></div>';
+
+  const filters = [
+    ['all', 'Todas (' + n.all + ')'],
+    ['wait', 'Aguardam você (' + n.wait + ')'],
+    ['feature', 'Features (' + n.feature + ')'],
+    ['fix', 'Fixes (' + n.fix + ')']
+  ];
+  $('#bar').innerHTML = filters.map(([k, l]) =>
+    '<button type="button" class="f ' + (k === 'wait' ? 'hot' : '') + '" data-f="' + k + '" aria-pressed="' + (flt === k) + '">' + l + '</button>'
+  ).join('')
+    + (n.wait ? '<button type="button" class="go" id="nx">Próxima decisão</button>' : '')
+    + '<button type="button" class="up" id="up">Atualizar</button>'
+    + (syncMsg ? '<span class="sync' + (syncHit ? ' hit' : '') + '" id="sync">' + esc(syncMsg) + '</span>' : '');
+
+  $('#tabs').innerHTML = MODES.map(m =>
+    '<button type="button" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>'
+  ).join('');
+
+  const main = document.querySelector('.main');
+  if (main) main.classList.toggle('mode-deps', mode === 'deps');
+
+  renderBoard();
+  thread();
+}
+
+function localNote(d) {
+  if (!d.localResposta) return '';
+  return '<p class="local">Escolha registrada só neste painel: “' + esc(d.localResposta) + '”. Não foi enviada ao Arquiteto. O cartão no chat dele continua pendente.</p>';
+}
+
+function decHtml(d) {
+  if (!d.dec) return '';
+  const waiting = d.st === 'wait' && !d.localResposta;
+  if (!waiting) {
+    return '<div class="dc res"><div class="lb">Decisão registrada só neste painel</div><h3>' + esc(d.dec.q) + '</h3>'
+      + (d.choice || d.localResposta ? '<p>' + esc(d.choice || d.localResposta) + '</p>' : '')
+      + localNote(d) + '</div>';
+  }
+  if (d.dec.kind === 'multi' && d.st === 'wait') {
+    const answers = d.localSteps || {};
+    const steps = (d.dec.steps || []).map((s, i) =>
+      '<div class="step"><b>' + esc(s.prompt) + '</b><div class="opts">'
+      + (s.options || []).map(o => {
+        const on = answers[i] === o ? ' aria-pressed="true" style="background:var(--tx);color:var(--bg);border-color:var(--tx)"' : '';
+        return '<button type="button" class="opt" data-step="' + i + '" data-opt="' + esc(o) + '"' + on + '>' + esc(o) + '</button>';
+      }).join('')
+      + '</div></div>'
+    ).join('');
+    return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p><div class="steps">' + steps + '</div>' + localNote(d) + '</div>';
+  }
+  const noLabel = d.dec.no || 'Ainda não';
+  return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
+    + '<div class="ac"><button type="button" class="yes" id="y">' + esc(d.dec.yes) + '</button>'
+    + '<button type="button" class="no" id="n">' + esc(noLabel) + '</button></div>'
+    + localNote(d) + '</div>';
+}
+
+function rememberLocal(d, label) {
+  d.localResposta = label;
+  d.choice = label;
+  toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
+  render();
+}
+
+function thread() {
+  const d = D.find(x => x.id === sel);
+  const T = $('#thread');
+  if (!d) {
+    T.className = 'thread';
+    T.innerHTML = '<p class="empty">Escolha uma demanda para abrir a conversa.</p>';
+    return;
+  }
+  const waiting = d.st === 'wait' && d.dec && !d.localResposta;
+  const dc = decHtml(d);
+  T.className = 'thread ' + d.st;
+  T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · ' + esc(priLabel(d)) + '</div>'
+    + '<h2>' + esc(d.name) + '</h2><div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
+    + esc(badge(d)) + '</span><span class="right">' + esc(d.when) + '</span></div>'
+    + '<div class="read">' + esc(readLine(d.id)) + '</div>'
+    + (d.src ? '<div class="src">' + esc(d.src) + '</div>' : '')
+    + '</div>'
+    + '<div class="body" id="bd">' + dc + '<div class="cv">Conversa com o Arquiteto</div>'
+    + d.msgs.map(([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>').join('')
+    + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="Anotar aqui (não envia ao Arquiteto)…" aria-label="Anotação local" value="'
+    + esc(drafts[d.id] || d.draft || '') + '"><button>Registrar</button></form>';
+  const bd = $('#bd');
+  if (bd) bd.scrollTop = waiting ? 0 : bd.scrollHeight;
+  const y = $('#y'), nbtn = $('#n');
+  if (y) y.onclick = () => rememberLocal(d, d.dec.yes);
+  if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não');
+  T.querySelectorAll('.opt[data-opt]').forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.step);
+      const step = d.dec.steps[i];
+      d.localSteps = d.localSteps || {};
+      d.localSteps[i] = btn.dataset.opt;
+      const parts = (d.dec.steps || []).map((s, k) => d.localSteps[k] ? (s.prompt + ': ' + d.localSteps[k]) : null).filter(Boolean);
+      d.localResposta = parts.join(' · ');
+      d.choice = d.localResposta;
+      toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
+      render();
+    };
+  });
+  const fm = $('#fm'), inp = $('#tx');
+  if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
+  if (fm) {
+    fm.onsubmit = e => {
+      e.preventDefault();
+      const v = ($('#tx').value || '').trim();
+      if (!v) return;
+      const cur = byId(sel);
+      if (!cur) return;
+      cur.msgs.push(['u', v]);
+      drafts[cur.id] = '';
+      cur.draft = '';
+      toast('Anotação só neste painel; não foi enviada ao Arquiteto.');
+      render();
+    };
+  }
+}
+
+
+const ERRO_SERVICO = 'Serviço local fora do ar em 127.0.0.1:8790';
+
+async function atualizar() {
+  saveDraft();
+  const hashes = {};
+  for (const [id, m] of Object.entries(meta)) hashes[id] = m.hash;
+  let res;
+  try {
+    res = await fetchDiff(hashes);
+  } catch (err) {
+    toast(ERRO_SERVICO);
+    syncMsg = ERRO_SERVICO;
+    syncHit = true;
+    render();
+    return;
+  }
+  const changes = (res && res.changes) || [];
+  const removed = (res && res.removed) || [];
+  if (!changes.length && !removed.length) {
+    toast('Nada mudou');
+    syncMsg = 'Nada mudou';
+    syncHit = false;
+    render();
+    return;
+  }
+  const now = Date.now();
+  fresh.clear();
+  for (const ch of changes) {
+    if (!ch || !ch.id || !ch.data) continue;
+    const i = D.findIndex(d => d.id === ch.id);
+    const draft = drafts[ch.id] || (i >= 0 ? D[i].draft : '') || '';
+    const data = clone(ch.data);
+    data.draft = draft;
+    if (i >= 0) D[i] = data;
+    else D.push(data);
+    meta[ch.id] = { hash: ch.hash, readAt: now };
+    fresh.add(ch.id);
+  }
+  for (const id of removed) {
+    const i = D.findIndex(d => d.id === id);
+    if (i >= 0) D.splice(i, 1);
+    delete meta[id];
+    delete drafts[id];
+    fresh.delete(id);
+  }
+  if (sel && !D.some(d => d.id === sel)) {
+    sel = D.length ? vis()[0] && vis()[0].id || D[0].id : '';
+  }
+  const parts = [];
+  if (changes.length) parts.push(changes.length === 1 ? '1 seção atualizada' : changes.length + ' seções atualizadas');
+  if (removed.length) parts.push(removed.length === 1 ? '1 seção removida' : removed.length + ' seções removidas');
+  const msg = parts.join(' · ');
+  toast(msg);
+  syncMsg = msg;
+  syncHit = true;
+  render();
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-mode]');
+  const cardEl = e.target.closest('.card[data-id]');
+  const f = e.target.closest('[data-f]');
+  if (tab && tab.closest('#tabs')) {
+    saveDraft();
+    mode = tab.dataset.mode;
+    render();
+  } else if (cardEl) {
+    saveDraft();
+    sel = cardEl.dataset.id;
+    render();
+    if (innerWidth <= 860) $('#thread').scrollIntoView({ behavior: 'smooth' });
+  } else if (f) {
+    saveDraft();
+    flt = f.dataset.f;
+    render();
+  } else if (e.target.id === 'nx') {
+    const w = D.filter(d => d.st === 'wait').sort((a, b) => rank(a) - rank(b));
+    if (!w.length) return;
+    saveDraft();
+    const k = w.findIndex(d => d.id === sel);
+    sel = w[(k + 1) % w.length].id;
+    flt = 'all';
+    render();
+    if (w.length === 1) toast('Só há uma decisão pendente');
+  } else if (e.target.id === 'tm') {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light';
+  } else if (e.target.id === 'up') {
+    atualizar();
+  }
+});
+
+seedServer();
+loadFromServer();
+render();
+</script>
+</body>
+</html>

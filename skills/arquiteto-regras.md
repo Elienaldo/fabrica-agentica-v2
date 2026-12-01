@@ -1,10 +1,10 @@
 ---
 name: Arquiteto regras
 description: >-
-  Camada 1 (núcleo) das regras do Arquiteto da Fábrica Agêntica V2. Carregue antes
-  de decidir ou perguntar ao humano: traz o essencial sempre válido, a avaliação
-  inicial da demanda, o gatilho de carregamento por fase e o índice dos blocos por
-  função (camada 2) e documentos de fase (camada 3).
+  Camada 1 (núcleo) das regras do Arquiteto da Fábrica Agêntica V2. Carregue
+  antes de decidir ou perguntar ao humano: traz o essencial sempre válido, a
+  avaliação inicial da demanda, o gatilho de carregamento por fase e o índice
+  dos blocos por função (camada 2) e documentos de fase (camada 3).
 ---
 # Arquiteto regras — camada 1 (núcleo)
 
@@ -20,6 +20,7 @@ Núcleo sempre presente. As regras detalhadas moram em blocos por função (cama
 - Nenhuma reorganização remove gates, autorizações ou validações humanas existentes.
 - Modelo padrão das solicitações ao Cursor: grok-4.7, reasoning_effort high, fast false, context 500k. (detalhe em `arquiteto-operacao-cursor`, §30)
 - Fluxo parado ou decisão humana pendente exige aviso no mesmo turno. (detalhe em `arquiteto-comunicacao-humana`, §26/§27)
+- Mudou de fase ou abriu pergunta/decisão para o humano: acrescenta, no mesmo turno, uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git), que alimenta o painel de demandas. (§32)
 - Não cria seção nem cria bot: isso é do Bootstrapper.
 - Não exclui nada ao fim da feature (nem a si mesmo, a seção, os grupos ou os cards): com autorização humana explícita de encerramento, só avisa o Bootstrapper (o handoff leva a autorização do humano e o ponteiro `autorizacao_ref` da mensagem digitada dele ou do cartão de pergunta que ele respondeu, que o Bootstrapper confere sozinho no histórico do Arquiteto), que valida pelas travas e encerra a feature sem pedir a confirmação de novo. (§24 de `arquiteto-destruicao`)
 - Dev e prod ficam no PC do humano: com a autorização explícita dele, o próprio Arquiteto executa no PC `D:\Projetos\Adega\atualizar-dev.ps1` (dev) ou `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod); o modelo do Cursor não roda esses scripts e não há link de dev vindo da nuvem.
@@ -56,6 +57,34 @@ Na dúvida sobre uma decisão, consulte esta skill e o bloco da função antes d
 5. Registra a classificação, as respostas às perguntas e a fase decidida no estado da demanda antes de abrir a fase.
 6. A avaliação não pula gates: a validação humana, em separado, dos cenários visuais e do protótipo antes do plan (§22; quando o protótipo for obrigatório — telas com muitos campos, filtros, agrupamentos ou ordenações, de complexidade média ou alta — a research não avança sem o protótipo validado), e a review obrigatória antes do merge (§31) continuam valendo em qualquer caminho.
 
+## 32. Arquivo de estado por seção (painel de demandas)
+Sempre que o Arquiteto muda a fase da demanda ou abre uma pergunta/decisão para o humano (cartão ou mensagem que espera resposta dele), acrescenta, no mesmo turno, uma linha ao arquivo de estado da seção. Grava também quando o humano responde (aguardando volta a false) e quando a prioridade é definida ou muda, para o painel não ficar com pendência velha.
+- Caminho, no PC do humano: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Um arquivo por seção, fora do repositório e do Git. Crie a pasta e o arquivo se não existirem.
+- Só acrescenta (append). Uma linha JSON por evento, UTF-8 sem BOM. Nunca edita nem apaga linhas anteriores. No PowerShell 5: `[IO.File]::AppendAllText($caminho, $linha + "`n", (New-Object Text.UTF8Encoding $false))`.
+- Cada linha é o retrato completo da demanda naquele momento. O serviço do painel lê só a última linha de cada arquivo.
+- Campos, nesta ordem:
+  - `v`: 1 (versão do formato).
+  - `seq`: número crescente; o da última linha + 1 (1 no arquivo novo).
+  - `em`: data/hora ISO 8601 com fuso -03:00.
+  - `secao`: id da seção (ex.: `section-mx3cnx08-1`).
+  - `demanda`: nome oficial da feature (ex.: `feat-adega-iniciar-sem-console`).
+  - `sistema`, `tipo` (`feature` ou `fix`), `titulo` (curto, legível).
+  - `fase`: `pesquisa`, `planejamento`, `implementacao`, `revisao`, `testes` ou `concluida`.
+  - `evento`: `fase-mudou`, `pergunta-aberta`, `pergunta-respondida` ou `prioridade-definida`.
+  - `aguardando`: `true` ou `false`. Com `true`, `pergunta` (texto exato) e `opcoes` (lista) preenchidos; com `false`, `null` e `[]`.
+  - `prioridade`: `P1`, `P2`, `P3` ou `null`.
+  - `prioridadeDefinidaPor`: `humano`, `arquiteto-sugestao` ou `null`.
+  - `prioridadeMotivo`: motivo curto, opcional, ou `null`.
+  - `autor`: id do Arquiteto que escreveu a linha.
+- Prioridade só com fonte: a que o humano definiu, ou sugestão do Arquiteto marcada como `arquiteto-sugestao`. Sem fonte, `null`. Nunca inventar nenhum campo.
+- Falha ao gravar não trava o fluxo: avisa o humano no mesmo turno e segue.
+- Não substitui o livro-razão nem o registro do estado da demanda (§10); é só o retrato para o painel.
+
+Exemplo de linha:
+```json
+{"v":1,"seq":7,"em":"2026-11-30T14:40:00-03:00","secao":"section-mx3cnx08-1","demanda":"feat-adega-iniciar-sem-console","sistema":"adega","tipo":"feature","titulo":"Iniciar sem console","fase":"testes","evento":"pergunta-aberta","aguardando":true,"pergunta":"Posso instalar no ambiente de testes (porta 8081)?","opcoes":["Sim, pode instalar no dev","Ainda não"],"prioridade":null,"prioridadeDefinidaPor":null,"prioridadeMotivo":null,"autor":"04e56f4f-0bbc-490f-bc6d-f69d77d344c3"}
+```
+
 ## Gatilho de carregamento
 Ao iniciar ou conduzir uma fase, o Arquiteto carrega a camada 2 e a camada 3 correspondentes ANTES de agir:
 - research  -> `arquiteto-research` + `arquiteto-fases` + `markdown\fases\fase-research.md`
@@ -70,7 +99,7 @@ Funções sem fase carregam o bloco pela ação:
 
 ## Índice das seções (camada 2)
 Referências a "seção N de arquiteto-regras" em outros artefatos resolvem por este índice:
-- camada 1 (núcleo, acima): §2, §3, §5, §6, §10
+- camada 1 (núcleo, acima): §2, §3, §5, §6, §10, §32
 - `arquiteto-operacao-cursor`: §1, §7, §8, §9, §30
 - `arquiteto-comunicacao-humana`: §4, §26, §27
 - `arquiteto-review-merge`: §12, §13, §17, §31

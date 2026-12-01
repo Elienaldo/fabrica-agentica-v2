@@ -22,6 +22,9 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = mod
 spec.loader.exec_module(mod)
+# Passo final (arquivo de estado): os testes nunca tocam a pasta real; padrão aponta para temporária.
+_PASTA_ESTADO_TESTE = tempfile.TemporaryDirectory()
+mod.PASTA_ESTADO = Path(_PASTA_ESTADO_TESTE.name) / "Fabrica-Agentica-estado"
 
 SEC = "section-feat-teste-1"
 A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"
@@ -648,6 +651,131 @@ class Etapa4SoArquitetoTests(unittest.TestCase):
         self.assertEqual(r["status"], "dry-run")
         self.assertTrue(r["needs_human_notification"])
         self.assertIn(r["grupos"]["arquiteto_fixo"]["motivo"], r["motivos_aviso_humano"])
+
+
+class ArquivoEstadoPassoFinalTests(unittest.TestCase):
+    """Passo final (01/12/2026): apagar o arquivo de estado da seção só depois do sucesso
+    do Arquiteto e da seção. Só pasta temporária; nunca a pasta real."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self._tmp.name)
+        self.pasta = self.raiz / "Fabrica-Agentica-estado"
+        self.pasta.mkdir()
+        self.arquivo = self.pasta / f"{SEC}.jsonl"
+        self.arquivo.write_text('{"v":1,"seq":1}\n', encoding="utf-8")
+        self.vizinho = self.pasta / "section-outra.jsonl"
+        self.vizinho.write_text('{"v":1,"seq":1}\n', encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _exec(self, c, **kw):
+        base = dict(secao_id=SEC, client=c, executar_real=True, confirmar_exclusao=SEC,
+                    confirmar_bots=[ARQ], log_dir=None, pasta_estado=self.pasta)
+        base.update(kw)
+        return mod.executar(**base)
+
+    def test_a_sucesso_apaga_so_o_arquivo_da_secao(self):
+        c = client_base()
+        r = self._exec(c)
+        self.assertEqual(r["status"], "sucesso")
+        self.assertTrue(r["arquivo_estado"]["apagado"])
+        self.assertFalse(self.arquivo.exists())
+        self.assertTrue(self.vizinho.exists())
+        self.assertFalse(r["needs_human_notification"])
+
+    def test_a_sucesso_registra_no_log(self):
+        c = client_base()
+        log_dir = self.raiz / "logs"
+        r = self._exec(c, log_dir=log_dir)
+        linhas = (log_dir / "destruir-secao-api.jsonl").read_text(encoding="utf-8").splitlines()
+        ult = json.loads(linhas[-1])
+        self.assertEqual(ult["stage"], "apagar-arquivo-estado")
+        self.assertEqual(ult["execution_id"], r["execution_id"])
+        self.assertTrue(ult["arquivo_estado"]["apagado"])
+
+    def test_a_grupos_falham_depois_da_secao_ainda_apaga(self):
+        c = client_grupos()
+        c.fail_room_ids = {R_RES}
+        r = self._exec(c, confirmar_grupos=pares_plano())
+        self.assertEqual(r["stage"], "excluir-grupos")
+        self.assertTrue(r["secao_excluida"])
+        self.assertTrue(r["arquivo_estado"]["apagado"])
+        self.assertFalse(self.arquivo.exists())
+
+    def test_b_falha_do_arquiteto_preserva(self):
+        c = client_base()
+        c.fail_agent_ids.add(ARQ)
+        r = self._exec(c)
+        self.assertEqual(r["status"], "falha")
+        self.assertFalse(r["arquivo_estado"]["executado"])
+        self.assertTrue(self.arquivo.exists())
+
+    def test_b_falha_da_secao_preserva(self):
+        c = client_base()
+        c.fail_section = True
+        r = self._exec(c)
+        self.assertEqual(r["stage"], "excluir-secao")
+        self.assertFalse(r["secao_excluida"])
+        self.assertFalse(r["arquivo_estado"]["executado"])
+        self.assertTrue(self.arquivo.exists())
+
+    def test_b_bloqueio_e_dry_run_preservam(self):
+        r = self._exec(client_base(), confirmar_bots=[])
+        self.assertEqual(r["status"], "bloqueado")
+        self.assertTrue(self.arquivo.exists())
+        c = client_base()
+        r2 = self._exec(c, executar_real=False, confirmar_exclusao=None, confirmar_bots=[])
+        self.assertEqual(r2["status"], "dry-run")
+        self.assertFalse(r2["arquivo_estado"]["executado"])
+        self.assertTrue(self.arquivo.exists())
+
+    def test_c_sem_arquivo_segue(self):
+        self.arquivo.unlink()
+        r = self._exec(client_base())
+        self.assertEqual(r["status"], "sucesso")
+        self.assertEqual(mod.codigo_saida(r), 0)
+        self.assertEqual(r["arquivo_estado"]["resultado"], "não havia arquivo de estado")
+        self.assertFalse(r["needs_human_notification"])
+        self.assertTrue(self.vizinho.exists())
+
+    def test_c_sem_pasta_segue(self):
+        r = self._exec(client_base(), pasta_estado=self.raiz / "nao-existe")
+        self.assertEqual(r["status"], "sucesso")
+        self.assertEqual(r["arquivo_estado"]["resultado"], "não havia arquivo de estado")
+
+    def test_d_id_invalido_ou_fora_da_pasta_recusa(self):
+        fora = self.raiz / "x.jsonl"
+        fora.write_text("x", encoding="utf-8")
+        for sid in ["../x", "section-*", "section-?", "section-a/../../x", "section-a\\..\\..\\x",
+                    "outra-1", "", "section-", "section-a.jsonl", "section-a b", "section-[ab]"]:
+            out = mod.etapa_final_apagar_arquivo_estado(sid, self.pasta)
+            self.assertEqual(out["resultado"], "recusado", sid)
+            self.assertFalse(out["apagado"], sid)
+        self.assertTrue(fora.exists())
+        self.assertTrue(self.arquivo.exists())
+        self.assertTrue(self.vizinho.exists())
+
+    def test_d_caminho_que_nao_e_arquivo_recusa(self):
+        self.arquivo.unlink()
+        self.arquivo.mkdir()
+        out = mod.etapa_final_apagar_arquivo_estado(SEC, self.pasta)
+        self.assertEqual(out["resultado"], "recusado")
+        self.assertTrue(self.arquivo.is_dir())
+
+    def test_d_recusa_liga_aviso_sem_mudar_status(self):
+        orig = mod.etapa_final_apagar_arquivo_estado
+        mod.etapa_final_apagar_arquivo_estado = lambda sid, p=None: {
+            "executado": True, "apagado": False, "resultado": "recusado", "erro": "teste"}
+        try:
+            r = self._exec(client_base())
+        finally:
+            mod.etapa_final_apagar_arquivo_estado = orig
+        self.assertEqual(r["status"], "sucesso")
+        self.assertTrue(r["needs_human_notification"])
+        self.assertIn("arquivo de estado: teste", r["motivos_aviso_humano"])
+        self.assertTrue(self.arquivo.exists())
 
 
 if __name__ == "__main__":
