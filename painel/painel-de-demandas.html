@@ -223,7 +223,7 @@ const MODES = [
 /* Versão deste HTML. O serviço lê esta linha no arquivo do PC e devolve em painelVersao no diff;
    se for diferente, a aba está com o painel antigo e aparece o aviso para recarregar.
    Troque o valor a cada mudança no painel. */
-const PAINEL_VERSAO = '2026-12-01.10';
+const PAINEL_VERSAO = '2026-12-01.11';
 
 /* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
 const SERVER = { sections: {} };
@@ -235,7 +235,7 @@ function computeHash(d) {
     id: d.id, sys: d.sys || '', t: d.t, p: d.p, st: d.st, stage: d.stage, phase: d.phase,
     name: d.name, sub: d.sub, when: d.when, waitMin: d.waitMin, sum: d.sum,
     msgs: d.msgs, dec: d.dec || null, hold: !!d.hold, choice: d.choice || '',
-    dependsOn: d.dependsOn || []
+    dependsOn: d.dependsOn || [], cartoes: d.cartoes || []
   });
   let h = 2166136261;
   for (let i = 0; i < canon.length; i++) {
@@ -464,7 +464,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({
 function typeLabel(t) { return t === 'fix' ? 'FIX' : 'FEATURE'; }
 
 function identLine(d) {
-  return d.t || '';
+  return [sysOf(d), d.t].filter(Boolean).join(' · ');
 }
 
 /* Cabeçalho de três linhas: título da demanda (titulo do estado; sem ele, o nome da feature),
@@ -830,7 +830,8 @@ function decHtml(d) {
   if (!waiting) {
     const st = (d.envio || {}).st;
     const lb = st === 'enviado' ? 'Resposta enviada' : st === 'pendente' ? 'Resposta gravada'
-      : (d.choice || d.localResposta) ? 'Resposta registrada neste painel' : 'Cartão sem resposta pendente';
+      : d.fonte === 'painel' ? 'Respondido pelo painel' : d.fonte === 'estado' ? 'Respondido (registrado pelo Arquiteto)'
+      : (d.choice || d.localResposta) ? 'Resposta registrada neste painel' : 'Respondido';
     return '<div class="dc res"><div class="lb">' + lb + '</div><h3>' + esc(d.dec.q) + '</h3>'
       + (d.choice || d.localResposta ? '<p>' + esc(d.choice || d.localResposta) + '</p>' : '')
       + localNote(d) + '</div>';
@@ -871,7 +872,8 @@ function rememberLocal(d, label, perguntas) {
   d.choice = label;
   d.envioPayload = {
     secao: d.secao || '',
-    demanda: d.id,
+    demanda: d.demanda || d.id,
+    cartaoId: d.cartaoId || '',
     perguntas: perguntas,
     resumo: label,
     timestamp: new Date().toISOString(),
@@ -887,16 +889,83 @@ function wzPerguntas(d) {
   });
 }
 
-/* Conversa em ordem de chegada (mais antigo em cima). O cartão de decisão entra na posição
-   em que apareceu na sessão: decAt = quantas mensagens vieram antes dele; sem decAt, no fim. */
-function convHtml(d, dc) {
+/* Conversa em ordem de chegada (mais antigo em cima). Cada cartão entra na posição em que
+   apareceu na sessão: at = quantas mensagens vieram antes dele. O chat mostra só a conversa
+   humano x Arquiteto: registros de estado ('e', de versões anteriores do serviço) ficam fora. */
+function convHtml(d, cards) {
   const msgs = d.msgs || [];
-  const at = typeof d.decAt === 'number' ? Math.min(Math.max(d.decAt, 0), msgs.length) : msgs.length;
-  /* O chat mostra só a conversa humano x Arquiteto: registros de estado ('e', de versões
-     anteriores do serviço) ficam fora. O corte é depois de achar a posição do cartão. */
   const conversa = x => x && (x[0] === 'a' || x[0] === 'u');
   const m = ([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>';
-  return msgs.slice(0, at).filter(conversa).map(m).join('') + dc + msgs.slice(at).filter(conversa).map(m).join('');
+  const pos = c => (typeof c.at === 'number' ? Math.min(Math.max(c.at, 0), msgs.length) : msgs.length);
+  const ord = cards.map((c, k) => ({ c, k })).sort((a, b) => pos(a.c) - pos(b.c) || a.k - b.k);
+  let out = '', ci = 0;
+  for (let i = 0; i <= msgs.length; i++) {
+    while (ci < ord.length && pos(ord[ci].c) <= i) {
+      out += decHtml(ord[ci].c).replace('<div class="dc', '<div data-card="' + ord[ci].k + '" class="dc');
+      ci++;
+    }
+    if (i < msgs.length && conversa(msgs[i])) out += m(msgs[i]);
+  }
+  return out;
+}
+
+/* ===== Cartões =====
+   Cada demanda tem uma lista de cartões (d.cards), cada um com o seu cartaoId, posição (at) e
+   estado local do assistente. Um cartão fica clicável até haver resposta do humano para ele:
+   resposta enviada pelo painel (ligada pelo cartaoId ou pelo texto exato das perguntas) ou
+   registro pergunta-respondida do estado (o serviço liga e manda respondido). Atualizar,
+   recarga e pergunta nova não tiram nem trocam cartão: a pergunta nova entra como outro cartão. */
+function cardPending(c) {
+  return !c.respondido && !c.localResposta;
+}
+
+function prompts(dec) {
+  if (!dec) return '';
+  return dec.kind === 'multi' ? (dec.steps || []).map(s => s.prompt).join('\n') : (dec.q || '');
+}
+
+function normCards(d) {
+  if (!Array.isArray(d.cards)) {
+    d.cards = [];
+    if (d.dec) {
+      d.cards.push({
+        cartaoId: 'embutido:' + d.id, dec: d.dec,
+        at: typeof d.decAt === 'number' ? d.decAt : (d.msgs || []).length,
+        respondido: d.st !== 'wait', resposta: d.choice || null, fonte: null
+      });
+    }
+  }
+  for (const c of d.cards) {
+    c.st = c.respondido ? 'done' : 'wait';
+    if (c.respondido && c.resposta && !c.choice) c.choice = c.resposta;
+    c.secao = d.secao || ''; c.demanda = d.id; c.teste = d.teste === true;
+  }
+  if (d.cards.some(cardPending) && d.st !== 'done') d.st = 'wait';
+  return d;
+}
+
+function mergeCards(oldCards, inc, merged, incMsgs) {
+  const cards = (oldCards || []).slice();
+  /* Serviço antigo (sem cartoes): o cartão aberto vem em dec/decAt/cartaoId. */
+  const lista = Array.isArray(inc.cartoes) ? inc.cartoes
+    : (inc.dec ? [{ cartaoId: inc.cartaoId || ('legado:' + inc.id + ':' + inc.dec.q), dec: inc.dec, at: inc.decAt, respondido: false }] : []);
+  for (const ic of lista) {
+    if (!ic || !ic.cartaoId) continue;
+    let c = cards.find(x => x.cartaoId === ic.cartaoId)
+      || cards.find(x => !x.respondido && String(x.cartaoId).startsWith('embutido:') && x.dec && ic.dec && x.dec.q === ic.dec.q);
+    if (!c) {
+      c = { cartaoId: ic.cartaoId, dec: ic.dec, at: cardPos(merged, incMsgs, ic.at), respondido: false, resposta: null, fonte: null };
+      cards.push(c);
+    }
+    c.cartaoId = ic.cartaoId;
+    c.dec = ic.dec || c.dec;
+    if (ic.respondido && !c.respondido) { c.respondido = true; c.resposta = ic.resposta || null; c.fonte = ic.fonte || null; }
+  }
+  for (const r of inc.respostas || []) {
+    const alvo = cards.find(c => !c.respondido && (r.cartaoId ? c.cartaoId === r.cartaoId : prompts(c.dec) === (r.perguntas || []).join('\n')));
+    if (alvo) { alvo.respondido = true; alvo.resposta = r.resumo || null; alvo.fonte = 'painel'; }
+  }
+  return cards;
 }
 
 function thread() {
@@ -907,11 +976,11 @@ function thread() {
     T.innerHTML = '<p class="empty">Escolha uma demanda para abrir a conversa.</p>';
     return;
   }
-  const waiting = d.st === 'wait' && d.dec && !d.localResposta;
+  normCards(d);
+  const waiting = d.cards.some(cardPending);
   const prevBd = $('#bd');
   const keepScroll = thread.lastId === d.id && prevBd ? prevBd.scrollTop : null;
   thread.lastId = d.id;
-  const dc = decHtml(d);
   T.className = 'thread ' + d.st;
   T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · ' + esc(priLabel(d)) + '</div>'
     + headLines(d, 'h2') + '<div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
@@ -919,62 +988,67 @@ function thread() {
     + '<div class="read"' + (d.src ? ' title="' + esc(d.src) + '"' : '') + '>' + esc(readLine(d.id)) + '</div>'
     + '</div>'
     + '<div class="body" id="bd"><div class="cv">Conversa com o Arquiteto</div>'
-    + convHtml(d, dc)
+    + convHtml(d, d.cards)
     + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="Anotar aqui (não envia ao Arquiteto)…" aria-label="Anotação local" value="'
     + esc(drafts[d.id] || d.draft || '') + '"><button>Registrar</button></form>';
   const bd = $('#bd');
   if (bd) bd.scrollTop = keepScroll == null ? bd.scrollHeight : keepScroll;
-  const y = $('#y'), nbtn = $('#n');
-  const sn = label => [{ pergunta: d.dec.q, opcoes: [label], textoLivre: '', pulada: false }];
-  if (y) y.onclick = () => rememberLocal(d, d.dec.yes, sn(d.dec.yes));
-  if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não', sn(d.dec.no || 'Ainda não'));
-  const retry = $('#wz-retry');
-  if (retry) retry.onclick = ev => { ev.stopPropagation(); sendResposta(d); };
-  T.querySelectorAll('.dc [data-opt]').forEach(btn => {
-    btn.onclick = ev => {
-      ev.stopPropagation();
-      const i = Number(btn.dataset.step);
+  const cardsOf = d.cards;
+  T.querySelectorAll('.dc[data-card]').forEach(W => {
+    const d = cardsOf[Number(W.dataset.card)];
+    if (!d) return;
+    const y = W.querySelector('#y'), nbtn = W.querySelector('#n');
+    const sn = label => [{ pergunta: d.dec.q, opcoes: [label], textoLivre: '', pulada: false }];
+    if (y) y.onclick = () => rememberLocal(d, d.dec.yes, sn(d.dec.yes));
+    if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não', sn(d.dec.no || 'Ainda não'));
+    const retry = W.querySelector('#wz-retry');
+    if (retry) retry.onclick = ev => { ev.stopPropagation(); sendResposta(d); };
+    W.querySelectorAll('.dc [data-opt]').forEach(btn => {
+      btn.onclick = ev => {
+        ev.stopPropagation();
+        const i = Number(btn.dataset.step);
+        const n = (d.dec.steps || []).length;
+        const a = wzAnswer(d, i);
+        const o = btn.dataset.opt;
+        const k = a.sel.indexOf(o);
+        if (k >= 0) a.sel.splice(k, 1);
+        else {
+          a.sel.push(o);
+          a.skipped = false;
+          if (i < n - 1) d.localStep = i + 1;
+        }
+        render();
+      };
+    });
+    const free = W.querySelector('#wz-free'), back = W.querySelector('#wz-back'), next = W.querySelector('#wz-next'), skip = W.querySelector('#wz-skip');
+    const wzGo = () => {
       const n = (d.dec.steps || []).length;
-      const a = wzAnswer(d, i);
-      const o = btn.dataset.opt;
-      const k = a.sel.indexOf(o);
-      if (k >= 0) a.sel.splice(k, 1);
-      else {
-        a.sel.push(o);
-        a.skipped = false;
-        if (i < n - 1) d.localStep = i + 1;
-      }
+      const i = Math.min(d.localStep || 0, n - 1);
+      if (i >= n - 1) rememberLocal(d, wzResumo(d), wzPerguntas(d));
+      else { d.localStep = i + 1; render(); }
+    };
+    if (free) {
+      free.onclick = ev => ev.stopPropagation();
+      free.oninput = () => {
+        const a = wzAnswer(d, Number(free.dataset.step));
+        a.free = free.value;
+        if (free.value.trim()) a.skipped = false;
+      };
+    }
+    if (next) next.onclick = ev => { ev.stopPropagation(); wzGo(); };
+    if (skip) skip.onclick = ev => {
+      ev.stopPropagation();
+      const n = (d.dec.steps || []).length;
+      const i = Math.min(d.localStep || 0, n - 1);
+      d.localSteps[i] = { sel: [], free: '', skipped: true };
+      wzGo();
+    };
+    if (back) back.onclick = ev => {
+      ev.stopPropagation();
+      d.localStep = Math.max((d.localStep || 0) - 1, 0);
       render();
     };
   });
-  const free = $('#wz-free'), back = $('#wz-back'), next = $('#wz-next'), skip = $('#wz-skip');
-  const wzGo = () => {
-    const n = (d.dec.steps || []).length;
-    const i = Math.min(d.localStep || 0, n - 1);
-    if (i >= n - 1) rememberLocal(d, wzResumo(d), wzPerguntas(d));
-    else { d.localStep = i + 1; render(); }
-  };
-  if (free) {
-    free.onclick = ev => ev.stopPropagation();
-    free.oninput = () => {
-      const a = wzAnswer(d, Number(free.dataset.step));
-      a.free = free.value;
-      if (free.value.trim()) a.skipped = false;
-    };
-  }
-  if (next) next.onclick = ev => { ev.stopPropagation(); wzGo(); };
-  if (skip) skip.onclick = ev => {
-    ev.stopPropagation();
-    const n = (d.dec.steps || []).length;
-    const i = Math.min(d.localStep || 0, n - 1);
-    d.localSteps[i] = { sel: [], free: '', skipped: true };
-    wzGo();
-  };
-  if (back) back.onclick = ev => {
-    ev.stopPropagation();
-    d.localStep = Math.max((d.localStep || 0) - 1, 0);
-    render();
-  };
   const fm = $('#fm'), inp = $('#tx');
   if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
   if (fm) {
@@ -984,7 +1058,6 @@ function thread() {
       if (!v) return;
       const cur = byId(sel);
       if (!cur) return;
-      if (cur.dec && typeof cur.decAt !== 'number') cur.decAt = cur.msgs.length;
       cur.msgs.push(['u', v]);
       thread.lastId = null;
       drafts[cur.id] = '';
@@ -1029,11 +1102,14 @@ function msgKey(m) {
 }
 
 function mergeItem(old, inc) {
-  if (!old) return inc;
   const out = Object.assign({}, inc);
-  const local = k => /^(local|envio)/.test(k) || k === 'draft';
-  for (const k of Object.keys(old)) if (local(k)) out[k] = old[k];
   const incMsgs = Array.isArray(inc.msgs) ? inc.msgs : [];
+  if (!old) {
+    out.msgs = incMsgs.slice();
+    out.cards = mergeCards([], inc, out.msgs, incMsgs);
+    return normCards(out);
+  }
+  if (old.draft) out.draft = old.draft;
   const merged = (old.msgs || []).slice();
   const seen = new Set(merged.map(msgKey));
   for (const m of incMsgs) {
@@ -1041,38 +1117,9 @@ function mergeItem(old, inc) {
     if (!seen.has(k)) { seen.add(k); merged.push(m); }
   }
   out.msgs = merged;
-  delete out.decAt;
-  /* Com arquivo de estado, o serviço manda aguardando e cartaoId (seção:seq:linha da pergunta
-     aberta) e é a fonte da verdade do cartão: aguardando=false tira o cartão (embutido ou
-     antigo); outro cartaoId troca o cartão e descarta as respostas locais do anterior. Só existe
-     um cartão por demanda (campo dec). Sem esse sinal (seção sem estado), o cartão que já
-     estava fica. */
-  const sinal = typeof inc.aguardando === 'boolean';
-  if (sinal && (!inc.aguardando || !inc.dec)) {
-    out.dec = null;
-    for (const k of Object.keys(out)) if (local(k) && k !== 'draft') delete out[k];
-    return out;
-  }
-  if (sinal) {
-    const mesmo = !!old.dec && !!old.cartaoId && old.cartaoId === inc.cartaoId;
-    if (mesmo && typeof old.decAt === 'number') { out.decAt = old.decAt; return out; }
-    if (!mesmo) for (const k of Object.keys(out)) if (local(k) && k !== 'draft') delete out[k];
-    out.decAt = cardPos(merged, incMsgs, inc.decAt);
-    return out;
-  }
-  if (!inc.dec) {
-    out.dec = old.dec || null;
-    if (typeof old.decAt === 'number') out.decAt = old.decAt;
-    return out;
-  }
-  const same = old.dec && old.dec.q === inc.dec.q;
-  if (same && typeof old.decAt === 'number') {
-    out.decAt = old.decAt;
-    return out;
-  }
-  if (!same) for (const k of Object.keys(out)) if (local(k) && k !== 'draft') delete out[k];
-  out.decAt = cardPos(merged, incMsgs, inc.decAt);
-  return out;
+  normCards(old);
+  out.cards = mergeCards(old.cards, inc, merged, incMsgs);
+  return normCards(out);
 }
 
 /* Posição do cartão na conversa mesclada: a mesma da linha do tempo do serviço (decAt). */

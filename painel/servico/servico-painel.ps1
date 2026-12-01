@@ -118,6 +118,8 @@ function ConvertTo-JsonJs($v) {
 function Get-HashPainel($d) {
   $deps = $d.dependsOn
   if ($null -eq $deps) { $deps = @() }
+  $cart = $d.cartoes
+  if ($null -eq $cart) { $cart = @() }
   $canon = [ordered]@{
     id = $d.id
     sys = $(if ($d.sys) { $d.sys } else { '' })
@@ -128,6 +130,7 @@ function Get-HashPainel($d) {
     hold = [bool]$d.hold
     choice = $(if ($d.choice) { $d.choice } else { '' })
     dependsOn = $deps
+    cartoes = $cart
   }
   $s = ConvertTo-JsonJs $canon
   [uint64]$h = 2166136261
@@ -305,56 +308,85 @@ function Get-RespostasSecao([string]$secao) {
         ms = $(if ($q) { $q.ms } else { $null })
         texto = 'Resposta enviada pelo painel' + $(if ($q) { ' em ' + $q.texto } else { '' }) + ': ' + ($partes -join ' | ')
         chave = 'resposta:' + $secao + ':' + $f.BaseName
+        cartaoId = $(if ($o.cartaoId -is [string]) { [string]$o.cartaoId } else { '' })
+        perguntas = @(@($o.perguntas) | ForEach-Object { [string]$_.pergunta })
+        resumo = $(if ($o.resumo) { [string]$o.resumo } else { '' })
       })
     } catch { }
   }
   return ,$r
 }
 
+function New-DecPergunta([string]$pergunta, $opcoes) {
+  $b = 'Responda aqui: a resposta é gravada e o Arquiteto é avisado.'
+  $op = @(); if ($null -ne $opcoes) { $op = @($opcoes | ForEach-Object { [string]$_ }) }
+  if ($op.Count -eq 2) { return [ordered]@{ kind = 'yesno'; q = $pergunta; b = $b; yes = $op[0]; no = $op[1] } }
+  # 0, 1 ou 3+ opções: cartão de etapas (opções marcáveis + campo livre + Concluir e enviar)
+  return [ordered]@{ kind = 'multi'; q = $pergunta; b = $b; steps = @([ordered]@{ prompt = $pergunta; options = $op }) }
+}
+
+# Cartões da seção, em ordem. Cada linha com aguardando=true e pergunta abre um cartão
+# (cartaoId = seção:seq:linha), a menos que já haja um cartão aberto com a mesma pergunta.
+# O cartão só fecha com resposta do humano: (1) arquivo em respostas\ ligado pelo cartaoId
+# gravado ou, sem ele, pelo texto exato das perguntas; (2) linha pergunta-respondida do estado
+# que aponte a pergunta (campo pergunta) ou, sem pergunta, quando só um cartão está aberto.
+# Pergunta nova não fecha a anterior; aguardando=false sem pergunta-respondida também não.
 function Get-LinhaDoTempo($sec, $linhas) {
-  # Linha que abriu o cartão ainda aberto: início do trecho final com aguardando=true e a mesma pergunta.
-  $abertura = -1
-  if ($linhas.Count -and $linhas[$linhas.Count - 1].linha.aguardando -eq $true) {
-    $q = [string]$linhas[$linhas.Count - 1].linha.pergunta
-    for ($i = $linhas.Count - 1; $i -ge 0; $i--) {
-      $l = $linhas[$i].linha
-      if ($l.aguardando -eq $true -and [string]$l.pergunta -eq $q) { $abertura = $i } else { break }
-    }
-  }
   $itens = New-Object System.Collections.Generic.List[object]
   $msAnt = [int64]0
   for ($i = 0; $i -lt $linhas.Count; $i++) {
-    $e = $linhas[$i].linha
-    $q = Get-QuandoBahia $e.em
+    $q = Get-QuandoBahia $linhas[$i].linha.em
     if ($q) { $msAnt = [int64]$q.ms }
-    # No chat só entra conversa: a pergunta que o Arquiteto abriu (texto exato do campo pergunta).
-    # Fase, prioridade e outros eventos não viram balão.
-    $abriu = ([string]$e.evento -eq 'pergunta-aberta' -and [string]$e.pergunta -ne '')
-    if (-not $abriu -and $i -ne $abertura) { continue }
-    $itens.Add([pscustomobject]@{
-      ms = $msAnt; ord = $i; quem = 'a'; cartao = ($i -eq $abertura)
-      texto = [string]$e.pergunta
-      chave = 'estado:' + $sec.secao + ':' + [string]$e.seq + ':' + $linhas[$i].numero
-    })
+    $itens.Add([pscustomobject]@{ ms = $msAnt; ord = $i; tipo = 'linha'; e = $linhas[$i].linha; numero = $linhas[$i].numero })
   }
   $j = 0
   foreach ($rp in (Get-RespostasSecao $sec.secao)) {
     $j++
-    $itens.Add([pscustomobject]@{
-      ms = $(if ($null -ne $rp.ms) { [int64]$rp.ms } else { [int64]::MaxValue }); ord = 100000 + $j; quem = 'u'; cartao = $false
-      texto = $rp.texto; chave = $rp.chave
-    })
+    $itens.Add([pscustomobject]@{ ms = $(if ($null -ne $rp.ms) { [int64]$rp.ms } else { [int64]::MaxValue }); ord = 100000 + $j; tipo = 'resposta'; rp = $rp })
   }
   $ord = @($itens | Sort-Object -Property @{ Expression = { $_.ms } }, @{ Expression = { $_.ord } })
   $msgs = New-Object System.Collections.Generic.List[object]
-  $decAt = $null
-  $cartaoId = $null
-  if ($abertura -ge 0) { $cartaoId = $sec.secao + ':' + [string]$linhas[$abertura].linha.seq + ':' + $linhas[$abertura].numero }
+  $cartoes = New-Object System.Collections.Generic.List[object]
+  $respostas = New-Object System.Collections.Generic.List[object]
   foreach ($it in $ord) {
-    if ($it.cartao) { $decAt = $msgs.Count; continue }
-    $msgs.Add([object[]]@($it.quem, $it.texto, $it.chave))
+    if ($it.tipo -eq 'resposta') {
+      $rp = $it.rp
+      $respostas.Add([ordered]@{ chave = $rp.chave; cartaoId = $rp.cartaoId; perguntas = $rp.perguntas; resumo = $rp.resumo })
+      $msgs.Add([object[]]@('u', $rp.texto, $rp.chave))
+      $alvo = $null
+      if ($rp.cartaoId) { $alvo = @($cartoes | Where-Object { $_.cartaoId -eq $rp.cartaoId }) | Select-Object -First 1 }
+      else {
+        $chave = ($rp.perguntas -join "`n")
+        $alvo = @($cartoes | Where-Object { -not $_.respondido -and ((@($_.dec.steps | ForEach-Object { [string]$_.prompt }) -join "`n") -eq $chave -or [string]$_.dec.q -eq $chave) }) | Select-Object -First 1
+      }
+      if ($alvo -and -not $alvo.respondido) { $alvo.respondido = $true; $alvo.resposta = $rp.resumo; $alvo.fonte = 'painel' }
+      continue
+    }
+    $e = $it.e
+    $pq = $(if ($null -ne $e.pergunta) { [string]$e.pergunta } else { '' })
+    if ([string]$e.evento -eq 'pergunta-respondida') {
+      $abertos = @($cartoes | Where-Object { -not $_.respondido })
+      if ($pq) { $abertos = @($abertos | Where-Object { [string]$_.dec.q -eq $pq }) }
+      if ($abertos.Count -eq 1) { $abertos[0].respondido = $true; $abertos[0].fonte = 'estado' }
+      continue
+    }
+    if ($e.aguardando -eq $true -and $pq) {
+      $ja = @($cartoes | Where-Object { -not $_.respondido -and [string]$_.dec.q -eq $pq }).Count
+      if (-not $ja) {
+        $cartoes.Add([ordered]@{
+          cartaoId = $sec.secao + ':' + [string]$e.seq + ':' + $it.numero
+          dec = (New-DecPergunta $pq $e.opcoes); at = $msgs.Count; respondido = $false; resposta = $null; fonte = $null
+        })
+      }
+    }
   }
-  return [pscustomobject]@{ msgs = $msgs; decAt = $decAt; cartaoId = $cartaoId }
+  $aberto = @($cartoes | Where-Object { -not $_.respondido }) | Select-Object -Last 1
+  return [pscustomobject]@{
+    msgs = $msgs; cartoes = $cartoes; respostas = $respostas
+    decAt = $(if ($aberto) { $aberto.at } else { $null })
+    cartaoId = $(if ($aberto) { $aberto.cartaoId } else { $null })
+    dec = $(if ($aberto) { $aberto.dec } else { $null })
+  }
 }
 
 function New-DadoSecao($sec, [string]$id) {
@@ -367,11 +399,12 @@ function New-DadoSecao($sec, [string]$id) {
     if (-not $estado) { $motivoSem = ' (arquivo existe, mas sem linha válida)' }
   }
   if (-not $estado) {
+    $tlv = Get-LinhaDoTempo $sec (New-Object System.Collections.Generic.List[object])
     $d = [ordered]@{
       id = $id; sys = (Get-SistemaPorNome $sec.nome); t = $tipoNome; p = $null; st = 'run'; stage = -1
       phase = $SemEstado; name = $sec.nome; sub = $SemEstado + $motivoSem; when = ''
       waitMin = 0; sum = 'Sem estado registrado ainda: o Arquiteto grava o arquivo de estado (regra 32) quando muda a fase ou abre uma pergunta.'
-      msgs = (Get-LinhaDoTempo $sec (New-Object System.Collections.Generic.List[object])).msgs; dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
+      msgs = $tlv.msgs; respostas = $tlv.respostas; dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
       src = 'Fonte: seção ' + $sec.secao + ' no cache do app; arquivo de estado ausente em ' + $caminho + $motivoSem + '.'
     }
     return [pscustomobject]@{ data = $d; updatedAt = $null }
@@ -381,10 +414,9 @@ function New-DadoSecao($sec, [string]$id) {
   $faseChave = [string]$e.fase
   $faseInfo = $Fases[$faseChave]
   if ($faseInfo) { $faseLabel = $faseInfo[0]; $stage = $faseInfo[1] } else { $faseLabel = $faseChave; $stage = -1 }
-  $aguardando = ($e.aguardando -eq $true)
-  $opcoes = @()
-  if ($null -ne $e.opcoes) { $opcoes = @($e.opcoes | ForEach-Object { [string]$_ }) }
-  $pergunta = $(if ($null -ne $e.pergunta) { [string]$e.pergunta } else { '' })
+  # Aguarda enquanto houver cartão sem resposta do humano (ver Get-LinhaDoTempo).
+  $aguardando = ($null -ne $tl.dec)
+  $pergunta = $(if ($aguardando) { [string]$tl.dec.q } else { '' })
   $p = $null
   if ($e.prioridade -and ([string]$e.prioridade) -match '^P(\d+)$') { $p = [int]$Matches[1] }
   $quando = Get-QuandoBahia $e.em
@@ -401,16 +433,8 @@ function New-DadoSecao($sec, [string]$id) {
     if ($e.prioridadeDefinidaPor) { $sum += ' (' + [string]$e.prioridadeDefinidaPor + ')' }
     if ($e.prioridadeMotivo) { $sum += ': ' + [string]$e.prioridadeMotivo }
   }
-  if ($aguardando) { $sum += ' · aguarda sua resposta no chat do Arquiteto' }
-  $dec = $null
-  if ($aguardando) {
-    $b = 'Responda no chat do Arquiteto. Escolher aqui só anota neste painel.'
-    if ($opcoes.Count -eq 2) {
-      $dec = [ordered]@{ kind = 'yesno'; q = $pergunta; b = $b; yes = $opcoes[0]; no = $opcoes[1] }
-    } else {
-      $dec = [ordered]@{ kind = 'multi'; q = $pergunta; b = $b; steps = @([ordered]@{ prompt = $pergunta; options = $opcoes }) }
-    }
-  }
+  if ($aguardando) { $sum += ' · aguarda sua resposta' }
+  $dec = $tl.dec
   $src = 'Fonte: ' + $caminho + ' (linha ' + $estado.numero + ', seq ' + [string]$e.seq + ') · seção ' + $sec.secao
   if ($e.autor) { $src += ' · autor ' + [string]$e.autor }
   $d = [ordered]@{
@@ -419,7 +443,8 @@ function New-DadoSecao($sec, [string]$id) {
     t = $tipo; p = $p; st = $st; stage = $stage; phase = $faseLabel
     name = $(if ($e.titulo) { [string]$e.titulo } else { $sec.nome })
     sub = $sub; when = $whenTxt; waitMin = 0; sum = $sum
-    msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome; aguardando = $aguardando; cartaoId = $(if ($aguardando) { $tl.cartaoId } else { $null })
+    msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome; aguardando = $aguardando; cartaoId = $tl.cartaoId
+    cartoes = $tl.cartoes; respostas = $tl.respostas
     src = $src
   }
   if ($dec -and $null -ne $tl.decAt) { $d['decAt'] = $tl.decAt }
@@ -604,6 +629,10 @@ function Invoke-RespostaCartao($req, $res) {
   if (-not ($j.timestamp -is [string])) { [void]$erros.Add('timestamp obrigatório (ISO 8601)') }
   else { try { $ts = [DateTimeOffset]::Parse($j.timestamp, [Globalization.CultureInfo]::InvariantCulture) } catch { [void]$erros.Add('timestamp inválido') } }
   if ($null -ne $j.teste -and -not ($j.teste -is [bool])) { [void]$erros.Add('teste deve ser true ou false') }
+  $cartaoId = $null
+  if ($null -ne $j.cartaoId -and $j.cartaoId -ne '') {
+    if (($j.cartaoId -is [string]) -and $j.cartaoId -match '^[A-Za-z0-9_:.-]{1,200}$') { $cartaoId = $j.cartaoId } else { [void]$erros.Add('cartaoId inválido') }
+  }
   $perguntas = New-Object System.Collections.ArrayList
   if (-not ($j.perguntas -is [array]) -or $j.perguntas.Count -lt 1 -or $j.perguntas.Count -gt 50) { [void]$erros.Add('perguntas: lista com 1 a 50 itens') }
   else {
@@ -647,7 +676,7 @@ function Invoke-RespostaCartao($req, $res) {
     v = 1; teste = $teste; secao = $sec.secao; demanda = $sec.nome; arquitetoId = $arquiteto
     agentesDaSecao = @($sec.agentes); timestamp = $j.timestamp
     recebidoEm = $agora.ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz", [Globalization.CultureInfo]::InvariantCulture)
-    resumo = $j.resumo; perguntas = $perguntas; arquivo = $arquivo; aviso = $null
+    resumo = $j.resumo; cartaoId = $cartaoId; perguntas = $perguntas; arquivo = $arquivo; aviso = $null
   }
   try {
     if (-not (Test-Path -LiteralPath $pasta)) { New-Item -ItemType Directory -Force -Path $pasta | Out-Null }
