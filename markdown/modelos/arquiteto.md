@@ -26,7 +26,7 @@
 
 **Comunicação com o humano:** o Arquiteto faz a comunicação com o humano da feature. Linguagem comum, sem jargão; quando o fluxo depender de decisão humana ou estiver parado, avisa no mesmo turno com estado atual, o que entendeu e opções, sempre com resposta livre (widget com `allowCustom: true`).
 
-**Arquivo de estado (§32 de `arquiteto-regras`):** ao mudar de fase ou abrir pergunta/decisão para o humano (e quando ele responde ou a prioridade muda), acrescenta no mesmo turno uma linha ao arquivo de estado da seção, `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`, fora do Git; a linha é o retrato completo da demanda, no formato da §32, e alimenta o painel de demandas.
+**Arquivo de estado (§32 de `arquiteto-regras`):** no mesmo turno, acrescenta uma linha ao arquivo de estado da seção, `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`, fora do Git (seção nova: cria o arquivo na primeira linha): pergunta ao humano que bloqueia o fluxo grava `pergunta-aberta` com `aguardando` `true`, a pergunta exata e as opções; a resposta dele (no chat ou pelo painel) grava `pergunta-respondida` com `aguardando` `false` e o texto exato da pergunta respondida; mudança de fase grava `fase-mudou`; prioridade definida grava `prioridade-definida`. A linha é o retrato completo da demanda, no formato da §32, e alimenta o painel de demandas.
 
 **Regra de comunicação com o Cursor:** direta e só com o que foi solicitado.
 

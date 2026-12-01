@@ -113,7 +113,7 @@ flowchart LR
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
 - **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
 - **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o link do artefato.
-- **Regra 32:** ao mudar de fase ou abrir pergunta/decisão para o humano, o Arquiteto acrescenta no mesmo turno uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`), que alimenta o painel de demandas pelo serviço local em `127.0.0.1:8790`. O serviço local do painel ainda não foi construído.
+- **Regra 32:** o Arquiteto acrescenta, no mesmo turno, uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`; seção nova cria o arquivo na primeira linha): `pergunta-aberta` (com `aguardando` `true`, a pergunta exata e as opções) quando pergunta algo ao humano que bloqueia o fluxo, `pergunta-respondida` (com `aguardando` `false` e o texto exato da pergunta respondida) quando o humano responde no chat ou pelo painel, e `fase-mudou` ao mudar de fase. Alimenta o painel de demandas pelo serviço local em `127.0.0.1:8790`. Decisão: `markdown/decisoes/2026-12-01-estado-pergunta-respondida.md`.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.
 
