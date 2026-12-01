@@ -224,6 +224,13 @@ $Eventos = @{
 }
 $SemEstado = 'sem estado registrado ainda'
 
+# Sistema sem estado: derivado do nome no padrão feat|fix-<sistema>-...; sem padrão, vazio
+# (o painel mostra "sistema não identificado").
+function Get-SistemaPorNome([string]$nome) {
+  if ($nome -match '^(?:feat|fix)-([A-Za-z0-9]+)-.') { return $Matches[1] }
+  return ''
+}
+
 function Get-TipoPorNome([string]$nome) {
   if ($nome -match '^fix') { return 'fix' }
   return 'feature'
@@ -253,10 +260,10 @@ function New-DadoSecao($sec, [string]$id) {
   }
   if (-not $estado) {
     $d = [ordered]@{
-      id = $id; sys = ''; t = $tipoNome; p = $null; st = 'run'; stage = -1
+      id = $id; sys = (Get-SistemaPorNome $sec.nome); t = $tipoNome; p = $null; st = 'run'; stage = -1
       phase = $SemEstado; name = $sec.nome; sub = $SemEstado + $motivoSem; when = ''
       waitMin = 0; sum = 'Sem estado registrado ainda: o Arquiteto grava o arquivo de estado (regra 32) quando muda a fase ou abre uma pergunta.'
-      msgs = @(); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao
+      msgs = @(); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
       src = 'Fonte: seção ' + $sec.secao + ' no cache do app; arquivo de estado ausente em ' + $caminho + $motivoSem + '.'
     }
     return [pscustomobject]@{ data = $d; updatedAt = $null }
@@ -299,11 +306,11 @@ function New-DadoSecao($sec, [string]$id) {
   if ($e.autor) { $src += ' · autor ' + [string]$e.autor }
   $d = [ordered]@{
     id = $id
-    sys = $(if ($e.sistema) { [string]$e.sistema } else { '' })
+    sys = $(if ($e.sistema) { [string]$e.sistema } else { Get-SistemaPorNome $sec.nome })
     t = $tipo; p = $p; st = $st; stage = $stage; phase = $faseLabel
     name = $(if ($e.titulo) { [string]$e.titulo } else { $sec.nome })
     sub = $sub; when = $whenTxt; waitMin = 0; sum = $sum
-    msgs = @(); dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao
+    msgs = @(); dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
     src = $src
   }
   return [pscustomobject]@{ data = $d; updatedAt = $(if ($quando) { $quando.ms } else { $null }) }
@@ -321,10 +328,10 @@ function Get-Snapshot {
       $r = New-DadoSecao $sec $id
     } catch {
       $r = [pscustomobject]@{ updatedAt = $null; data = [ordered]@{
-        id = $id; sys = ''; t = (Get-TipoPorNome $sec.nome); p = $null; st = 'run'; stage = -1
+        id = $id; sys = (Get-SistemaPorNome $sec.nome); t = (Get-TipoPorNome $sec.nome); p = $null; st = 'run'; stage = -1
         phase = 'erro ao ler estado'; name = $sec.nome; sub = 'erro ao ler o arquivo de estado'; when = ''
         waitMin = 0; sum = 'Erro ao ler o arquivo de estado: ' + $_.Exception.Message
-        msgs = @(); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao
+        msgs = @(); dec = $null; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
         src = 'Fonte: seção ' + $sec.secao } }
     }
     $itens[$id] = [ordered]@{ id = $id; hash = (Get-HashPainel $r.data); updatedAt = $r.updatedAt; data = $r.data }

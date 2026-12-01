@@ -98,6 +98,8 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
 .priority{margin-left:auto}
 .card h3{margin:10px 0 4px;font-size:17px;letter-spacing:-.4px;font-weight:700}
 .card .sub{font-size:14px;margin:0;color:var(--mu)}
+.feat{font:500 12px/1.4 ui-monospace,monospace;color:var(--mu);margin:0;word-break:break-all}
+.sysl{font-size:12px;color:var(--mu);margin:0 0 6px}
 .foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mu);gap:8px}
 .badge{display:inline-block;padding:3px 8px;border-radius:5px;background:var(--badge);color:var(--badge-fg);font-weight:650}
 .wait .badge,.badge.amber{background:var(--badge-w);color:var(--badge-wf)}
@@ -253,7 +255,7 @@ function seedServer() {
       p: null,
       st: 'wait',
       decAt: 4, /* na sessão do Arquiteto 6c20f4e9 o cartão veio depois da 4ª mensagem e antes da 5ª */
-      name: 'Consultas e fornecedor',
+      name: 'Compras e consultas por fornecedor', /* titulo do arquivo de estado da seção section-mx3g4jyo-1 (seq 1) */
       sub: 'Dúvidas da pesquisa (fornecedores e consultas)',
       phase: 'Pesquisa',
       stage: 0,
@@ -312,7 +314,7 @@ function seedServer() {
       t: 'feature',
       p: null,
       st: 'wait',
-      name: 'Iniciar sem console',
+      name: 'feat-adega-iniciar-sem-console', /* sem arquivo de estado: o título repete o nome da feature */
       sub: 'Posso instalar no ambiente de testes (porta 8081)?',
       phase: 'Testes',
       stage: 4,
@@ -418,7 +420,30 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({
 function typeLabel(t) { return t === 'fix' ? 'FIX' : 'FEATURE'; }
 
 function identLine(d) {
-  return [d.sys, d.t].filter(Boolean).join(' · ');
+  return d.t || '';
+}
+
+/* Cabeçalho de três linhas: título da demanda (titulo do estado; sem ele, o nome da feature),
+   nome original da feature/seção e sistema (campo sistema do estado; sem ele, derivado de
+   feat|fix-<sistema>-...; sem padrão, "sistema não identificado"). */
+function featOf(d) {
+  return d.feat || String(d.id || '').split('#')[0];
+}
+
+function sysOf(d) {
+  if (d.sys) return d.sys;
+  const m = /^(?:feat|fix)-([a-z0-9]+)-./i.exec(featOf(d));
+  return m ? m[1] : '';
+}
+
+function titleOf(d) {
+  return d.name || featOf(d);
+}
+
+function headLines(d, tag) {
+  return '<' + tag + '>' + esc(titleOf(d)) + '</' + tag + '>'
+    + '<p class="feat">' + esc(featOf(d)) + '</p>'
+    + '<p class="sysl">' + esc(sysOf(d) || 'sistema não identificado') + '</p>';
 }
 
 function priLabel(d) {
@@ -503,7 +528,7 @@ function card(d, opts) {
     .filter(Boolean).join(' ');
   return '<button type="button" class="' + cls + '" data-id="' + esc(d.id) + '" aria-current="' + (d.id === sel) + '">'
     + '<div class="meta">' + esc(identLine(d)) + ' <span class="priority">' + esc(priLabel(d)) + '</span></div>'
-    + '<div><h3>' + esc(d.name) + '</h3><p class="sub">' + esc(d.choice || d.sub) + '</p></div>'
+    + '<div>' + headLines(d, 'h3') + '<p class="sub">' + esc(d.choice || d.sub) + '</p></div>'
     + '<div class="foot"><span class="badge' + (waiting ? ' amber' : '') + '">' + esc(badge(d)) + '</span>'
     + '<span class="right">' + esc(d.when) + '</span></div>'
     + (o.track !== false ? track(d) : '')
@@ -595,7 +620,7 @@ function renderDeps(visibleIds) {
   flows.forEach((items, i) => {
     const nums = items.map(d => d.p).filter(p => p != null);
     const pri = nums.length ? 'P' + Math.min(...nums) : '—';
-    const names = items.map(d => d.name).join(' → ');
+    const names = items.map(d => titleOf(d)).join(' → ');
     h += '<section class="lane"><div class="section"><h2>Fluxo ' + (i + 1) + '</h2><small>'
       + esc(pri + ' · ' + names) + '</small></div><div class="flow">';
     items.forEach((d, j) => {
@@ -841,7 +866,7 @@ function thread() {
   const dc = decHtml(d);
   T.className = 'thread ' + d.st;
   T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · ' + esc(priLabel(d)) + '</div>'
-    + '<h2>' + esc(d.name) + '</h2><div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
+    + headLines(d, 'h2') + '<div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
     + esc(badge(d)) + '</span><span class="right">' + esc(d.when) + '</span></div>'
     + '<div class="read">' + esc(readLine(d.id)) + '</div>'
     + (d.src ? '<div class="src">' + esc(d.src) + '</div>' : '')
