@@ -30,8 +30,8 @@ Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 
 | Bot | Tipo | Função |
 | --- | --- | --- |
-| **Bootstrapper** | Permanente (porta de entrada) | Recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção, confere a seção, cria o Arquiteto dentro dela e sai de cena. Também repassa o aviso do webhook de criação ao humano e, no fim da feature, recebe o handoff de encerramento do Arquiteto, valida as travas e roda `destruir-secao-api.py` inteiro (Arquiteto, seção e grupos). Não classifica e não fala com o Cursor. Ficha: `markdown/modelos/bootstrapper.md`. Skills: `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e `bootstrapper-encerramento`. |
-| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 7 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
+| **Bootstrapper** | Permanente (porta de entrada) | Recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção, confere a seção, cria o Arquiteto dentro dela e sai de cena. Também repassa o aviso do webhook de criação ao humano e, no fim da feature, recebe o handoff de encerramento do Arquiteto, valida as travas e roda `destruir-secao-api.py` inteiro (Arquiteto, seção e grupos), que no passo final apaga o arquivo de estado da seção. Não classifica e não fala com o Cursor. Ficha: `markdown/modelos/bootstrapper.md`. Skills: `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e `bootstrapper-encerramento`. |
+| **Arquiteto** | Um por feature, dentro da seção da feature | Conduz a feature de ponta a ponta: classifica, decide a fase, conduz research, plan, implement e review, opera o Cursor, faz o merge e, com autorização humana explícita de encerramento, só avisa o Bootstrapper (não exclui nada, nem a si mesmo). Registra cada mudança de fase e cada pergunta ao humano no arquivo de estado da seção (regra 32). É o único bot da feature. Ficha: `markdown/modelos/arquiteto.md`. Skills: `arquiteto-regras` (camada 1) e 7 de camada 2. Criado dinamicamente pelo Bootstrapper, um por feature, logo depois da seção; nunca é criado à mão no app. |
 | **Âncora V2** | Permanente, de apoio | Não participa da feature. O script de criação usa o Âncora V2 para abrir a seção nova e depois o devolve à seção Fábrica Agêntica V2. |
 
 **Bootstrapper com dois papéis, por design:** (1) dar a partida de cada feature — criar o nome, a seção e o Arquiteto — e sair de cena; (2) encerrar a feature (validar o handoff do Arquiteto e rodar a destruição). O encerramento fica com o Bootstrapper porque ele é fixo e permanente: o Arquiteto é excluído nessa mesma execução e não pode encerrar a própria feature. Ele também repassa ao humano o aviso do webhook de criação.
@@ -113,10 +113,10 @@ flowchart LR
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
 - **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
 - **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o link do artefato.
-- **Regra 32:** ao mudar de fase ou abrir pergunta/decisão para o humano, o Arquiteto acrescenta no mesmo turno uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`), que alimenta o painel de demandas. O serviço local do painel ainda não foi construído.
+- **Regra 32:** ao mudar de fase ou abrir pergunta/decisão para o humano, o Arquiteto acrescenta no mesmo turno uma linha ao arquivo de estado da seção (um arquivo por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`), que alimenta o painel de demandas pelo serviço local em `127.0.0.1:8790`. O serviço local do painel ainda não foi construído.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.
-- **Log de tokens:** uma linha por chamada ao modelo em `logs/consumo-tokens.jsonl`, sem inventar valores.
+- **Log de tokens:** uma linha por chamada ao modelo em `logs/consumo-tokens.jsonl`, sem inventar valores. O arquivo é local, gerado em runtime e ignorado pelo Git.
 
 ## 8. Estrutura de pastas
 
@@ -138,7 +138,14 @@ Fabrica-Agentica-V2/
 │   ├── automacoes/            # comunicacao-bidirecional-cursor.md
 │   ├── decisoes/              # registro das decisões, por data
 │   └── comunicacao.md
-├── logs/                      # consumo-tokens.jsonl
+├── painel/
+│   ├── painel-de-demandas.html          # painel real (Atualizar chama 127.0.0.1:8790)
+│   ├── painel-de-demandas-simulado.html # painel simulado, com dados de exemplo
+│   ├── img/                             # capturas do painel
+│   └── servico/                         # a criar: serviço local do painel
+│       ├── servico-painel.ps1           # a criar
+│       └── iniciar-painel.cmd           # a criar
+├── logs/                      # gerada em runtime (consumo-tokens.jsonl); ignorada no .gitignore, não versionada
 └── exemplos/
     └── review-visual/         # modelo e exemplos reais do resumo visual da review
 ```
@@ -152,14 +159,18 @@ Fabrica-Agentica-V2/
 | Visão geral e regras comuns | `markdown/modelos/fábrica-agêntica-v2.md` |
 | Scripts, config e testes | `scripts/` |
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
-| Log de tokens | `logs/consumo-tokens.jsonl` |
+| Log de tokens | `logs/consumo-tokens.jsonl` (gerado em runtime, fora do Git) |
+| Painel de demandas | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado) |
+| Arquivos de estado das seções (regra 32) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 
 ## 10. Painel de demandas
 
-Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas-simulado.html`](painel/painel-de-demandas-simulado.html).
+Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](painel/painel-de-demandas.html). A versão simulada, com dados de exemplo, fica em [`painel/painel-de-demandas-simulado.html`](painel/painel-de-demandas-simulado.html).
 
-Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome da feature (por exemplo, Cadastro de fornecedores e Registro de doses). Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, com o card de decisão fixo no topo quando a demanda aguarda o humano. O botão Atualizar só lê as mudanças no clique, com diff por hash de cada demanda. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro. Os dados atuais são de exemplo.
+Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome da feature. Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, com o card de decisão fixo no topo quando a demanda aguarda o humano. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro.
+
+No painel real, o botão Atualizar só lê no clique: chama o serviço local em `127.0.0.1:8790` (`POST /api/demandas/diff`), com diff por hash de cada demanda. O serviço lê as seções `feat-`/`fix-` do app e o arquivo de estado de cada seção (regra 32). Enquanto o serviço não estiver no ar, o painel mostra "Serviço local fora do ar em 127.0.0.1:8790", sem cair em dados simulados. O serviço (`painel/servico/`) ainda não foi construído. As capturas abaixo usam dados de exemplo.
 
 ![Painel no tema escuro, aba Mesa de operação](painel/img/painel-de-demandas-escuro.png)
 
