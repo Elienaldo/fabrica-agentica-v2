@@ -688,17 +688,14 @@ const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function wzAnswer(d, i) {
   d.localSteps = d.localSteps || {};
   const a = d.localSteps[i];
-  if (!a || typeof a !== 'object') d.localSteps[i] = { sel: [], free: '' };
+  if (!a || typeof a !== 'object') d.localSteps[i] = { sel: [], free: '', skipped: false };
   return d.localSteps[i];
-}
-
-function wzFilled(a) {
-  return !!(a && (a.sel.length || a.free.trim()));
 }
 
 function wzResumo(d) {
   return (d.dec.steps || []).map((s, k) => {
     const a = wzAnswer(d, k);
+    if (a.skipped) return (k + 1) + ': (pulada)';
     const parts = (s.options || []).map((o, j) => a.sel.includes(o) ? LETRAS[j] : null).filter(Boolean);
     if (a.free.trim()) parts.push(a.free.trim());
     return (k + 1) + ': ' + (parts.length ? parts.join(' + ') : '(sem resposta)');
@@ -729,8 +726,8 @@ function decHtml(d) {
       + ' placeholder="' + LETRAS[options.length] + ' · Outra resposta: escreva aqui (soma às opções marcadas)" aria-label="Resposta livre" value="' + esc(a.free) + '">';
     const last = i === n - 1;
     const nav = (i > 0 ? '<button type="button" class="no" id="wz-back">Voltar</button>' : '')
-      + (!last && wzFilled(a) ? '<button type="button" class="no" id="wz-next">Próxima</button>' : '')
-      + (last ? '<button type="button" class="yes" id="wz-done"' + (wzFilled(a) ? '' : ' hidden') + '>Concluir respostas</button>' : '');
+      + '<button type="button" class="no" id="wz-skip">Pular</button>'
+      + '<button type="button" class="yes" id="wz-next">' + (last ? 'Concluir e enviar' : 'Avançar') + '</button>';
     return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
       + (n > 1 ? '<div class="local" id="wz-prog" style="margin:0 0 8px">Pergunta ' + (i + 1) + ' de ' + n + '</div>' : '')
       + '<div class="step"><b>' + esc(s.prompt) + '</b><div class="ac">' + opts + free + '</div></div>'
@@ -788,43 +785,39 @@ function thread() {
       if (k >= 0) a.sel.splice(k, 1);
       else {
         a.sel.push(o);
+        a.skipped = false;
         if (i < n - 1) d.localStep = i + 1;
       }
       render();
     };
   });
-  const free = $('#wz-free'), back = $('#wz-back'), done = $('#wz-done');
+  const free = $('#wz-free'), back = $('#wz-back'), next = $('#wz-next'), skip = $('#wz-skip');
+  const wzGo = () => {
+    const n = (d.dec.steps || []).length;
+    const i = Math.min(d.localStep || 0, n - 1);
+    if (i >= n - 1) rememberLocal(d, wzResumo(d));
+    else { d.localStep = i + 1; render(); }
+  };
   if (free) {
     free.onclick = ev => ev.stopPropagation();
     free.oninput = () => {
       const a = wzAnswer(d, Number(free.dataset.step));
       a.free = free.value;
-      if (done) done.hidden = !wzFilled(a);
-    };
-    free.onkeydown = ev => {
-      if (ev.key !== 'Enter') return;
-      ev.preventDefault();
-      const i = Number(free.dataset.step);
-      if (i < (d.dec.steps || []).length - 1 && free.value.trim()) {
-        d.localStep = i + 1;
-        render();
-      }
+      if (free.value.trim()) a.skipped = false;
     };
   }
-  const next = $('#wz-next');
-  if (next) next.onclick = ev => {
+  if (next) next.onclick = ev => { ev.stopPropagation(); wzGo(); };
+  if (skip) skip.onclick = ev => {
     ev.stopPropagation();
-    d.localStep = Math.min((d.localStep || 0) + 1, (d.dec.steps || []).length - 1);
-    render();
+    const n = (d.dec.steps || []).length;
+    const i = Math.min(d.localStep || 0, n - 1);
+    d.localSteps[i] = { sel: [], free: '', skipped: true };
+    wzGo();
   };
   if (back) back.onclick = ev => {
     ev.stopPropagation();
     d.localStep = Math.max((d.localStep || 0) - 1, 0);
     render();
-  };
-  if (done) done.onclick = ev => {
-    ev.stopPropagation();
-    rememberLocal(d, wzResumo(d));
   };
   const fm = $('#fm'), inp = $('#tx');
   if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
