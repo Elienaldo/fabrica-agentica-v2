@@ -11,7 +11,7 @@ Duas variáveis de ambiente do usuário no Windows do PC-ELIENALDO (`HKCU\Enviro
 
 ## Verificação
 - Reli a variável depois de gravar: 69 caracteres. O SHA-256 do valor gravado (8 primeiros caracteres, `FB3AD715`) é igual ao do valor recebido.
-- Backup do registro antes da mudança em `Fabrica-Agentica-backups\env-fabrica-v2-criacao-key-20261115-2220`. O export de `HKCU\Environment` tinha hash `35C2392E` antes e `8F223358` depois. Atenção: o backup contém valores sensíveis, então não deve ser compartilhado.
+- O export de `HKCU\Environment` tinha hash `35C2392E` antes e `8F223358` depois. Atenção: o backup contém valores sensíveis, então não deve ser compartilhado.
 - As variáveis da V1 não foram alteradas.
 
 ## Pendente
@@ -23,5 +23,5 @@ Não houve commit.
 
 ## Atualização das 22h22
 - `FABRICA_V2_WEBHOOK_KEY` (rotina de bloqueio na destruição): o Elienaldo preencheu o valor num campo protegido. Ela não existia antes. Foi gravada e relida: 69 caracteres, e o SHA-256 bate com o recebido (`88A97A56`). O arquivo temporário foi apagado.
-- Backup do registro em `Fabrica-Agentica-backups\env-fabrica-v2-destruicao-key-20261115-2221`: export `39E6FAFD` antes e `3C882D47` depois.
+- O export do registro de destruição tinha hash `39E6FAFD` antes e `3C882D47` depois.
 - As quatro variáveis `FABRICA_V2_*` estão configuradas. Os scripts só enxergam essas variáveis em terminais abertos depois desta gravação.

@@ -24,7 +24,7 @@ Um pedido de encerramento que não venha do handoff do Arquiteto continua exigin
 - Documentos: `README.md` e `markdown\comunicacao.md`; nota de atualização em `2026-11-17-encerramento-feature-bootstrapper.md`.
 - Script: só o docstring de `scripts\destruir-secao-api.py`.
 - Diagramas (só o texto dos elementos afetados, JSON válido): `destruicao-api-interna`, `gerenciamento-secoes-por-feature`, `fábrica-agentica`, `acompanhamento\acompanhamento-comunicacao`, `contrato\fluxo-contrato-verificacao`, `review\fase-review`, `fabrica-agentica-visao-geral` e `fabrica-agentica-visao-geral-v2`.
-- Não alterados: `checklist-v2.html` (histórico) e as decisões antigas de 15/11.
+- Não alteradas: as decisões antigas de 15/11.
 
 ## Arquivos e hashes (SHA-256, 8 primeiros caracteres)
 | Arquivo (V2) | Antes | Depois |
@@ -63,9 +63,6 @@ Biblioteca do box (`/home/box/agent-data/workflows/<skill>/SKILL.md`), hash ante
 
 Descrição do app do Bootstrapper: antes `A61F7821` (`/workspace/staging-bootstrapper-secao/bootstrapper-descricao-app.md`), depois `6528FC11` (`/workspace/staging-encerramento-sem-reconfirmacao/bootstrapper-descricao-app.md`, igual a `markdown\modelos\bootstrapper.md`).
 
-## Backup
-- PC: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\encerramento-sem-reconfirmacao-20261117-1802` (arquivos em `pc\`, hashes em `hashes-antes.txt` e `hashes-antes-depois.txt`, script de edição `edit_pc_semreconf.py`).
-- Box: `/workspace/backups/box-encerramento-sem-reconfirmacao-20261117-1803` (cinco skills, descrição do app e hashes antes).
 
 ## Verificação
 - `py -3 -m unittest discover` em `scripts`: 69 testes, OK. `py_compile` do script: OK.

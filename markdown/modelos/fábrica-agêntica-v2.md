@@ -2,7 +2,7 @@
 
 Visão geral e regras comuns da Fábrica Agêntica V2, no estado atual. Cada bot tem a sua ficha em `modelos/` (`bootstrapper.md` e `arquiteto.md`); este documento guarda o que é comum à fábrica: fluxo, regras, limites, política de modelos, skills e ciclo de vida.
 
-Dono do documento: Elienaldo Bittencourt. Redigido pelo Mestre de obras. Adaptado em 15/11/2026 a partir do documento geral da fábrica anterior (`fábrica-agêntica.md`, guardado no backup `Fabrica-Agentica-backups\docs-v1-para-v2-20261115-2225`).
+Dono do documento: Elienaldo Bittencourt. Redigido pelo Mestre de obras. Adaptado em 15/11/2026 a partir do documento geral da fábrica anterior (`fábrica-agêntica.md`).
 
 Fontes: `README.md`, as fichas em `modelos/`, as skills `arquiteto-*` e `bootstrapper-*` (espelho em `skills/`) e os documentos de fase em `markdown/fases/`. Em caso de divergência, valem as skills e as fichas.
 

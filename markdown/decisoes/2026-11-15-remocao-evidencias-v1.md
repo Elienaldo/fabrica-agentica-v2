@@ -18,9 +18,6 @@ Evidência de teste da V1 não fica na V2: se o teste não foi executado na V2, 
 - A codificação foi mantida: sem BOM, com LF e com quebra de linha no fim.
 - Releitura: a comparação com o backup mostra só as remoções.
 
-## Backup
-- PC: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\evidencia-v1-remocao-20261115-2233`
-- Box: `/workspace/backups/evidencia-v1-remocao-20261115-2233`
 
 ## Descrição de bot no app
 O Arquiteto é criado dinamicamente, então não há descrição fixa para alinhar. A ficha `markdown/modelos/arquiteto.md`, a ficha e a descrição do Bootstrapper e as skills `bootstrapper-*` não citam essa evidência.

@@ -38,4 +38,3 @@ Decisão do Elienaldo, depois de aprovar a versão preta do resumo da review do 
 | `markdown\decisoes\2026-11-27-modelo-resumo-visual-review.md` | 9D24E073 | 2C6577E3 |
 | Descrição do Arquiteto no app | (não cita a paleta; não alterada) | 8CAE547E |
 
-Backup: `backups\modelo-review-black-20261128-2347` (PC) e `/workspace/backups/modelo-review-black-20261128-2347` (box).

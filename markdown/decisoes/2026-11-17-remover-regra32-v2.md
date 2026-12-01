@@ -22,7 +22,6 @@ A regra nasceu na V1, para os cards que o Supervisor criava no desktop do Grok. 
 - `skills\arquiteto-regras.md`: `33C4C3A3` antes, `A4FEA7A8` depois.
 - `markdown\modelos\arquiteto.md`: `08CD7CC3` antes, `89024DEB` depois.
 - `contratos\contrato-destruicao-api-interna.md`: `7966601C` antes, `A2EEDEAA` depois.
-- Backup no PC: `Fabrica-Agentica-backups\remover-regra32-v2-20261117-1637` (arquivos do PC em `pc`, cópias da biblioteca do box em `box`).
 
 ## Pendências
 - A biblioteca do box (`arquiteto-destruicao` e `arquiteto-regras`) ainda precisa receber o conteúdo preparado em `/workspace/staging-regra32`; o box e o espelho do PC eram idênticos antes e devem voltar a ser.

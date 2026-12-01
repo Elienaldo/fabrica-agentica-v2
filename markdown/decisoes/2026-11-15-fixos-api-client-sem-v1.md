@@ -16,7 +16,6 @@ O cliente da API da V2 deixa de recusar `delete_agent` e `delete_room` para os t
 ## O que mudou
 - Saíram só essas três linhas. O resto do arquivo não foi alterado.
 - Hash SHA-256: `39EF403B…` antes e `13EBBC1B…` depois.
-- O backup está em `Fabrica-Agentica-backups\api-client-fixos-sem-v1-20261115-2206`.
 - Conferência depois de salvar: a comparação com o backup mostra só essas três linhas removidas, e o módulo importado tem 3 IDs na lista.
 - Não houve commit.
 - Decisão anterior relacionada: `2026-11-15-bootstrapper-fixo-api-client.md`.

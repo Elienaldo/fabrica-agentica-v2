@@ -21,7 +21,6 @@ Os itens com "Fábrica Agêntica" sem o V2 nas listas de proteção e de nomes r
 - O ID da seção da V2 não está em `SECOES_PROTEGIDAS_ID`, porque não tenho esse ID. A seção fica protegida pelo nome.
 
 ## Verificação
-- Backup em `Fabrica-Agentica-backups\secao-origem-v2-20261115-2227`.
 - Comparei cada arquivo com o backup: só mudaram as linhas listadas acima.
 - Os 69 testes puros passaram. Não sobrou `__pycache__`.
 - O cliente da API reconhece "Fábrica Agêntica V2" como seção protegida.

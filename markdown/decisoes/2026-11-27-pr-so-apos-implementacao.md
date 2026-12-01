@@ -24,7 +24,6 @@ Skills `arquiteto-review-merge` (seção 12, principal) e `arquiteto-fases` (se�
 | fase-plan.md | B7334DD1 | 93DAAB06 |
 | fase-implement.md | 22F61649 | 0891C20E |
 
-Backup: `Documents\backups\arquiteto-pr-so-apos-implement-20261127-0012` no PC e `/workspace/backups/arquiteto-pr-so-apos-implement-20261127-0012` no computador do Mestre de obras.
 
 ## Complemento (27/11/2026, mesmo dia)
 1. **Mecanismo, não só pedido.** O modelo do Cursor abriu o PR sozinho, sem pedido do Arquiteto, então não basta não pedir. Os prompts de abertura de research e de plan passam a levar, literal e no início, um bloco obrigatório de restrição: só planejar (ou pesquisar) e reportar, sem git push e sem PR ou rascunho de PR por nenhum meio (git, gh, ferramenta de PR do Cursor) nem por iniciativa própria; se o modelo achar que precisa, para e pergunta ao Arquiteto. O texto exato está na seção 14 de `arquiteto-fases`. Ao fim do research e do plan, o Arquiteto confere que não há PR nem push da branch, e não espera a review para isso.
@@ -37,4 +36,4 @@ Backup: `Documents\backups\arquiteto-pr-so-apos-implement-20261127-0012` no PC e
 | arquiteto-fases | 5145AC6A | 0E24D975 |
 | fase-plan.md | 93DAAB06 | 56CDAF85 |
 
-Backup do complemento: `arquiteto-pr-complemento-20261127-0013`, no PC e no computador do Mestre de obras.
+Backup do complemento foi feito no PC e no computador do Mestre de obras.

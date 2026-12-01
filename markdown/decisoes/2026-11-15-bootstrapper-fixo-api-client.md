@@ -14,6 +14,5 @@ O Bootstrapper é o bot de entrada da V2 e o único bot protegido. Até agora a 
 - Foi acrescentada só uma linha: `"f99cfa31-bd1e-4687-a134-e31c3e7444f9",  # Bootstrapper`.
 - Nada mais foi alterado no arquivo. Os outros IDs continuam como estavam, e o "via Supervisor" da linha 5 também.
 - Hash SHA-256 antes: `569B95E5…`. Hash depois: `39EF403B…`.
-- Backup em `Fabrica-Agentica-backups\api-client-bootstrapper-fixo-20261115-2205`.
 - Conferido depois de salvar: o diff contra o backup mostra só essa linha, a sintaxe Python está OK e, ao importar o módulo, o ID aparece na lista (6 itens).
 - Sem commit.

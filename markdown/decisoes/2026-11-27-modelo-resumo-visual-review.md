@@ -46,4 +46,3 @@ O resumo visual é um resultado exclusivo da Fábrica Agêntica. Sem modelo, o h
 | `exemplos\review-visual\exemplo-pr07.png` | (novo) | B70A4FE5 |
 | Descrição do Arquiteto no app (texto preparado; app ainda na atual) | F573AF64 | 8CAE547E |
 
-Backup: `backups\modelo-review-visual-20261127-2336` (PC) e `/workspace/backups/modelo-review-visual-20261127-2336` (box).

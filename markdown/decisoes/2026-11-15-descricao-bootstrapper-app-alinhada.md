@@ -12,8 +12,6 @@ A descrição do bot Bootstrapper (`f99cfa31-bd1e-4687-a134-e31c3e7444f9`) no ap
 - Descrição depois: `03003966` (3937 caracteres), idêntica à ficha, ignorando CRLF e a quebra de linha final.
 - Conferido de novo às 22h45: a descrição em `profile.json` tem 3937 caracteres, hash `03003966`, e bate com a ficha.
 
-## Backup
-No box: `/workspace/backups/bootstrapper-descricao-app-20261115-2237` (`profile.json` anterior).
 
 ## Decisões relacionadas
 `2026-11-15-bootstrapper-dois-papeis-por-design.md` e `2026-11-15-ficha-bootstrapper-dois-papeis.md`.

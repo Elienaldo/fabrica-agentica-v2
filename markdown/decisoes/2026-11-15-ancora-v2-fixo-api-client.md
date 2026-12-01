@@ -16,7 +16,6 @@ O cliente da API da V2 passa a recusar `delete_agent` e `delete_room` para o Ân
 ## O que mudou
 - Só essa linha. O resto do arquivo não foi alterado.
 - Hash SHA-256: `13EBBC1B…` antes, `05EC3167…` depois.
-- O backup está em `Fabrica-Agentica-backups\api-client-ancora-v2-fixo-20261115-2212`.
 - Conferência depois de salvar: a comparação com o backup mostra só essa linha, e o módulo importado lista Âncora V2, Mestre de obras e Bootstrapper.
 - Não houve commit.
 - Decisões anteriores relacionadas: `2026-11-15-bootstrapper-fixo-api-client.md` e `2026-11-15-fixos-api-client-sem-v1.md`.

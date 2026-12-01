@@ -41,8 +41,6 @@ O README mudou de novo logo depois, por causa de `2026-11-15-bootstrapper-dois-p
 - Nenhuma skill mudou. As referências à "seção 5" de `comunicacao.md` nas fases e nas skills continuam válidas.
 - A referência em `excalidraw/acompanhamento/teste-webhook-cursor-grokbot.excalidraw` continua válida e não foi tocada.
 
-## Backup
-`C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\docs-v1-para-v2-20261115-2225`: os 6 documentos originais, mais `contratos/contrato-webhook-criacao.md`.
 
 ## Pendências
 - **Varredura de status dos agentes do Cursor:** não há evidência de que a rotina exista na V2. Nenhum documento da V2, nenhuma skill `arquiteto-*` e nem a ficha do Arquiteto citam a rotina. A seção 6 do documento de comunicação com o Cursor e o README registram como decisão pendente.

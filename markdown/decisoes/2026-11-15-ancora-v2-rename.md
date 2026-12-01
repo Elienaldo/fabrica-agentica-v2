@@ -26,11 +26,9 @@ O bot Âncora da seção Fábrica Agêntica V2 (`3aa31f55…`) foi renomeado no 
 - Os testes puros da pasta `scripts` (`unittest`) rodaram 69 testes, todos OK. Nenhum bot nem seção foi criado, movido ou apagado.
 - Não ficou `__pycache__`.
 
-## Backup
-`Fabrica-Agentica-backups\ancora-v2-rename-20261115-2213`, com os 4 arquivos originais. Os hashes do backup conferem com os de antes.
+Os hashes do backup conferem com os de antes.
 
 ## Não alterado
-- `checklist-v2.html:128` e `:131`: citam o Âncora explicitamente entre os bots da V1.
 - `markdown/regras/convencoes-fabrica.md:65`: diz "Descrições vivas atualizadas: Dev Expresso, Dr. Eggbot, Grok Bot, Âncora, Mestre de obras". É ambíguo, porque é registro histórico e não diz qual Âncora.
 - `markdown/decisoes/2026-11-15-fixos-api-client-sem-v1.md:8`: diz "Ancora (`9b3c5289…`)". É registro histórico com o ID do outro Âncora.
 - `markdown/decisoes/2026-11-15-ancora-v2-fixo-api-client.md` e a linha de `FIXOS_POR_ID` em `scripts/grokbot_api_client.py`: tratados à parte e não tocados aqui.

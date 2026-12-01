@@ -68,4 +68,3 @@ Busca a resposta do humano no próprio histórico (`SearchTranscripts` sem `in`)
 | `excalidraw\review\fase-review.excalidraw` | A9B4C5B2 | CAA2E84A |
 | `excalidraw\fábrica-agentica.excalidraw` | 02ED0D4D | CE3B1076 |
 
-Backup do PC: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\ponteiro-autorizacao-20261120-1236`. Backup do box: `/workspace/backups/box-ponteiro-autorizacao-20261120-1237`.

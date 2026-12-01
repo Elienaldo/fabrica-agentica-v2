@@ -24,6 +24,7 @@ Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 7. [Padrões](#7-padrões)
 8. [Estrutura de pastas](#8-estrutura-de-pastas)
 9. [Onde vive cada coisa](#9-onde-vive-cada-coisa)
+10. [Painel de demandas](#10-painel-de-demandas)
 
 ## 1. Bots
 
@@ -120,7 +121,6 @@ flowchart LR
 ```
 Fabrica-Agentica-V2/
 ├── README.md
-├── checklist-v2.html          # Kanban da V2 (estado no navegador)
 ├── skills/                    # espelho das skills do box: arquiteto-* (8) e bootstrapper-* (3)
 ├── contratos/
 │   ├── contrato-webhook-criacao.md
@@ -150,7 +150,19 @@ Fabrica-Agentica-V2/
 | Visão geral e regras comuns | `markdown/modelos/fábrica-agêntica-v2.md` |
 | Scripts, config e testes | `scripts/` |
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
-| Kanban | `checklist-v2.html` |
 | Log de tokens | `logs/consumo-tokens.jsonl` |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
-| Backups | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\` (fora do Git) |
+
+## 10. Painel de demandas
+
+Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](painel/painel-de-demandas.html).
+
+Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome da feature (por exemplo, Cadastro de fornecedores e Registro de doses). Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, com o card de decisão fixo no topo quando a demanda aguarda o humano. O botão Atualizar só lê as mudanças no clique, com diff por hash de cada demanda. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro. Os dados atuais são de exemplo.
+
+![Painel no tema escuro, aba Mesa de operação](painel/img/painel-de-demandas-escuro.png)
+
+*Tema escuro, aba Mesa de operação.*
+
+![Painel no tema claro, aba Mesa de operação](painel/img/painel-de-demandas-claro.png)
+
+*Tema claro, aba Mesa de operação.*

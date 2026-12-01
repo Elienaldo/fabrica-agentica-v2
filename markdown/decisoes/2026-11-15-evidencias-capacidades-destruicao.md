@@ -14,7 +14,7 @@ As capacidades da rota de API interna usadas por `scripts/destruir-secao-api.py`
 | `section_delete` | Stage B: `UpdateGrokBotUserRuntimeSettings` com a lista inteira sem a seção descartável, por `destruir-secao-api.py --api-real` | 12/11/2026 | HTTP 200; seções reais idênticas ao backup |
 | `room_delete` | Stage 6: `DeleteGrokBotAgent {id: roomId}` em grupo descartável | 13/11/2026, 19h39 (horário da Bahia) | HTTP 200; o grupo sumiu e os demais 18 agentes ficaram intactos |
 
-**Fonte:** os campos `validation_evidence` de `scripts/destruir-secao-config.json` antes desta mudança (versão no commit `f3516b6` e no backup `Fabrica-Agentica-backups\config-evidencia-v2-20261115-2240`). Esses testes foram feitos antes da separação da V2, com ferramentas e pastas de diagnóstico da fábrica anterior.
+**Fonte:** os campos `validation_evidence` de `scripts/destruir-secao-config.json` antes desta mudança (versão no commit `f3516b6`). Esses testes foram feitos antes da separação da V2, com ferramentas e pastas de diagnóstico da fábrica anterior.
 
 ## Evidência bruta
 Por decisão do Elienaldo, a evidência bruta (relatórios e JSONs dos diagnósticos) fica fora da V2. Os campos `validation_evidence` do config passaram a apontar para este registro, sem caminhos da V1.
@@ -23,7 +23,6 @@ Por decisão do Elienaldo, a evidência bruta (relatórios e JSONs dos diagnóst
 - Os 4 campos `validation_evidence` do bloco `api_interna` (bloco, `bot_delete`, `section_delete` e `room_delete`) agora trazem um resumo do teste e o ponteiro para este registro.
 - Nenhum `validated` mudou. O script só exige `validated: true` e `validation_evidence` não vazio (`destruir-secao-api.py`, linha 117). Ele não valida formato nem existência de caminho, então as capacidades continuam liberadas.
 - `scripts/destruir-secao-config.json`: hash SHA-256 `FFDE6824` → `99464B45`. Mantém UTF-8 sem BOM e LF, e o JSON continua válido.
-- Backup: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\config-evidencia-v2-20261115-2240`.
 
 ## Conferência
 - `liberacao_api_interna()` devolve `(True, '')` para o bloco e para `bot_delete`, `section_delete` e `room_delete`. Rodei só a função de leitura do config, sem dry-run e sem nenhuma chamada real.

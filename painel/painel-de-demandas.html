@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fábrica Agêntica V2 – Painel de demandas</title>
+<style>
+:root{
+  --bg:#1a1b1e;--pn:#232529;--p2:#2a2c31;--ln:#3a3d44;--tx:#e5e7eb;--mu:#9ca3af;
+  --hd:#1a1b1e;--ht:#e5e7eb;--hs:#9ca3af;
+  --logo-bg:#b5eace;--logo-fg:#11372b;
+  --wait-bg:#2a2418;--wait-bd:#c56d18;
+  --badge:#1a2a30;--badge-fg:#9ec4d4;
+  --badge-w:#3d2a08;--badge-wf:#ffdfa5;
+  --track:#3a3d44;--track-on:#3d827f;--track-w:#be813c;
+  --lane:#1e1f23;--conn:#7aa89e;
+  --dec-bg:#2a2418;--dec-bd:#c56d18;
+  --act:#1a7a6c;--act-fg:#fff;
+  --stat-w:#f59e0b;--nav:#9ca3af;--nav-on:#7dcdc0;--nav-bd:#3d827f;
+  --am:#f59e0b;--arch:#7dcdc0;--you:#7dcdc0;
+  --rd:#ef4444;--hover:#3d827f;
+  --ok:#5eead4;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{
+  --bg:#f4f6f9;--pn:#fff;--p2:#e9eef2;--ln:#d2dae1;--tx:#18283a;--mu:#536477;
+  --hd:#112737;--ht:#fff;--hs:#c4d6df;
+  --logo-bg:#b5eace;--logo-fg:#11372b;
+  --wait-bg:#fffaf0;--wait-bd:#c56d18;
+  --badge:#e9f1f7;--badge-fg:#335c78;
+  --badge-w:#ffdfa5;--badge-wf:#783900;
+  --track:#e4eaf0;--track-on:#3d827f;--track-w:#be813c;
+  --lane:#e9eef2;--conn:#44685f;
+  --dec-bg:#fff4df;--dec-bd:#c2730d;
+  --act:#155e53;--act-fg:#fff;
+  --stat-w:#ab4b08;--nav:#586778;--nav-on:#104e48;--nav-bd:#147568;
+  --am:#c56d18;--arch:#176157;--you:#176157;
+  --rd:#ab4b08;--hover:#489687;
+  --ok:#155e53;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+h1,h2,h3{font-family:inherit;margin:0;font-weight:700;color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--nav-bd);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px 24px;background:var(--hd);color:var(--ht);border-bottom:1px solid var(--ln);flex:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{font:700 20px/1 monospace;background:var(--logo-bg);color:var(--logo-fg);border-radius:9px;padding:6px 9px;flex:none}
+.brand h1{font-size:18px;letter-spacing:-.4px}
+.brand p{margin:2px 0 0;color:var(--hs);font-size:13px}
+.stats{display:flex;gap:22px;margin-left:auto}
+.stats b{display:block;font:600 26px/1.15 monospace}
+.stats small{color:var(--hs);font-size:12px}
+.stats .w b{color:var(--stat-w)}
+.th{margin-left:8px;border:1px solid color-mix(in srgb,var(--ht) 35%,transparent);background:transparent;color:var(--ht);border-radius:8px;padding:6px 10px;font-size:13px;flex:none}
+.th:hover{background:color-mix(in srgb,var(--ht) 10%,transparent)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 24px;border-bottom:1px solid var(--ln);background:var(--pn);flex:none}
+.f{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--tx)}
+.f[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.f.hot{border-color:var(--wait-bd);color:var(--wait-bd);font-weight:600}
+.f.hot[aria-pressed=true]{background:var(--wait-bd);color:#fff}
+.go{background:var(--wait-bd);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.up{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.demo{border:1px dashed var(--ln);background:none;border-radius:8px;padding:6px 10px;color:var(--mu);font-size:13px}
+.sync{color:var(--mu);font-size:13px;margin-left:4px}
+.sync.hit{color:var(--am);font-weight:600}
+
+.main{flex:1;min-height:0;display:grid;container-type:inline-size;--mesa-card-w:calc(((100cqw - 20px)*5.5/12 - 12px)/2);--indep-card-w:calc(((100cqw - 20px)*5.5/12 - 42px)/2);grid-template-columns:minmax(340px,5.5fr) 6.5fr;gap:20px;padding:16px 24px 12px;overflow:hidden}
+.main.mode-deps{grid-template-columns:minmax(800px,6.2fr) minmax(400px,5.8fr)}
+.col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:0}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--ln);margin-bottom:12px;overflow:auto;flex:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0 10px;color:var(--nav);white-space:nowrap;font-size:14px}
+.tabs button[aria-pressed=true]{color:var(--nav-on);border-color:var(--nav-bd);font-weight:700}
+#board{flex:1;min-height:0}
+
+.section{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 0 8px}
+.section:first-child{margin-top:0}
+.section h2{font-size:16px;letter-spacing:-.3px}
+.section small{color:var(--mu);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.list{display:grid;gap:8px}
+
+.card{width:100%;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px 18px;text-align:left;color:inherit}
+.card:hover{border-color:var(--hover);box-shadow:0 3px 12px color-mix(in srgb,var(--hover) 16%,transparent)}
+.card.wait{background:var(--wait-bg);border-top:3px solid var(--wait-bd)}
+.card.sel{outline:2px solid var(--tx);outline-offset:2px}
+.card.done{opacity:.72}
+.card.fresh{box-shadow:0 0 0 2px var(--am)}
+.meta{display:flex;align-items:center;gap:8px;font:600 12px/1.4 monospace;color:var(--mu);letter-spacing:.02em}
+.priority{margin-left:auto}
+.card h3{margin:10px 0 4px;font-size:17px;letter-spacing:-.4px;font-weight:700}
+.card .sub{font-size:14px;margin:0;color:var(--mu)}
+.foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mu);gap:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;background:var(--badge);color:var(--badge-fg);font-weight:650}
+.wait .badge,.badge.amber{background:var(--badge-w);color:var(--badge-wf)}
+.right{font:600 12px monospace}
+.track{display:flex;gap:4px;margin-top:14px}
+.track i{height:4px;flex:1;background:var(--track);border-radius:2px}
+.track .on{background:var(--track-on)}
+.wait .track .on{background:var(--track-w)}
+.read{color:var(--mu);font-size:11px;margin-top:8px;font-family:ui-monospace,monospace}
+
+.list .card{display:grid;grid-template-columns:minmax(220px,auto) 1fr auto;align-items:center;gap:12px;padding:12px 14px}
+.list .card h3{margin:0;font-size:15px}
+.list .card .sub{font-size:13px}
+.list .foot{margin:0;flex-direction:column;align-items:flex-end;text-align:right}
+.list .track,.list .read{display:none}
+.list .meta{flex-wrap:wrap}
+.list .priority{margin:0}
+
+.lanes{display:grid;gap:12px}
+.lane{background:var(--lane);border-radius:14px;padding:13px 15px}
+.lane .section{margin:0 0 9px}
+.flow{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;overflow-x:auto}
+.flow .card{flex:0 0 auto;width:var(--mesa-card-w);max-width:none;box-sizing:border-box}
+.connector{color:var(--conn);display:flex;flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:none;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+.connector .arrow{font-size:1.2em;line-height:1}
+.main.mode-deps .solo .grid{grid-template-columns:repeat(2,var(--indep-card-w));justify-content:start}
+.solo .grid{margin:0}
+
+.thread{background:var(--pn);border:1px solid var(--ln);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.thread.wait{border-color:var(--wait-bd)}
+.th-h{padding:14px 18px;border-bottom:1px solid var(--ln)}
+.th-h.wait{background:var(--wait-bg)}
+.th-h .k{font:600 12px/1.4 monospace;letter-spacing:.02em;color:var(--mu)}
+.th-h h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.4px}
+.body{flex:1;min-height:0;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.dc{background:var(--dec-bg);border-left:4px solid var(--dec-bd);border-radius:4px 12px 12px 4px;padding:14px 16px;position:sticky;top:-16px;z-index:2}
+.dc.res{background:var(--p2);border-left-color:var(--ln)}
+.dc .lb{color:var(--am);font-weight:600;font-size:13px}
+.dc.res .lb{color:var(--ok)}
+.dc h3{font-size:17px;margin:4px 0 6px}
+.dc p{margin:0 0 12px;color:var(--mu);font-size:14px}
+.ac{display:flex;gap:8px;flex-wrap:wrap}
+.yes{background:var(--act);color:var(--act-fg);border:0;border-radius:7px;padding:8px 14px;font-weight:600}
+.no,.cancel{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:8px 14px}
+.cv{font-weight:600;font-size:14px;color:var(--mu);margin-top:4px}
+.m{max-width:82%;border:1px solid var(--ln);background:var(--p2);border-radius:12px;padding:9px 13px}
+.m b{display:block;font-size:13px;color:var(--arch)}
+.m.u{align-self:flex-end;background:color-mix(in srgb,var(--act) 16%,var(--pn));border-color:color-mix(in srgb,var(--act) 40%,var(--ln))}
+.m.u b{color:var(--you)}
+.in{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}
+.in input{flex:1;min-width:0;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;color:var(--tx)}
+.in button{background:var(--act);color:var(--act-fg);border:0;border-radius:8px;padding:0 16px;font-weight:600}
+.empty{margin:16px 0;color:var(--mu);text-align:center}
+.page-foot{flex:none;padding:8px 24px 14px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
+
+@media (max-width:860px){
+  body{height:auto}
+  header{padding:12px 16px}
+  .stats{margin-left:0}
+  .stats b{font-size:20px}
+  .toolbar{padding:10px 16px}
+  .main{display:block;overflow:visible;padding:14px 16px}
+  .col{overflow:visible}
+  .thread{margin-top:16px;min-height:60vh}
+  .body{overflow:visible}
+  .list .card{display:block}
+  .list .foot{margin-top:8px;align-items:flex-start;text-align:left;flex-direction:row}
+  .main.mode-deps{grid-template-columns:minmax(340px,5.5fr) 6.5fr}
+  .flow{flex-direction:column;align-items:stretch;overflow:visible}
+  .flow .card{width:auto}
+  .connector{flex-basis:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">ƒa</span>
+    <div>
+      <h1>Fábrica Agêntica V2</h1>
+      <p>Demandas simultâneas · Operação</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <button type="button" class="th" id="tm" title="Alternar entre tema escuro e claro">Tema</button>
+</header>
+<div class="toolbar" id="bar"></div>
+<div class="main">
+  <div class="col">
+    <nav class="tabs" id="tabs" aria-label="Visualização"></nav>
+    <div id="board"></div>
+  </div>
+  <section class="thread" id="thread" aria-live="polite"></section>
+</div>
+<footer class="page-foot">Dados de exemplo · simulação local, sem rede · a atualização só ocorre no clique em Atualizar, com diff por hash de cada demanda.</footer>
+<div id="toast" role="status"></div>
+<script>
+const PHASES = ['Pesquisa', 'Planejamento', 'Implementação', 'Revisão', 'Testes'];
+const MODES = [
+  { id: 'mesa', label: 'Mesa de operação' },
+  { id: 'fila', label: 'Fila de decisões' },
+  { id: 'deps', label: 'Dependências' }
+];
+
+/* ========== Servidor simulado (fonte de dados de exemplo, isolada da UI) ========== */
+const SERVER = { sections: {} };
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+function computeHash(d) {
+  const canon = JSON.stringify({
+    id: d.id, sys: d.sys || '', t: d.t, p: d.p, st: d.st, stage: d.stage, phase: d.phase,
+    name: d.name, sub: d.sub, when: d.when, waitMin: d.waitMin, sum: d.sum,
+    msgs: d.msgs, dec: d.dec || null, hold: !!d.hold, choice: d.choice || '',
+    dependsOn: d.dependsOn || []
+  });
+  let h = 2166136261;
+  for (let i = 0; i < canon.length; i++) {
+    h ^= canon.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+
+function seedServer() {
+  const items = [
+    {
+      id: 'AD-017', sys: 'adega', t: 'feature', p: 1, st: 'wait',
+      name: 'Cadastro de fornecedores',
+      sub: 'Autorizar o merge do PR #17?',
+      phase: 'Revisão', stage: 3, when: 'há 12 min', waitMin: 12,
+      dependsOn: [],
+      sum: 'A revisão do cadastro terminou. O PR #17 adiciona fornecedores à Adega e está pronto para merge.',
+      dec: {
+        q: 'Autorizar o merge do PR #17?',
+        b: 'O merge entra na main da Adega. Esta autorização vale só para este PR.',
+        yes: 'Autorizar merge',
+        ok: {
+          stage: 4, st: 'done', phase: 'Testes',
+          sum: 'Merge concluído na main',
+          choice: 'Merge autorizado para o PR #17.',
+          me: 'Autorizo o merge do PR #17.',
+          re: 'Merge feito na main da Adega. Encerrando a demanda.'
+        }
+      },
+      msgs: [
+        ['a', 'A revisão do cadastro terminou. O PR #17 adiciona fornecedores à Adega e está pronto para merge.']
+      ]
+    },
+    {
+      id: 'AD-021', sys: 'adega', t: 'fix', p: 1, st: 'run',
+      name: 'Saldo de estoque',
+      sub: 'Corrigindo o total após uma baixa.',
+      phase: 'Implementação', stage: 2, when: 'há 25 min', waitMin: 25,
+      dependsOn: [],
+      sum: 'Reproduzi a divergência ao baixar duas doses. Estou corrigindo o cálculo e cobrindo o cenário com um teste.',
+      msgs: [
+        ['a', 'Reproduzi a divergência ao baixar duas doses. Estou corrigindo o cálculo e cobrindo o cenário com um teste.']
+      ]
+    },
+    {
+      id: 'AD-023', sys: 'adega', t: 'feature', p: 2, st: 'wait',
+      name: 'Registro de doses',
+      sub: 'Aprovar o escopo das doses?',
+      phase: 'Planejamento', stage: 1, when: 'há 1 h', waitMin: 60,
+      dependsOn: ['AD-021'],
+      sum: 'Proponho registrar volume e data da dose. O saldo será atualizado pelo módulo de estoque após a correção do total.',
+      dec: {
+        q: 'Aprovar o escopo das doses?',
+        b: 'O escopo cobre volume e data da dose. O saldo segue o módulo de estoque após a correção do total.',
+        yes: 'Aprovar escopo',
+        ok: {
+          stage: 2, st: 'run', phase: 'Implementação',
+          sum: 'Escopo aprovado; seguindo para implementação.',
+          choice: 'Escopo aprovado para implementação.',
+          me: 'Aprovo o escopo das doses.',
+          re: 'Escopo aprovado. Sigo para a implementação do registro de doses.'
+        }
+      },
+      msgs: [
+        ['a', 'Proponho registrar volume e data da dose. O saldo será atualizado pelo módulo de estoque após a correção do total.']
+      ]
+    },
+    {
+      id: 'AD-024', sys: 'adega', t: 'feature', p: 2, st: 'run',
+      name: 'Busca na adega',
+      sub: 'Mapeando filtros de busca por rótulo.',
+      phase: 'Pesquisa', stage: 0, when: 'há 3 h', waitMin: 180,
+      dependsOn: [],
+      sum: 'Estou levantando os filtros por destilaria e tipo de barril para a primeira versão da busca.',
+      msgs: [
+        ['a', 'Estou levantando os filtros por destilaria e tipo de barril para a primeira versão da busca.']
+      ]
+    },
+    {
+      id: 'AD-026', sys: 'adega', t: 'fix', p: 3, st: 'run',
+      name: 'Leitura de rótulos',
+      sub: 'Validando acentos no nome do whisky.',
+      phase: 'Testes', stage: 4, when: 'há 8 min', waitMin: 8,
+      dependsOn: [],
+      sum: 'A correção de acentuação já está implementada. Estou validando rótulos com caracteres compostos.',
+      msgs: [
+        ['a', 'A correção de acentuação já está implementada. Estou validando rótulos com caracteres compostos.']
+      ]
+    }
+  ];
+  SERVER.sections = {};
+  const now = Date.now();
+  for (const d of items) {
+    SERVER.sections[d.id] = { hash: computeHash(d), updatedAt: now, data: clone(d) };
+  }
+}
+
+function simulateServerDiff(hashes) {
+  const changes = [];
+  for (const [id, sec] of Object.entries(SERVER.sections)) {
+    if (hashes[id] !== sec.hash) {
+      changes.push({ id, hash: sec.hash, updatedAt: sec.updatedAt, data: clone(sec.data) });
+    }
+  }
+  return { changes };
+}
+
+/*
+ * fetchDiff — ponto único de troca da fonte.
+ * Contrato: envia { [sectionId]: hashDaUltimaLeitura }
+ * Resposta: { changes: [{ id, hash, updatedAt, data }] } — vazio se nada mudou.
+ *
+ * Para um endpoint real, troque o corpo por:
+ *   const r = await fetch('/api/demandas/diff', {
+ *     method: 'POST',
+ *     headers: { 'Content-Type': 'application/json' },
+ *     body: JSON.stringify({ hashes })
+ *   });
+ *   if (!r.ok) throw new Error('Falha ao atualizar');
+ *   return r.json();
+ * Hoje: servidor simulado em JS, sem rede.
+ */
+async function fetchDiff(hashes) {
+  return simulateServerDiff(hashes);
+}
+
+function simularMudancaServidor() {
+  const id = 'AD-021';
+  const sec = SERVER.sections[id];
+  if (!sec) return;
+  const d = clone(sec.data);
+  d.sum = 'Testes passando; Arquiteto atualizou o andamento.';
+  d.sub = 'Testes passando; Arquiteto atualizou o andamento.';
+  d.when = 'agora';
+  d.waitMin = 0;
+  d.msgs = d.msgs.concat([['a', 'Testes do estoque passaram. Sigo para o PR.']]);
+  sec.data = d;
+  sec.hash = computeHash(d);
+  sec.updatedAt = Date.now();
+  toast('Demo: o servidor atualizou uma demanda. Clique em Atualizar.');
+}
+
+/* ========== Estado local da UI ========== */
+let D = [];
+let meta = {};
+let sel = 'AD-017';
+let flt = 'all';
+let mode = 'mesa';
+let syncMsg = '';
+let syncHit = false;
+let adjusting = false;
+const fresh = new Set();
+const drafts = {};
+
+function loadFromServer() {
+  const keep = {};
+  D.forEach(d => { keep[d.id] = { draft: drafts[d.id] || d.draft || '' }; });
+  D = [];
+  meta = {};
+  const now = Date.now();
+  for (const [id, sec] of Object.entries(SERVER.sections)) {
+    const d = clone(sec.data);
+    d.draft = (keep[id] && keep[id].draft) || drafts[id] || '';
+    D.push(d);
+    meta[id] = { hash: sec.hash, readAt: now };
+  }
+}
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+function typeLabel(t) { return t === 'fix' ? 'FIX' : 'FEATURE'; }
+
+function identLine(d) {
+  return [d.sys, d.t].filter(Boolean).join(' · ');
+}
+
+function rank(d) {
+  const st = ({ wait: 0, run: 1, done: 2 }[d.st] ?? 3);
+  return st * 10000 + d.p * 100 - (d.waitMin || 0);
+}
+
+function vis() {
+  return D.filter(d => flt === 'all' || (flt === 'wait' ? d.st === 'wait' : d.t === flt))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+function fmtHora(ts) {
+  return new Date(ts).toLocaleTimeString('pt-BR', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Bahia'
+  });
+}
+
+function toast(t) {
+  const e = $('#toast');
+  e.textContent = t;
+  e.classList.add('show');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => e.classList.remove('show'), 2200);
+}
+
+function readLine(id) {
+  const m = meta[id];
+  if (!m) return 'ainda não lida';
+  return 'última leitura ' + fmtHora(m.readAt) + ' · hash ' + m.hash;
+}
+
+function barsOn(d) {
+  if (d.st === 'done') return PHASES.length;
+  const i = typeof d.stage === 'number' ? d.stage : Math.max(0, PHASES.indexOf(d.phase));
+  return i + 1;
+}
+
+function track(d) {
+  const n = barsOn(d);
+  return '<div class="track" aria-hidden="true">'
+    + PHASES.map((_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('')
+    + '</div>';
+}
+
+function badge(d) {
+  if (d.st === 'wait') return '◆ Sua decisão';
+  if (d.choice) return 'Retomada';
+  if (d.st === 'done') return 'Concluída';
+  return d.phase;
+}
+
+function saveDraft() {
+  const inp = $('#tx');
+  if (!inp || !sel) return;
+  drafts[sel] = inp.value;
+  const d = D.find(x => x.id === sel);
+  if (d) d.draft = inp.value;
+}
+
+function counts() {
+  return {
+    all: D.length,
+    wait: D.filter(d => d.st === 'wait').length,
+    run: D.filter(d => d.st === 'run').length,
+    feature: D.filter(d => d.t === 'feature').length,
+    fix: D.filter(d => d.t === 'fix').length
+  };
+}
+
+function byId(id) { return D.find(d => d.id === id); }
+
+function card(d, opts) {
+  const o = opts || {};
+  const waiting = d.st === 'wait';
+  const cls = ['card', 'p' + d.p, d.st, d.id === sel ? 'sel' : '', fresh.has(d.id) ? 'fresh' : '']
+    .filter(Boolean).join(' ');
+  return '<button type="button" class="' + cls + '" data-id="' + esc(d.id) + '" aria-current="' + (d.id === sel) + '">'
+    + '<div class="meta">' + esc(identLine(d)) + ' <span class="priority">P' + d.p + '</span></div>'
+    + '<div><h3>' + esc(d.name) + '</h3><p class="sub">' + esc(d.choice || d.sub) + '</p></div>'
+    + '<div class="foot"><span class="badge' + (waiting ? ' amber' : '') + '">' + esc(badge(d)) + '</span>'
+    + '<span class="right">' + esc(d.when) + '</span></div>'
+    + (o.track !== false ? track(d) : '')
+    + (o.read ? '<div class="read">' + esc(readLine(d.id)) + '</div>' : '')
+    + '</button>';
+}
+
+function group(title, info, items, cl, opts) {
+  if (!items.length) return '';
+  return '<div class="section"><h2>' + esc(title) + '</h2><small>' + esc(info) + '</small></div>'
+    + '<div class="' + cl + '">' + items.map(d => card(d, opts)).join('') + '</div>';
+}
+
+function depComponents() {
+  const ids = D.map(d => d.id);
+  const adj = {};
+  ids.forEach(id => { adj[id] = new Set(); });
+  for (const d of D) {
+    for (const p of (d.dependsOn || [])) {
+      if (!adj[p]) adj[p] = new Set();
+      adj[d.id].add(p);
+      adj[p].add(d.id);
+    }
+  }
+  const seen = new Set();
+  const comps = [];
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    const stack = [id], comp = [];
+    seen.add(id);
+    while (stack.length) {
+      const x = stack.pop();
+      comp.push(x);
+      for (const y of (adj[x] || [])) {
+        if (!seen.has(y) && adj[y]) { seen.add(y); stack.push(y); }
+      }
+    }
+    comps.push(comp);
+  }
+  return comps;
+}
+
+function topo(ids) {
+  const set = new Set(ids);
+  const indeg = {};
+  ids.forEach(id => { indeg[id] = 0; });
+  for (const d of D) {
+    if (!set.has(d.id)) continue;
+    for (const p of (d.dependsOn || [])) {
+      if (set.has(p)) indeg[d.id]++;
+    }
+  }
+  const q = ids.filter(id => indeg[id] === 0);
+  const out = [];
+  while (q.length) {
+    const id = q.shift();
+    out.push(id);
+    for (const d of D) {
+      if (set.has(d.id) && (d.dependsOn || []).includes(id)) {
+        indeg[d.id]--;
+        if (indeg[d.id] === 0) q.push(d.id);
+      }
+    }
+  }
+  ids.forEach(id => { if (!out.includes(id)) out.push(id); });
+  return out;
+}
+
+function hasEdge(ids) {
+  const set = new Set(ids);
+  return D.some(d => set.has(d.id) && (d.dependsOn || []).some(p => set.has(p)));
+}
+
+function renderDeps(visibleIds) {
+  const visSet = new Set(visibleIds);
+  const comps = depComponents();
+  const flows = [];
+  const independents = [];
+  for (const comp of comps) {
+    if (!comp.some(id => visSet.has(id))) continue;
+    const items = topo(comp).map(byId).filter(Boolean);
+    if (hasEdge(comp)) flows.push(items);
+    else independents.push(...items);
+  }
+  if (!flows.length && !independents.length) {
+    return '<p class="empty">Nenhuma dependência neste filtro.</p>';
+  }
+  let h = '<div class="lanes">';
+  flows.forEach((items, i) => {
+    const pri = 'P' + Math.min(...items.map(d => d.p));
+    const names = items.map(d => d.name).join(' → ');
+    h += '<section class="lane"><div class="section"><h2>Fluxo ' + (i + 1) + '</h2><small>'
+      + esc(pri + ' · ' + names) + '</small></div><div class="flow">';
+    items.forEach((d, j) => {
+      if (j) h += '<div class="connector"><span class="lbl">pré-requisito</span><span class="arrow">→</span></div>';
+      h += card(d, { track: true });
+    });
+    h += '</div></section>';
+  });
+  if (independents.length) {
+    h += '<section class="lane solo"><div class="section"><h2>Demandas independentes</h2>'
+      + '<small>Por prioridade</small></div>'
+      + '<div class="grid">' + independents.sort((a, b) => rank(a) - rank(b)).map(d => card(d, { track: true })).join('') + '</div></section>';
+  }
+  return h + '</div>';
+}
+
+function renderBoard() {
+  const L = vis();
+  const w = L.filter(d => d.st === 'wait');
+  const r = L.filter(d => d.st === 'run').sort((a, b) => a.p - b.p || b.waitMin - a.waitMin);
+  const dn = L.filter(d => d.st === 'done');
+  if (mode === 'deps') {
+    $('#board').innerHTML = renderDeps(L.map(d => d.id));
+    return;
+  }
+  if (!L.length) {
+    $('#board').innerHTML = '<p class="empty">Nenhuma demanda neste filtro.</p>';
+    return;
+  }
+  const list = mode === 'fila';
+  const cl = list ? 'list' : 'grid';
+  const opts = list ? { track: false } : { track: true, read: true };
+  let h = '';
+  if (w.length) {
+    h += group(
+      list ? 'Para decidir' : 'Aguardam você',
+      list ? 'Prioridade e tempo de espera' : 'Por prioridade',
+      w, cl, opts
+    );
+  } else if (list) {
+    h += '<p class="empty">Decisões em dia.</p>';
+  }
+  const follow = r.concat(dn);
+  if (follow.length) {
+    h += group(
+      list ? 'Acompanhamento' : 'Em execução',
+      'Por prioridade',
+      follow, cl, opts
+    );
+  }
+  $('#board').innerHTML = h;
+}
+
+function render() {
+  const n = counts();
+  $('#stats').innerHTML =
+    '<div class="w"><b>' + n.wait + '</b><small>aguardam você</small></div>'
+    + '<div><b>' + n.run + '</b><small>em execução</small></div>';
+
+  const filters = [
+    ['all', 'Todas (' + n.all + ')'],
+    ['wait', 'Aguardam você (' + n.wait + ')'],
+    ['feature', 'Features (' + n.feature + ')'],
+    ['fix', 'Fixes (' + n.fix + ')']
+  ];
+  $('#bar').innerHTML = filters.map(([k, l]) =>
+    '<button type="button" class="f ' + (k === 'wait' ? 'hot' : '') + '" data-f="' + k + '" aria-pressed="' + (flt === k) + '">' + l + '</button>'
+  ).join('')
+    + (n.wait ? '<button type="button" class="go" id="nx">Próxima decisão</button>' : '')
+    + '<button type="button" class="up" id="up">Atualizar</button>'
+    + (syncMsg ? '<span class="sync' + (syncHit ? ' hit' : '') + '" id="sync">' + esc(syncMsg) + '</span>' : '')
+    + '<button type="button" class="demo" id="demo">Simular mudança no servidor (demo)</button>';
+
+  $('#tabs').innerHTML = MODES.map(m =>
+    '<button type="button" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>'
+  ).join('');
+
+  const main = document.querySelector('.main');
+  if (main) main.classList.toggle('mode-deps', mode === 'deps');
+
+  renderBoard();
+  thread();
+}
+
+function thread() {
+  const d = D.find(x => x.id === sel);
+  const T = $('#thread');
+  if (!d) {
+    adjusting = false;
+    T.className = 'thread';
+    T.innerHTML = '<p class="empty">Escolha uma demanda para abrir a conversa.</p>';
+    return;
+  }
+  const waiting = d.st === 'wait' && d.dec;
+  let dc = '';
+  if (waiting && adjusting) {
+    dc = '<div class="dc"><div class="lb">Pedir ajuste</div><h3>Qual ajuste o Arquiteto deve fazer?</h3>'
+      + '<p>Ao enviar sua orientação, a demanda volta para execução.</p>'
+      + '<div class="ac"><button type="button" class="cancel" id="aj-cancel">Cancelar</button></div></div>';
+  } else if (waiting) {
+    dc = '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3>'
+      + '<p>' + esc(d.dec.b) + '</p><div class="ac">'
+      + '<button type="button" class="yes" id="y">' + esc(d.dec.yes) + '</button>'
+      + '<button type="button" class="no" id="aj">Pedir ajuste</button></div></div>';
+  } else if (d.dec) {
+    dc = '<div class="dc res"><div class="lb">Decisão registrada</div><h3>' + esc(d.dec.q) + '</h3>'
+      + (d.choice ? '<p>' + esc(d.choice) + '</p>' : '') + '</div>';
+  }
+  const ph = adjusting && waiting
+    ? 'Descreva o ajuste solicitado…'
+    : 'Escreva ao Arquiteto…';
+  T.className = 'thread ' + d.st;
+  T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · P' + d.p + '</div>'
+    + '<h2>' + esc(d.name) + '</h2><div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
+    + esc(badge(d)) + '</span><span class="right">' + esc(d.when) + '</span></div>'
+    + '<div class="read">' + esc(readLine(d.id)) + '</div></div>'
+    + '<div class="body" id="bd">' + dc + '<div class="cv">Conversa com o Arquiteto</div>'
+    + d.msgs.map(([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>').join('')
+    + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="' + ph + '" aria-label="Mensagem" value="'
+    + esc(drafts[d.id] || d.draft || '') + '"><button>Enviar</button></form>';
+  const bd = $('#bd');
+  if (bd) bd.scrollTop = bd.scrollHeight;
+  const y = $('#y'), aj = $('#aj'), cnl = $('#aj-cancel');
+  if (y) {
+    y.onclick = () => {
+      const o = d.dec.ok;
+      Object.assign(d, {
+        st: o.st, stage: o.stage, phase: o.phase, sum: o.sum,
+        when: 'agora', waitMin: 0, hold: false, choice: o.choice, sub: o.choice
+      });
+      d.msgs.push(['u', o.me], ['a', o.re]);
+      adjusting = false;
+      drafts[d.id] = '';
+      d.draft = '';
+      toast('Registrado.');
+      render();
+    };
+  }
+  if (aj) aj.onclick = () => { adjusting = true; render(); const inp = $('#tx'); if (inp) inp.focus(); };
+  if (cnl) cnl.onclick = () => { adjusting = false; render(); };
+  const fm = $('#fm'), inp = $('#tx');
+  if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
+  if (fm) {
+    fm.onsubmit = e => {
+      e.preventDefault();
+      const v = ($('#tx').value || '').trim();
+      if (!v) return;
+      const cur = byId(sel);
+      if (!cur) return;
+      const wasAdjust = adjusting && cur.st === 'wait';
+      cur.msgs.push(['u', v]);
+      drafts[cur.id] = '';
+      cur.draft = '';
+      if (wasAdjust) {
+        cur.st = 'run';
+        cur.hold = false;
+        cur.choice = 'Ajustes solicitados ao Arquiteto.';
+        cur.sub = cur.choice;
+        cur.when = 'agora';
+        cur.waitMin = 0;
+        cur.msgs.push(['a', 'Certo. Vou aplicar o ajuste e sigo com a demanda em execução.']);
+        adjusting = false;
+        toast('Ajuste enviado: a demanda voltou para execução');
+        render();
+        return;
+      }
+      adjusting = false;
+      render();
+      setTimeout(() => {
+        const now = byId(cur.id);
+        if (!now) return;
+        now.msgs.push(['a', 'Entendido. Registrei e sigo com a demanda.']);
+        if (sel === cur.id) thread();
+      }, 700);
+    };
+  }
+}
+
+async function atualizar() {
+  saveDraft();
+  const hashes = {};
+  for (const [id, m] of Object.entries(meta)) hashes[id] = m.hash;
+  let res;
+  try {
+    res = await fetchDiff(hashes);
+  } catch (err) {
+    toast('Falha ao atualizar');
+    return;
+  }
+  const changes = (res && res.changes) || [];
+  if (!changes.length) {
+    toast('Nada mudou');
+    syncMsg = 'Nada mudou';
+    syncHit = false;
+    render();
+    return;
+  }
+  const now = Date.now();
+  fresh.clear();
+  for (const ch of changes) {
+    const i = D.findIndex(d => d.id === ch.id);
+    const draft = drafts[ch.id] || (i >= 0 ? D[i].draft : '') || '';
+    const data = clone(ch.data);
+    data.draft = draft;
+    if (i >= 0) D[i] = data;
+    else D.push(data);
+    meta[ch.id] = { hash: ch.hash, readAt: now };
+    fresh.add(ch.id);
+  }
+  const n = changes.length;
+  toast(n === 1 ? '1 seção atualizada' : n + ' seções atualizadas');
+  syncMsg = n === 1 ? '1 seção mudou' : n + ' seções mudaram';
+  syncHit = true;
+  render();
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-mode]');
+  const cardEl = e.target.closest('.card[data-id]');
+  const f = e.target.closest('[data-f]');
+  if (tab && tab.closest('#tabs')) {
+    saveDraft();
+    mode = tab.dataset.mode;
+    render();
+  } else if (cardEl) {
+    saveDraft();
+    adjusting = false;
+    sel = cardEl.dataset.id;
+    render();
+    if (innerWidth <= 860) $('#thread').scrollIntoView({ behavior: 'smooth' });
+  } else if (f) {
+    saveDraft();
+    flt = f.dataset.f;
+    render();
+  } else if (e.target.id === 'nx') {
+    const w = D.filter(d => d.st === 'wait').sort((a, b) => rank(a) - rank(b));
+    if (!w.length) return;
+    saveDraft();
+    const k = w.findIndex(d => d.id === sel);
+    sel = w[(k + 1) % w.length].id;
+    flt = 'all';
+    adjusting = false;
+    render();
+    if (w.length === 1) toast('Só há uma decisão pendente');
+  } else if (e.target.id === 'tm') {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light';
+  } else if (e.target.id === 'up') {
+    atualizar();
+  } else if (e.target.id === 'demo') {
+    simularMudancaServidor();
+  }
+});
+
+seedServer();
+loadFromServer();
+render();
+</script>
+</body>
+</html>

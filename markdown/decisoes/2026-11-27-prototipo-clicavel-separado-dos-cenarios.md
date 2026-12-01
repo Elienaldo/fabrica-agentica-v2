@@ -29,7 +29,6 @@ O cenário visual deixa o humano ver o fluxo; o protótipo deixa clicar e experi
 - Aplicar no app a descrição nova do Arquiteto (o texto está pronto no box).
 - Sem commit e sem push, como pedido.
 - As skills `supervisor-fases` e `supervisor-research` no box ainda falam só em "protótipo", sem a distinção; não afirmam que cenários visuais são o protótipo e ficaram fora deste pacote (regra do bot Arquiteto).
-- `checklist-v2.html` tem uma observação histórica de 15/11/2026 no card da fase research ("O OK do humano ao protótipo continua antes do plan"); não foi alterada por ser histórico do card.
 - Os diagramas Excalidraw (`excalidraw/research/fase-research.excalidraw`, `excalidraw/plan/fase-plan.excalidraw`, `excalidraw/contrato/fluxo-contrato-verificacao.excalidraw` e os de visão geral) não foram atualizados neste pacote.
 
 ## Hashes (SHA-256, 8 primeiros)
@@ -46,4 +45,3 @@ O cenário visual deixa o humano ver o fluxo; o protótipo deixa clicar e experi
 | `contratos\execucao-verificacao\fluxo-contrato-verificacao.md` | 0C6658F5 | EDA57CE6 |
 | Descrição do Arquiteto no app (texto preparado; app ainda na atual) | 31539BFA | F573AF64 |
 
-Backup: `Documents\backups\prototipo-separado-cenarios-20261127-0133` (PC) e `/workspace/backups/prototipo-separado-cenarios-20261127-0133` (box).

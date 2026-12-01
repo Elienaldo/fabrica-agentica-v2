@@ -18,7 +18,6 @@ Os passos de (a) a (f) e o resto da ficha não mudaram.
 
 - Hash SHA-256: `840AE5F5` → `4A34BB81`.
 - A codificação foi mantida: sem BOM, com LF.
-- Backup: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\ficha-bootstrapper-dois-papeis-20261115-2234`.
 - Releitura: a comparação com o backup mostra só esse trecho.
 
 ## Descrição do bot no app
@@ -29,4 +28,4 @@ Não houve commit.
 
 
 ## Atualização 22:38 Bahia: descrição no app
-- Descrição do bot Bootstrapper (f99cfa31) no app substituída pela ficha nova inteira (regra de ouro). Antes 1C5FCD0E (3624 chars) → depois 03003966 (3937 chars), idêntica à ficha 4A34BB81 (ignorando CRLF e quebra final). Backup: /workspace/backups/bootstrapper-descricao-app-20261115-2237 (box).
+- Descrição do bot Bootstrapper (f99cfa31) no app substituída pela ficha nova inteira (regra de ouro). Antes 1C5FCD0E (3624 chars) → depois 03003966 (3937 chars), idêntica à ficha 4A34BB81 (ignorando CRLF e quebra final).

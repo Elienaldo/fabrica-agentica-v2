@@ -14,7 +14,6 @@ Corrigir a frase "Único bot protegido: o Bootstrapper" na seção 5 do `README.
 ## O que mudou
 - `README.md`, seção 5: "Único bot protegido: o **Bootstrapper**." virou "Bots protegidos: o cliente da API (`FIXOS_POR_ID` em `scripts/grokbot_api_client.py`) recusa excluir três: Âncora V2 (`3aa31f55…`), Mestre de obras (`c48d6f40…`) e Bootstrapper (`f99cfa31…`); o script de destruição, no plano, bloqueia o Bootstrapper." O resto da linha, com as seções protegidas, não mudou.
 - Hash SHA-256: `B304CA2E` → `C9F1D65C`.
-- Backup: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-backups\readme-bots-protegidos-20261115-2235`.
 - Releitura: a comparação com o backup mostra só essa linha.
 
 ## Commit

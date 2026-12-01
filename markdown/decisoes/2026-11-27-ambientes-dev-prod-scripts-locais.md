@@ -40,7 +40,6 @@ A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo 
 | `D:\Projetos\Adega\atualizar-dev.ps1` | (não existia) | 3DFFCB2A |
 | `D:\Projetos\Adega\atualizar-prod.ps1` | (não existia) | DDFD6CA0 |
 
-Backup: `Documents\backups\dev-prod-scripts-locais-20261127-0055` (PC) e `/workspace/backups/dev-prod-scripts-locais-20261127-0055` (box).
 
 ## Complemento (27/11/2026, 01h, Bahia): quem roda os scripts é o modelo do Cursor
 Decisão do Elienaldo: com a autorização explícita dele, o Arquiteto solicita ao modelo do Cursor que rode `D:\Projetos\Adega\atualizar-dev.ps1` (dev) ou `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod) na máquina dele. O Arquiteto não executa os scripts, e isso substitui o item 4 acima, que dava ao Arquiteto ou ao humano a execução. O gate da autorização explícita continua.
@@ -60,7 +59,6 @@ Decisão do Elienaldo: com a autorização explícita dele, o Arquiteto solicita
 | `markdown\fases\fase-review.md` | BB4ACC6D | 25D0AFCB |
 | Descrição do Arquiteto no app | 6CA43340 | 7FC407C8 |
 
-Backup: `Documents\backups\dev-prod-cursor-roda-scripts-20261127-0100` (PC) e `/workspace/backups/dev-prod-cursor-roda-scripts-20261127-0100` (box).
 
 ## Complemento (27/11/2026, 01h05, Bahia): quem roda os scripts é o próprio Arquiteto
 Decisão do Elienaldo: com a autorização explícita dele, o próprio Arquiteto executa direto no PC `D:\Projetos\Adega\atualizar-dev.ps1` (dev) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod). O modelo do Cursor não roda esses scripts. Isso substitui o complemento anterior. O gate da autorização explícita continua. Saem a exigência do worker privado do Cursor (`agent worker start`) e o aviso de worker ausente.
@@ -80,4 +78,3 @@ A correção dos textos de "link do dev" continua valendo, agora apontando para 
 | `markdown\fases\fase-review.md` | 25D0AFCB | CFB01BF5 |
 | Descrição do Arquiteto no app | 7FC407C8 | 31539BFA |
 
-Backup: `Documents\backups\arquiteto-executa-scripts-20261127-0102` (PC) e `/workspace/backups/arquiteto-executa-scripts-20261127-0102` (box).

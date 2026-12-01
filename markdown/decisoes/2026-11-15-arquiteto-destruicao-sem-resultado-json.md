@@ -16,6 +16,5 @@ Alinhar as linhas 23 a 25 da skill `arquiteto-destruicao` com o que o script faz
 ## Arquivos e hashes (SHA-256, 8 primeiros caracteres)
 - Cópia em `/home/box/agent-data/workflows/arquiteto-destruicao/SKILL.md`: `0480821E` antes, `0591B2F9` depois.
 - Cópia em `skills\arquiteto-destruicao.md`, na V2: `0480821E` antes, `0591B2F9` depois.
-- Backups: no box, em `/workspace/backups/arquiteto-destruicao-sem-resultado-json-20261115-2215`; no PC, em `Fabrica-Agentica-backups\arquiteto-destruicao-sem-resultado-json-20261115-2216`.
 - A descrição no app não precisou ser atualizada, porque o bot Arquiteto ainda não foi criado.
 - Não houve commit.

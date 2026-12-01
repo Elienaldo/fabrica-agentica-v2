@@ -44,4 +44,3 @@ O id curto de mensagem do turno (do tipo `t12u`) continua sem uso como ponteiro 
 | `contratos\contrato-webhook-destruicao.md` | ECFBB2C8 | 0DFA671A |
 | `README.md` | DBFB8956 | 2981CB11 |
 
-Backup do PC: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\backups\autorizacao-cartao-20261129-1004`. Backup do box: `/workspace/backups/autorizacao-cartao-20261129-1004`.

@@ -56,12 +56,11 @@ O Arquiteto rodava `destruir-secao-api.py` no próprio Shell. Na etapa 4 o scrip
 - `skills\bootstrapper-criacao-arquiteto.md`: `82EC480C` antes, `9DAD9A2A` depois.
 - `skills\bootstrapper-start.md`: `C60C0B7A` antes, `3FCCB07E` depois.
 - `skills\bootstrapper-encerramento.md` (novo): `E0E9715B` depois.
-- Backup no PC: `Fabrica-Agentica-backups\encerramento-feature-bootstrapper-20261117-1703` (arquivos do PC em `pc`, cópias da biblioteca do box em `box`). Os dois `visao-geral` foram salvos depois, a partir do `HEAD` do git (o conteúdo era idêntico, só havia diferença de arredondamento numérico).
+- Os dois `visao-geral` foram salvos depois, a partir do `HEAD` do git (o conteúdo era idêntico, só havia diferença de arredondamento numérico).
 
 ## Pendências
 - A biblioteca do box precisa receber o conteúdo preparado em `/workspace/staging-bootstrapper-secao` (`arquiteto-destruicao`, `arquiteto-regras`, `bootstrapper-start`, `bootstrapper-criacao-arquiteto` e a skill nova `bootstrapper-encerramento`, que exige um diretório novo).
 - A descrição do bot Bootstrapper no app deve ser trocada pelo texto de `/workspace/staging-bootstrapper-secao/bootstrapper-descricao-app.md`.
 - A rotina "Fábrica V2 — bloqueio destruição" não tem mais chamador; o humano pode desativá-la. A rotina "Fábrica V2 — bloqueio criação" continua em uso.
 - Os diagramas só foram validados como JSON e por vínculos, sem renderização visual: vale abrir e conferir o layout. Não há PNG nem SVG exportados na V2.
-- `checklist-v2.html` guarda o histórico antigo (cita a destruição como era); não foi alterado.
 - Sem commit.
