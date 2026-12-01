@@ -142,7 +142,7 @@ Fabrica-Agentica-V2/
 │   ├── painel-de-demandas-simulado.html # painel simulado, com dados de exemplo
 │   ├── img/                             # capturas do painel
 │   └── servico/                         # serviço local do painel, só em 127.0.0.1:8790
-│       ├── servico-painel.ps1           # GET / (painel), POST /api/demandas/diff, POST /resposta-cartao
+│       ├── servico-painel.ps1           # GET / (painel), POST /api/demandas/diff, POST /resposta-cartao (grava e avisa o Arquiteto)
 │       └── iniciar-painel.cmd           # dois cliques: sobe o serviço e abre o painel
 └── exemplos/
     └── review-visual/         # modelo e exemplos reais do resumo visual da review
@@ -160,6 +160,7 @@ Fabrica-Agentica-V2/
 | Painel de demandas | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado) |
 | Arquivos de estado das seções (regra 32) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git |
 | Respostas dos cartões enviadas pelo painel | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\respostas\<id-da-seção>\<data-hora>.json`, fora do Git |
+| Aviso da resposta ao Arquiteto | webhook assinado (`X-Painel-Signature`, HMAC-SHA256) da rotina do Mestre de obras, que repassa por mensagem entre agentes só ao Arquiteto da seção. URL e segredo nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` / `_KEY`, nunca no Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 
 ## 10. Painel de demandas
@@ -170,7 +171,7 @@ Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome 
 
 No painel real, o botão Atualizar só lê no clique: chama o serviço local em `127.0.0.1:8790` (`POST /api/demandas/diff`), com diff por hash de cada demanda. O serviço lê as seções `feat-`/`fix-` do app e o arquivo de estado de cada seção (regra 32). Enquanto o serviço não estiver no ar, o painel mostra "Serviço local fora do ar em 127.0.0.1:8790", sem cair em dados simulados. Para subir o serviço, dê dois cliques em `painel/servico/iniciar-painel.cmd`.
 
-Nos cartões de decisão, "Concluir e enviar" e os botões de sim ou não chamam `POST /resposta-cartao` no mesmo serviço. O serviço grava a resposta em `Fabrica-Agentica-estado\respostas\<id-da-seção>\` e tenta avisar o Arquiteto da seção, que ele descobre pelo cache de seções do app. O aviso só sai quando existirem as variáveis `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` e `_WEBHOOK_KEY`, apontando para uma rotina de webhook do Arquiteto. Hoje nenhum Arquiteto tem essa rotina, então o painel mostra "Gravado, aviso pendente". Aberto direto do arquivo (`file://`), o painel avisa que precisa do serviço para enviar. As capturas abaixo usam dados de exemplo.
+Nos cartões de decisão, "Concluir e enviar" e os botões de sim ou não chamam `POST /resposta-cartao` no mesmo serviço. O serviço grava a resposta em `Fabrica-Agentica-estado\respostas\<id-da-seção>\` e tenta avisar o Arquiteto da seção, que ele descobre pelo cache de seções do app. O aviso vai por um webhook assinado da rotina do Mestre de obras, que repassa a resposta por mensagem entre agentes só ao Arquiteto da seção. A URL e o segredo ficam nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` e `_WEBHOOK_KEY`. Com o webhook aceitando (2xx), o painel mostra "Enviado ao Arquiteto"; sem aviso, mostra "Gravado, aviso pendente". O aceite do webhook não prova que o Arquiteto leu. Aberto direto do arquivo (`file://`), o painel avisa que precisa do serviço para enviar. As capturas abaixo usam dados de exemplo.
 
 ![Painel no tema escuro, aba Mesa de operação](painel/img/painel-de-demandas-escuro.png)
 

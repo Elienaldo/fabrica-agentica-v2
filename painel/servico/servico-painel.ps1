@@ -402,10 +402,12 @@ function Get-VariavelAmbiente([string]$nome) {
   return $v
 }
 
-# Ponto único do aviso ao Arquiteto. Hoje nenhum Arquiteto tem rotina de webhook:
-# configurar FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL e _WEBHOOK_KEY (User ou processo)
-# quando a rotina existir. Uma tentativa, timeout 8 s, sem retry e sem redirecionamento.
-# HTTP 200 só prova que o endpoint aceitou, não que o Arquiteto leu.
+# Ponto único do aviso ao Arquiteto: webhook da rotina do Mestre de obras, que repassa por mensagem
+# entre agentes só ao arquitetoId do corpo. Configuração: FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL
+# e _WEBHOOK_KEY (segredo de assinatura), nas variáveis de usuário ou do processo.
+# Assinatura estilo Stripe: X-Painel-Signature: t=<unix s>,v1=<hex HMAC-SHA256("<t>.<corpo exato>", segredo)>.
+# Uma tentativa, timeout 8 s, sem retry e sem redirecionamento. 2xx = aceito pelo webhook,
+# o que não prova que o Arquiteto leu.
 function Send-AvisoArquiteto($registro) {
   $aviso = [ordered]@{ status = 'not_configured'; http_status = $null; delivery_confirmed = $false; attempt_count = 0; variaveis = $null; erro = $null }
   $arq = [string]$registro.arquitetoId
@@ -418,18 +420,22 @@ function Send-AvisoArquiteto($registro) {
   if (-not $url -or -not $key) { return $aviso }
   if ($url -notmatch $UrlWebhookPadrao -or $key -match "[`r`n]") { $aviso.status = 'invalid_configuration'; return $aviso }
   $payload = [ordered]@{
-    evento = 'resposta-cartao'; teste = $registro.teste; secao = $registro.secao; demanda = $registro.demanda
-    arquitetoId = $arq; resumo = $registro.resumo; perguntas = $registro.perguntas
-    timestamp = $registro.timestamp; recebidoEm = $registro.recebidoEm; arquivo = $registro.arquivo
+    secao = [ordered]@{ id = $registro.secao; nome = $registro.demanda }
+    arquitetoId = $arq; demanda = $registro.demanda; perguntas = $registro.perguntas
+    resumo = $registro.resumo; timestamp = $registro.timestamp; arquivo = $registro.arquivo; teste = $registro.teste
   }
   $aviso.attempt_count = 1
   try {
+    $corpo = ConvertTo-JsonJs $payload
+    $t = [string][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $hmac = New-Object System.Security.Cryptography.HMACSHA256 -ArgumentList (,[byte[]]$Utf8.GetBytes($key))
+    try { $mac = $hmac.ComputeHash($Utf8.GetBytes($t + '.' + $corpo)) } finally { $hmac.Dispose() }
+    $assinatura = 't=' + $t + ',v1=' + (($mac | ForEach-Object { $_.ToString('x2') }) -join '')
     $req = [Net.HttpWebRequest]::Create($url)
     $req.Method = 'POST'; $req.ContentType = 'application/json'; $req.AllowAutoRedirect = $false
     $req.Timeout = 8000; $req.ReadWriteTimeout = 8000
-    $req.Headers['Authorization'] = 'Bearer ' + $key
-    $req.Headers['X-Automation-Key'] = $key
-    $bytes = $Utf8.GetBytes((ConvertTo-JsonJs $payload))
+    $req.Headers['X-Painel-Signature'] = $assinatura
+    $bytes = $Utf8.GetBytes($corpo)
     $req.ContentLength = $bytes.Length
     $st = $req.GetRequestStream(); try { $st.Write($bytes, 0, $bytes.Length) } finally { $st.Dispose() }
     try {
@@ -438,7 +444,7 @@ function Send-AvisoArquiteto($registro) {
       if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode; $_.Exception.Response.Close() } else { throw }
     }
     $aviso.http_status = $code
-    $aviso.status = $(if ($code -eq 200) { 'http_accepted' } else { 'http_rejected' })
+    $aviso.status = $(if ($code -ge 200 -and $code -lt 300) { 'webhook_aceito' } else { 'http_rejected' })
   } catch {
     $aviso.status = 'send_failed'
     $aviso.erro = ($_.Exception.Message).Replace($url, '[redigido]').Replace($key, '[redigido]')
@@ -523,7 +529,7 @@ function Invoke-RespostaCartao($req, $res) {
   $aviso = Send-AvisoArquiteto $registro
   $registro.aviso = $aviso
   try { [IO.File]::WriteAllText($arquivo, (ConvertTo-JsonJs $registro), $Utf8) } catch { Write-Log ('ERRO ao anotar o aviso no arquivo: ' + $_.Exception.Message) }
-  $avisado = ($aviso.status -eq 'http_accepted')
+  $avisado = ($aviso.status -eq 'webhook_aceito')
   Write-Log ('resposta-cartao: ' + $sec.nome + ' -> ' + $arquivo + ' (aviso ' + $aviso.status + ')')
   Send-Json $res 200 ([ordered]@{ ok = $true; arquivo = $arquivo; avisado = $avisado; aviso = $aviso; arquitetoId = $arquiteto })
 }
