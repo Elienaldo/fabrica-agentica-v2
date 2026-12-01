@@ -172,6 +172,16 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
   .flow .card{width:auto}
   .connector{flex-basis:auto}
 }
+.aviso{flex:none;padding:8px 24px;background:var(--p2);color:var(--mu);font-size:13px;border-bottom:1px solid var(--ln)}
+.steps{display:flex;flex-direction:column;gap:10px;margin:0 0 4px}
+.step{border:1px solid var(--ln);background:var(--p2);border-radius:10px;padding:10px 12px}
+.step b{display:block;margin-bottom:6px;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--ln);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--tx);background:var(--pn)}
+button.opt{cursor:pointer}
+.local{margin-top:8px;color:var(--mu);font-size:13px}
+.src{color:var(--mu);font-size:11px;margin-top:6px;line-height:1.35}
+
 </style>
 </head>
 <body>
@@ -186,6 +196,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
   <div class="stats" id="stats"></div>
   <button type="button" class="th" id="tm" title="Alternar entre tema escuro e claro">Tema</button>
 </header>
+<p class="aviso">Os botões e o campo de resposta deste painel só registram a escolha aqui; não enviam nada ao Arquiteto. Snapshot estático das demandas abertas.</p>
 <div class="toolbar" id="bar"></div>
 <div class="main">
   <div class="col">
@@ -194,7 +205,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:14px
   </div>
   <section class="thread" id="thread" aria-live="polite"></section>
 </div>
-<footer class="page-foot">Dados de exemplo · simulação local, sem rede · a atualização só ocorre no clique em Atualizar, com diff por hash de cada demanda.</footer>
+<footer class="page-foot">Dados reais lidos em 30/11/2026 23:48 (Bahia) · Atualizar lê o serviço local 127.0.0.1:8790</footer>
 <div id="toast" role="status"></div>
 <script>
 const PHASES = ['Pesquisa', 'Planejamento', 'Implementação', 'Revisão', 'Testes'];
@@ -204,7 +215,7 @@ const MODES = [
   { id: 'deps', label: 'Dependências' }
 ];
 
-/* ========== Servidor simulado (fonte de dados de exemplo, isolada da UI) ========== */
+/* ========== Snapshot embutido (só o carregamento inicial; o clique em Atualizar não usa isto) ========== */
 const SERVER = { sections: {} };
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -225,85 +236,103 @@ function computeHash(d) {
 }
 
 function seedServer() {
+  /* Snapshot lido em 30/11/2026 23:48 (America/Bahia).
+     Demandas abertas (nao encerradas no Bootstrapper), cada uma com seu Arquiteto.
+     Fontes: transcrições cursor.bot dos Arquitetos 04e56f4f e 6c20f4e9;
+     transcrição do Bootstrapper (criação das seções, sem handoff de encerramento);
+     livro-razao e estado.md em /workspace/fabrica-v2; GitHub PR 20; git read-only em D:/Projetos/Adega.
+     Nao disponivel: cursor.team ListSections (namespace nao instalado neste agente).
+     settings.json da box nao lista as seções de feature (desatualizado).
+     Livro-razao versionado nao existe na raiz da V2 no PC; so logs/consumo-tokens.jsonl.
+     Prioridade: sem fonte — deixada vazia (exibida como —). Dependencias: nenhuma documentada.
+  */
   const items = [
     {
-      id: 'AD-017', sys: 'adega', t: 'feature', p: 1, st: 'wait',
-      name: 'Cadastro de fornecedores',
-      sub: 'Autorizar o merge do PR #17?',
-      phase: 'Revisão', stage: 3, when: 'há 12 min', waitMin: 12,
+      id: 'fix-adega-consultas-fornecedor',
+      sys: 'adega',
+      t: 'fix',
+      p: null,
+      st: 'wait',
+      name: 'Consultas e fornecedor',
+      sub: 'Dúvidas da pesquisa (fornecedores e consultas)',
+      phase: 'Pesquisa',
+      stage: 0,
+      when: 'hoje, 13:02',
+      waitMin: 646,
       dependsOn: [],
-      sum: 'A revisão do cadastro terminou. O PR #17 adiciona fornecedores à Adega e está pronto para merge.',
+      sum: 'Pesquisa parada: quatro dúvidas aguardam sua resposta (versão 1.4.0 já mapeada).',
       dec: {
-        q: 'Autorizar o merge do PR #17?',
-        b: 'O merge entra na main da Adega. Esta autorização vale só para este PR.',
-        yes: 'Autorizar merge',
-        ok: {
-          stage: 4, st: 'done', phase: 'Testes',
-          sum: 'Merge concluído na main',
-          choice: 'Merge autorizado para o PR #17.',
-          me: 'Autorizo o merge do PR #17.',
-          re: 'Merge feito na main da Adega. Encerrando a demanda.'
-        }
+        kind: 'multi',
+        q: 'Dúvidas da pesquisa (fornecedores e consultas)',
+        b: 'A pesquisa parou em quatro dúvidas que só você decide. A versão 1.4.0 já está mapeada. Uma coisa importante: as garrafas e doses não guardam de qual fornecedor vieram, só as compras guardam. Então o filtro por fornecedor na Consulta funcionaria ligando cada garrafa ou dose a uma compra recebida daquele fornecedor com o mesmo rótulo. Garrafa cadastrada à mão, sem compra, não apareceria nesse filtro.',
+        steps: [
+          {
+            prompt: 'Botão no quadro do fornecedor: como mostrar todas as compras?',
+            options: [
+              'No próprio quadro, com rolagem (botão some se tiver 4 ou menos)',
+              'Numa janela maior por cima da tela',
+              'Levar para a Consulta já filtrada'
+            ]
+          },
+          {
+            prompt: 'Filtro de fornecedor na Consulta: o que conta como comprado dele?',
+            options: [
+              'Garrafa ou dose com compra recebida dele do mesmo rótulo',
+              'Passar a gravar o fornecedor em cada garrafa e dose'
+            ]
+          },
+          {
+            prompt: 'Filtro de quantidade maior que um: qual quantidade?',
+            options: [
+              'Caixa "Só com mais de 1" pelo estoque atual (o Qtd do card)',
+              'Campo de quantidade mínima'
+            ]
+          },
+          {
+            prompt: 'Escolha de fornecedor na Consulta',
+            options: [
+              'Um por vez, lista com busca, ativos e inativos',
+              'Vários fornecedores ao mesmo tempo'
+            ]
+          }
+        ]
       },
       msgs: [
-        ['a', 'A revisão do cadastro terminou. O PR #17 adiciona fornecedores à Adega e está pronto para merge.']
-      ]
+        ['u', 'Adiciona alterar a versão para 1.4.0'],
+        ['a', 'Anotado: a mudança da versão para 1.4.0 entra no escopo desta feature. Já avisei a pesquisa que está rodando.'],
+        ['a', 'Classifiquei como risco baixo, complexidade média e comecei pela pesquisa, porque a tela de consultas ganha filtros novos e isso exige protótipo clicável antes do plano. Se surgir dúvida que só você responde, como o que "ampliar a listagem" quer dizer, eu te trago aqui. Depois vêm os cenários visuais e o protótipo, cada um para você aprovar.'],
+        ['a', 'A pesquisa parou em quatro dúvidas que só você decide. A versão 1.4.0 já está mapeada. Uma coisa importante: as garrafas e doses não guardam de qual fornecedor vieram, só as compras guardam. Então o filtro por fornecedor na Consulta funcionaria ligando cada garrafa ou dose a uma compra recebida daquele fornecedor com o mesmo rótulo. Garrafa cadastrada à mão, sem compra, não apareceria nesse filtro.'],
+        ['a', 'A pesquisa continua parada até você responder as quatro perguntas do cartão acima. Assim que responder, eu passo as respostas adiante e sigo com os cenários visuais, o protótipo clicável e o documento de decisão.']
+      ],
+      src: 'Fontes: transcrição do Arquiteto, Bootstrapper (seção criada e não encerrada), livro-razão na box. Sem prioridade documentada.'
     },
     {
-      id: 'AD-021', sys: 'adega', t: 'fix', p: 1, st: 'run',
-      name: 'Saldo de estoque',
-      sub: 'Corrigindo o total após uma baixa.',
-      phase: 'Implementação', stage: 2, when: 'há 25 min', waitMin: 25,
+      id: 'feat-adega-iniciar-sem-console',
+      sys: 'adega',
+      t: 'feature',
+      p: null,
+      st: 'wait',
+      name: 'Iniciar sem console',
+      sub: 'Posso instalar no ambiente de testes (porta 8081)?',
+      phase: 'Testes',
+      stage: 4,
+      when: 'hoje, 14:32',
+      waitMin: 556,
       dependsOn: [],
-      sum: 'Reproduzi a divergência ao baixar duas doses. Estou corrigindo o cálculo e cobrindo o cenário com um teste.',
-      msgs: [
-        ['a', 'Reproduzi a divergência ao baixar duas doses. Estou corrigindo o cálculo e cobrindo o cenário com um teste.']
-      ]
-    },
-    {
-      id: 'AD-023', sys: 'adega', t: 'feature', p: 2, st: 'wait',
-      name: 'Registro de doses',
-      sub: 'Aprovar o escopo das doses?',
-      phase: 'Planejamento', stage: 1, when: 'há 1 h', waitMin: 60,
-      dependsOn: ['AD-021'],
-      sum: 'Proponho registrar volume e data da dose. O saldo será atualizado pelo módulo de estoque após a correção do total.',
+      sum: 'PR #20 já está na main. Aguarda autorização para instalar no ambiente de testes (porta 8081).',
       dec: {
-        q: 'Aprovar o escopo das doses?',
-        b: 'O escopo cobre volume e data da dose. O saldo segue o módulo de estoque após a correção do total.',
-        yes: 'Aprovar escopo',
-        ok: {
-          stage: 2, st: 'run', phase: 'Implementação',
-          sum: 'Escopo aprovado; seguindo para implementação.',
-          choice: 'Escopo aprovado para implementação.',
-          me: 'Aprovo o escopo das doses.',
-          re: 'Escopo aprovado. Sigo para a implementação do registro de doses.'
-        }
+        kind: 'yesno',
+        q: 'Posso instalar no ambiente de testes (porta 8081)?',
+        b: 'A revisão foi aprovada e as mudanças já foram juntadas à versão principal. O próximo passo é instalar no ambiente de testes (AdegaDev.exe, porta 8081). Antes de rodar, o Arquiteto pretende acrescentar -H windowsgui no atualizar-dev.ps1, para não trazer a janela preta de volta. Esse ajuste você já tinha autorizado.',
+        yes: 'Sim, pode instalar no dev',
+        no: 'Ainda não'
       },
       msgs: [
-        ['a', 'Proponho registrar volume e data da dose. O saldo será atualizado pelo módulo de estoque após a correção do total.']
-      ]
-    },
-    {
-      id: 'AD-024', sys: 'adega', t: 'feature', p: 2, st: 'run',
-      name: 'Busca na adega',
-      sub: 'Mapeando filtros de busca por rótulo.',
-      phase: 'Pesquisa', stage: 0, when: 'há 3 h', waitMin: 180,
-      dependsOn: [],
-      sum: 'Estou levantando os filtros por destilaria e tipo de barril para a primeira versão da busca.',
-      msgs: [
-        ['a', 'Estou levantando os filtros por destilaria e tipo de barril para a primeira versão da busca.']
-      ]
-    },
-    {
-      id: 'AD-026', sys: 'adega', t: 'fix', p: 3, st: 'run',
-      name: 'Leitura de rótulos',
-      sub: 'Validando acentos no nome do whisky.',
-      phase: 'Testes', stage: 4, when: 'há 8 min', waitMin: 8,
-      dependsOn: [],
-      sum: 'A correção de acentuação já está implementada. Estou validando rótulos com caracteres compostos.',
-      msgs: [
-        ['a', 'A correção de acentuação já está implementada. Estou validando rótulos com caracteres compostos.']
-      ]
+        ['a', 'A implementação terminou e as 25 verificações passaram. As mudanças estão no pedido de alteração no GitHub (PR #20) e ainda não tinham entrado no Adega. A nuvem não roda Windows, então abrir sem a janela preta, o aviso de erro na tela e a abertura do navegador só vão ser vistos de verdade no seu PC, depois da instalação. A revisão então começou.'],
+        ['a', 'A revisão foi aprovada e eu já juntei as mudanças à versão principal. A revisão apontou três ajustes importantes e um detalhe pequeno, e todos foram corrigidos. O mais relevante: a página agora religa sozinha o aviso de que está aberta, então o Adega não desliga com ela aberta. Os testes automáticos do GitHub também passaram.'],
+        ['a', 'O próximo passo é instalar no ambiente de testes (AdegaDev.exe, porta 8081). Antes de rodar, vou acrescentar -H windowsgui no atualizar-dev.ps1, para ele não trazer a janela preta de volta. Esse ajuste você já tinha autorizado. Cartão pendente, ainda sem resposta: “Posso instalar no ambiente de testes (porta 8081)?” — Sim, pode instalar no dev / Ainda não.']
+      ],
+      src: 'Fontes: transcrição do Arquiteto, Bootstrapper (seção criada e não encerrada), PR #20 no GitHub (já mesclado). Sem prioridade documentada.'
     }
   ];
   SERVER.sections = {};
@@ -313,60 +342,56 @@ function seedServer() {
   }
 }
 
-function simulateServerDiff(hashes) {
-  const changes = [];
-  for (const [id, sec] of Object.entries(SERVER.sections)) {
-    if (hashes[id] !== sec.hash) {
-      changes.push({ id, hash: sec.hash, updatedAt: sec.updatedAt, data: clone(sec.data) });
-    }
-  }
-  return { changes };
-}
-
 /*
- * fetchDiff — ponto único de troca da fonte.
- * Contrato: envia { [sectionId]: hashDaUltimaLeitura }
- * Resposta: { changes: [{ id, hash, updatedAt, data }] } — vazio se nada mudou.
- *
- * Para um endpoint real, troque o corpo por:
- *   const r = await fetch('/api/demandas/diff', {
- *     method: 'POST',
- *     headers: { 'Content-Type': 'application/json' },
- *     body: JSON.stringify({ hashes })
- *   });
- *   if (!r.ok) throw new Error('Falha ao atualizar');
- *   return r.json();
- * Hoje: servidor simulado em JS, sem rede.
+ * fetchDiff — ponto único de troca da fonte no clique em Atualizar.
+ * Contrato: POST { hashes: { [sectionId]: hashDaUltimaLeitura } }
+ * Resposta: { changes: [{ id, hash, updatedAt, data }], removed: [id...] }
+ *   changes vazio e removed vazio = nada mudou.
+ * URL: relativa /api/demandas/diff quando o painel é servido em http://127.0.0.1:8790;
+ *      senão absoluta http://127.0.0.1:8790/api/demandas/diff.
+ * Timeout: 5s. Sem fallback para snapshot/simulado.
  */
-async function fetchDiff(hashes) {
-  return simulateServerDiff(hashes);
+function diffUrl() {
+  return location.origin === 'http://127.0.0.1:8790'
+    ? '/api/demandas/diff'
+    : 'http://127.0.0.1:8790/api/demandas/diff';
 }
 
-function simularMudancaServidor() {
-  const id = 'AD-021';
-  const sec = SERVER.sections[id];
-  if (!sec) return;
-  const d = clone(sec.data);
-  d.sum = 'Testes passando; Arquiteto atualizou o andamento.';
-  d.sub = 'Testes passando; Arquiteto atualizou o andamento.';
-  d.when = 'agora';
-  d.waitMin = 0;
-  d.msgs = d.msgs.concat([['a', 'Testes do estoque passaram. Sigo para o PR.']]);
-  sec.data = d;
-  sec.hash = computeHash(d);
-  sec.updatedAt = Date.now();
-  toast('Demo: o servidor atualizou uma demanda. Clique em Atualizar.');
+async function fetchDiff(hashes) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 5000);
+  try {
+    const r = await fetch(diffUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hashes: hashes }),
+      signal: ac.signal
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    let json;
+    try {
+      json = await r.json();
+    } catch (e) {
+      throw new Error('json');
+    }
+    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('json');
+    if (!Array.isArray(json.changes)) throw new Error('json');
+    if (json.removed != null && !Array.isArray(json.removed)) throw new Error('json');
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
 }
+
 
 /* ========== Estado local da UI ========== */
 let D = [];
 let meta = {};
-let sel = 'AD-017';
+let sel = 'fix-adega-consultas-fornecedor';
 let flt = 'all';
 let mode = 'mesa';
 let syncMsg = '';
 let syncHit = false;
-let adjusting = false;
 const fresh = new Set();
 const drafts = {};
 
@@ -396,9 +421,14 @@ function identLine(d) {
   return [d.sys, d.t].filter(Boolean).join(' · ');
 }
 
+function priLabel(d) {
+  return d.p == null ? '—' : ('P' + d.p);
+}
+
 function rank(d) {
   const st = ({ wait: 0, run: 1, done: 2 }[d.st] ?? 3);
-  return st * 10000 + d.p * 100 - (d.waitMin || 0);
+  const pri = d.p == null ? 99 : d.p;
+  return st * 10000 + pri * 100 - (d.waitMin || 0);
 }
 
 function vis() {
@@ -472,7 +502,7 @@ function card(d, opts) {
   const cls = ['card', 'p' + d.p, d.st, d.id === sel ? 'sel' : '', fresh.has(d.id) ? 'fresh' : '']
     .filter(Boolean).join(' ');
   return '<button type="button" class="' + cls + '" data-id="' + esc(d.id) + '" aria-current="' + (d.id === sel) + '">'
-    + '<div class="meta">' + esc(identLine(d)) + ' <span class="priority">P' + d.p + '</span></div>'
+    + '<div class="meta">' + esc(identLine(d)) + ' <span class="priority">' + esc(priLabel(d)) + '</span></div>'
     + '<div><h3>' + esc(d.name) + '</h3><p class="sub">' + esc(d.choice || d.sub) + '</p></div>'
     + '<div class="foot"><span class="badge' + (waiting ? ' amber' : '') + '">' + esc(badge(d)) + '</span>'
     + '<span class="right">' + esc(d.when) + '</span></div>'
@@ -563,7 +593,8 @@ function renderDeps(visibleIds) {
   }
   let h = '<div class="lanes">';
   flows.forEach((items, i) => {
-    const pri = 'P' + Math.min(...items.map(d => d.p));
+    const nums = items.map(d => d.p).filter(p => p != null);
+    const pri = nums.length ? 'P' + Math.min(...nums) : '—';
     const names = items.map(d => d.name).join(' → ');
     h += '<section class="lane"><div class="section"><h2>Fluxo ' + (i + 1) + '</h2><small>'
       + esc(pri + ' · ' + names) + '</small></div><div class="flow">';
@@ -635,8 +666,7 @@ function render() {
   ).join('')
     + (n.wait ? '<button type="button" class="go" id="nx">Próxima decisão</button>' : '')
     + '<button type="button" class="up" id="up">Atualizar</button>'
-    + (syncMsg ? '<span class="sync' + (syncHit ? ' hit' : '') + '" id="sync">' + esc(syncMsg) + '</span>' : '')
-    + '<button type="button" class="demo" id="demo">Simular mudança no servidor (demo)</button>';
+    + (syncMsg ? '<span class="sync' + (syncHit ? ' hit' : '') + '" id="sync">' + esc(syncMsg) + '</span>' : '');
 
   $('#tabs').innerHTML = MODES.map(m =>
     '<button type="button" data-mode="' + m.id + '" aria-pressed="' + (mode === m.id) + '">' + m.label + '</button>'
@@ -649,62 +679,85 @@ function render() {
   thread();
 }
 
+function localNote(d) {
+  if (!d.localResposta) return '';
+  return '<p class="local">Escolha registrada só neste painel: “' + esc(d.localResposta) + '”. Não foi enviada ao Arquiteto. O cartão no chat dele continua pendente.</p>';
+}
+
+function decHtml(d) {
+  if (!d.dec) return '';
+  const waiting = d.st === 'wait' && !d.localResposta;
+  if (!waiting) {
+    return '<div class="dc res"><div class="lb">Decisão registrada só neste painel</div><h3>' + esc(d.dec.q) + '</h3>'
+      + (d.choice || d.localResposta ? '<p>' + esc(d.choice || d.localResposta) + '</p>' : '')
+      + localNote(d) + '</div>';
+  }
+  if (d.dec.kind === 'multi' && d.st === 'wait') {
+    const answers = d.localSteps || {};
+    const steps = (d.dec.steps || []).map((s, i) =>
+      '<div class="step"><b>' + esc(s.prompt) + '</b><div class="opts">'
+      + (s.options || []).map(o => {
+        const on = answers[i] === o ? ' aria-pressed="true" style="background:var(--tx);color:var(--bg);border-color:var(--tx)"' : '';
+        return '<button type="button" class="opt" data-step="' + i + '" data-opt="' + esc(o) + '"' + on + '>' + esc(o) + '</button>';
+      }).join('')
+      + '</div></div>'
+    ).join('');
+    return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p><div class="steps">' + steps + '</div>' + localNote(d) + '</div>';
+  }
+  const noLabel = d.dec.no || 'Ainda não';
+  return '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3><p>' + esc(d.dec.b) + '</p>'
+    + '<div class="ac"><button type="button" class="yes" id="y">' + esc(d.dec.yes) + '</button>'
+    + '<button type="button" class="no" id="n">' + esc(noLabel) + '</button></div>'
+    + localNote(d) + '</div>';
+}
+
+function rememberLocal(d, label) {
+  d.localResposta = label;
+  d.choice = label;
+  toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
+  render();
+}
+
 function thread() {
   const d = D.find(x => x.id === sel);
   const T = $('#thread');
   if (!d) {
-    adjusting = false;
     T.className = 'thread';
     T.innerHTML = '<p class="empty">Escolha uma demanda para abrir a conversa.</p>';
     return;
   }
-  const waiting = d.st === 'wait' && d.dec;
-  let dc = '';
-  if (waiting && adjusting) {
-    dc = '<div class="dc"><div class="lb">Pedir ajuste</div><h3>Qual ajuste o Arquiteto deve fazer?</h3>'
-      + '<p>Ao enviar sua orientação, a demanda volta para execução.</p>'
-      + '<div class="ac"><button type="button" class="cancel" id="aj-cancel">Cancelar</button></div></div>';
-  } else if (waiting) {
-    dc = '<div class="dc"><div class="lb">Decisão sua · fixo no topo</div><h3>' + esc(d.dec.q) + '</h3>'
-      + '<p>' + esc(d.dec.b) + '</p><div class="ac">'
-      + '<button type="button" class="yes" id="y">' + esc(d.dec.yes) + '</button>'
-      + '<button type="button" class="no" id="aj">Pedir ajuste</button></div></div>';
-  } else if (d.dec) {
-    dc = '<div class="dc res"><div class="lb">Decisão registrada</div><h3>' + esc(d.dec.q) + '</h3>'
-      + (d.choice ? '<p>' + esc(d.choice) + '</p>' : '') + '</div>';
-  }
-  const ph = adjusting && waiting
-    ? 'Descreva o ajuste solicitado…'
-    : 'Escreva ao Arquiteto…';
+  const waiting = d.st === 'wait' && d.dec && !d.localResposta;
+  const dc = decHtml(d);
   T.className = 'thread ' + d.st;
-  T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · P' + d.p + '</div>'
+  T.innerHTML = '<div class="th-h ' + d.st + '"><div class="k">' + esc(identLine(d)) + ' · ' + esc(priLabel(d)) + '</div>'
     + '<h2>' + esc(d.name) + '</h2><div class="foot" style="margin:0"><span class="badge' + (waiting ? ' amber' : '') + '">'
     + esc(badge(d)) + '</span><span class="right">' + esc(d.when) + '</span></div>'
-    + '<div class="read">' + esc(readLine(d.id)) + '</div></div>'
+    + '<div class="read">' + esc(readLine(d.id)) + '</div>'
+    + (d.src ? '<div class="src">' + esc(d.src) + '</div>' : '')
+    + '</div>'
     + '<div class="body" id="bd">' + dc + '<div class="cv">Conversa com o Arquiteto</div>'
     + d.msgs.map(([w, t]) => '<div class="m ' + w + '"><b>' + (w === 'a' ? 'Arquiteto' : 'Você') + '</b>' + esc(t) + '</div>').join('')
-    + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="' + ph + '" aria-label="Mensagem" value="'
-    + esc(drafts[d.id] || d.draft || '') + '"><button>Enviar</button></form>';
+    + '</div><form class="in" id="fm"><input id="tx" autocomplete="off" placeholder="Anotar aqui (não envia ao Arquiteto)…" aria-label="Anotação local" value="'
+    + esc(drafts[d.id] || d.draft || '') + '"><button>Registrar</button></form>';
   const bd = $('#bd');
-  if (bd) bd.scrollTop = bd.scrollHeight;
-  const y = $('#y'), aj = $('#aj'), cnl = $('#aj-cancel');
-  if (y) {
-    y.onclick = () => {
-      const o = d.dec.ok;
-      Object.assign(d, {
-        st: o.st, stage: o.stage, phase: o.phase, sum: o.sum,
-        when: 'agora', waitMin: 0, hold: false, choice: o.choice, sub: o.choice
-      });
-      d.msgs.push(['u', o.me], ['a', o.re]);
-      adjusting = false;
-      drafts[d.id] = '';
-      d.draft = '';
-      toast('Registrado.');
+  if (bd) bd.scrollTop = waiting ? 0 : bd.scrollHeight;
+  const y = $('#y'), nbtn = $('#n');
+  if (y) y.onclick = () => rememberLocal(d, d.dec.yes);
+  if (nbtn) nbtn.onclick = () => rememberLocal(d, d.dec.no || 'Ainda não');
+  T.querySelectorAll('.opt[data-opt]').forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.step);
+      const step = d.dec.steps[i];
+      d.localSteps = d.localSteps || {};
+      d.localSteps[i] = btn.dataset.opt;
+      const parts = (d.dec.steps || []).map((s, k) => d.localSteps[k] ? (s.prompt + ': ' + d.localSteps[k]) : null).filter(Boolean);
+      d.localResposta = parts.join(' · ');
+      d.choice = d.localResposta;
+      toast('Registrado só neste painel; não foi enviado ao Arquiteto.');
       render();
     };
-  }
-  if (aj) aj.onclick = () => { adjusting = true; render(); const inp = $('#tx'); if (inp) inp.focus(); };
-  if (cnl) cnl.onclick = () => { adjusting = false; render(); };
+  });
   const fm = $('#fm'), inp = $('#tx');
   if (inp) inp.oninput = () => { drafts[sel] = inp.value; const cur = byId(sel); if (cur) cur.draft = inp.value; };
   if (fm) {
@@ -714,34 +767,17 @@ function thread() {
       if (!v) return;
       const cur = byId(sel);
       if (!cur) return;
-      const wasAdjust = adjusting && cur.st === 'wait';
       cur.msgs.push(['u', v]);
       drafts[cur.id] = '';
       cur.draft = '';
-      if (wasAdjust) {
-        cur.st = 'run';
-        cur.hold = false;
-        cur.choice = 'Ajustes solicitados ao Arquiteto.';
-        cur.sub = cur.choice;
-        cur.when = 'agora';
-        cur.waitMin = 0;
-        cur.msgs.push(['a', 'Certo. Vou aplicar o ajuste e sigo com a demanda em execução.']);
-        adjusting = false;
-        toast('Ajuste enviado: a demanda voltou para execução');
-        render();
-        return;
-      }
-      adjusting = false;
+      toast('Anotação só neste painel; não foi enviada ao Arquiteto.');
       render();
-      setTimeout(() => {
-        const now = byId(cur.id);
-        if (!now) return;
-        now.msgs.push(['a', 'Entendido. Registrei e sigo com a demanda.']);
-        if (sel === cur.id) thread();
-      }, 700);
     };
   }
 }
+
+
+const ERRO_SERVICO = 'Serviço local fora do ar em 127.0.0.1:8790';
 
 async function atualizar() {
   saveDraft();
@@ -751,11 +787,15 @@ async function atualizar() {
   try {
     res = await fetchDiff(hashes);
   } catch (err) {
-    toast('Falha ao atualizar');
+    toast(ERRO_SERVICO);
+    syncMsg = ERRO_SERVICO;
+    syncHit = true;
+    render();
     return;
   }
   const changes = (res && res.changes) || [];
-  if (!changes.length) {
+  const removed = (res && res.removed) || [];
+  if (!changes.length && !removed.length) {
     toast('Nada mudou');
     syncMsg = 'Nada mudou';
     syncHit = false;
@@ -765,6 +805,7 @@ async function atualizar() {
   const now = Date.now();
   fresh.clear();
   for (const ch of changes) {
+    if (!ch || !ch.id || !ch.data) continue;
     const i = D.findIndex(d => d.id === ch.id);
     const draft = drafts[ch.id] || (i >= 0 ? D[i].draft : '') || '';
     const data = clone(ch.data);
@@ -774,9 +815,22 @@ async function atualizar() {
     meta[ch.id] = { hash: ch.hash, readAt: now };
     fresh.add(ch.id);
   }
-  const n = changes.length;
-  toast(n === 1 ? '1 seção atualizada' : n + ' seções atualizadas');
-  syncMsg = n === 1 ? '1 seção mudou' : n + ' seções mudaram';
+  for (const id of removed) {
+    const i = D.findIndex(d => d.id === id);
+    if (i >= 0) D.splice(i, 1);
+    delete meta[id];
+    delete drafts[id];
+    fresh.delete(id);
+  }
+  if (sel && !D.some(d => d.id === sel)) {
+    sel = D.length ? vis()[0] && vis()[0].id || D[0].id : '';
+  }
+  const parts = [];
+  if (changes.length) parts.push(changes.length === 1 ? '1 seção atualizada' : changes.length + ' seções atualizadas');
+  if (removed.length) parts.push(removed.length === 1 ? '1 seção removida' : removed.length + ' seções removidas');
+  const msg = parts.join(' · ');
+  toast(msg);
+  syncMsg = msg;
   syncHit = true;
   render();
 }
@@ -791,7 +845,6 @@ document.addEventListener('click', e => {
     render();
   } else if (cardEl) {
     saveDraft();
-    adjusting = false;
     sel = cardEl.dataset.id;
     render();
     if (innerWidth <= 860) $('#thread').scrollIntoView({ behavior: 'smooth' });
@@ -806,7 +859,6 @@ document.addEventListener('click', e => {
     const k = w.findIndex(d => d.id === sel);
     sel = w[(k + 1) % w.length].id;
     flt = 'all';
-    adjusting = false;
     render();
     if (w.length === 1) toast('Só há uma decisão pendente');
   } else if (e.target.id === 'tm') {
@@ -814,8 +866,6 @@ document.addEventListener('click', e => {
     r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light';
   } else if (e.target.id === 'up') {
     atualizar();
-  } else if (e.target.id === 'demo') {
-    simularMudancaServidor();
   }
 });
 

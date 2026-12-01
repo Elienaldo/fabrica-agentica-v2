@@ -157,7 +157,7 @@ Fabrica-Agentica-V2/
 
 ## 10. Painel de demandas
 
-Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](painel/painel-de-demandas.html).
+Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas-simulado.html`](painel/painel-de-demandas-simulado.html).
 
 Cada card mostra o sistema e o tipo (`adega · feature`) e, logo abaixo, o nome da feature (por exemplo, Cadastro de fornecedores e Registro de doses). Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, com o card de decisão fixo no topo quando a demanda aguarda o humano. O botão Atualizar só lê as mudanças no clique, com diff por hash de cada demanda. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro. Os dados atuais são de exemplo.
 
