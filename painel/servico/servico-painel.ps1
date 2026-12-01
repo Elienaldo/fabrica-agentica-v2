@@ -2,7 +2,7 @@
   Serviço local do painel de demandas da Fábrica Agêntica V2.
   - Escuta só em http://127.0.0.1:8790/ (loopback). Sem timer nem polling: só atende requisições.
   - GET /  e  GET /painel-de-demandas.html  -> serve ..\painel-de-demandas.html
-  - POST /api/demandas/diff  corpo {hashes:{id:hash}}  -> {changes:[{id,hash,updatedAt,data}], removed:[ids]}
+  - POST /api/demandas/diff  corpo {hashes:{id:hash}}  -> {changes:[{id,hash,updatedAt,data}], removed:[ids], painelVersao}
   - Fontes: cache de seções do app (sidebar.last-sections, só nomes feat*/fix*) e
     arquivos de estado da regra 32 (<PastaEstado>\<id-da-seção>.jsonl, última linha válida).
   - O hash replica o computeHash do painel (FNV-1a 32 bits sobre o JSON canônico).
@@ -366,11 +366,13 @@ function Get-LinhaDoTempo($sec, $linhas) {
   $ord = @($itens | Sort-Object -Property @{ Expression = { $_.ms } }, @{ Expression = { $_.ord } })
   $msgs = New-Object System.Collections.Generic.List[object]
   $decAt = $null
+  $cartaoId = $null
+  if ($abertura -ge 0) { $cartaoId = $sec.secao + ':' + [string]$linhas[$abertura].linha.seq + ':' + $linhas[$abertura].numero }
   foreach ($it in $ord) {
     if ($it.cartao) { $decAt = $msgs.Count; continue }
     $msgs.Add([object[]]@($it.quem, $it.texto, $it.chave))
   }
-  return [pscustomobject]@{ msgs = $msgs; decAt = $decAt }
+  return [pscustomobject]@{ msgs = $msgs; decAt = $decAt; cartaoId = $cartaoId }
 }
 
 function New-DadoSecao($sec, [string]$id) {
@@ -435,7 +437,7 @@ function New-DadoSecao($sec, [string]$id) {
     t = $tipo; p = $p; st = $st; stage = $stage; phase = $faseLabel
     name = $(if ($e.titulo) { [string]$e.titulo } else { $sec.nome })
     sub = $sub; when = $whenTxt; waitMin = 0; sum = $sum
-    msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome
+    msgs = $tl.msgs; dec = $dec; hold = $false; choice = ''; dependsOn = @(); secao = $sec.secao; feat = $sec.nome; aguardando = $aguardando; cartaoId = $(if ($aguardando) { $tl.cartaoId } else { $null })
     src = $src
   }
   if ($dec -and $null -ne $tl.decAt) { $d['decAt'] = $tl.decAt }
@@ -465,6 +467,17 @@ function Get-Snapshot {
   return $itens
 }
 
+# Versão do painel no disco (linha const PAINEL_VERSAO = '...'); a aba compara com a dela
+# e avisa para recarregar quando estiver com o HTML antigo. Sem a linha, vazio.
+function Get-VersaoPainel {
+  try {
+    $t = [IO.File]::ReadAllText($ArquivoHtml, $Utf8)
+    $m = [regex]::Match($t, "const PAINEL_VERSAO = '([^']+)'")
+    if ($m.Success) { return $m.Groups[1].Value }
+  } catch { }
+  return ''
+}
+
 # ---------- HTTP ----------
 function Set-Cors($req, $res) {
   $origem = $req.Headers['Origin']
@@ -480,7 +493,9 @@ function Set-Cors($req, $res) {
 function Send-Bytes($res, [int]$status, [string]$tipo, [byte[]]$bytes) {
   $res.StatusCode = $status
   $res.ContentType = $tipo
-  $res.AddHeader('Cache-Control', 'no-store')
+  $res.AddHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+  $res.AddHeader('Pragma', 'no-cache')
+  $res.AddHeader('Expires', '0')
   $res.ContentLength64 = $bytes.Length
   $res.OutputStream.Write($bytes, 0, $bytes.Length)
   $res.OutputStream.Close()
@@ -523,7 +538,7 @@ function Invoke-Diff($req, $res) {
     if (-not $snap.Contains($id)) { [void]$removed.Add($id) }
   }
   Write-Log ('diff: {0} seções, {1} mudaram, {2} removidas' -f $snap.Count, $changes.Count, $removed.Count)
-  Send-Json $res 200 ([ordered]@{ changes = $changes; removed = $removed })
+  Send-Json $res 200 ([ordered]@{ changes = $changes; removed = $removed; painelVersao = (Get-VersaoPainel) })
 }
 
 # ---------- Resposta do cartão: gravar e avisar o Arquiteto ----------
