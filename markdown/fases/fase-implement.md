@@ -25,14 +25,14 @@ flowchart LR
 | --- | --- |
 | HANDOFF do PLAN | Entrega o caminho da pasta da feature (com `plan.md` e `checks.md`). |
 | Arquiteto | Solicita ao Cursor a sessão nova da fase e o disparo da skill pelo modelo (só o Arquiteto dispara o Cursor). Orienta o modelo a fazer o push ao final se a verificação passar. Não escreve código. |
-| TLC Spec Lean (modo implement) | Disparada via Cursor, com o modelo informado ou o padrão. Recebe o caminho da pasta da feature e executa o que foi planejado. |
+| TLC Spec Lean (modo implement) | Disparada via Cursor, com o modelo informado ou o padrão. Recebe só o caminho da pasta da feature (`.specs/features/<feature>/`, conferido no remoto, na branch) e executa o que foi planejado. |
 | Build | A skill executa o que foi planejado. |
 | Testes unitários | Rodam localmente, a partir dos checks do plan. |
 | Verificação | Subtarefa interna da skill (Verifier, parte da TLC Spec Lean, não é fase nem agente): confere se tudo está verde e gera o `verification.md`. Os commits também são internos da skill. |
 | Rodada de correção | Até 3 rodadas, voltando a testar. |
 | Escalar | Depois de 3 rodadas sem ficar verde, o Arquiteto avisa o humano. |
 | Regra | Teste vermelho é parada. Não se enfraquece a asserção. |
-| Handoff final | Com a verificação ok, o modelo do Cursor faz o push na branch da task (nunca na main) e o push cria o PR. O modelo avisa o Arquiteto pela notificação, e o Arquiteto abre uma nova sessão para a fase REVIEW. Se a verificação falhar, não há push. O PR só nasce desse push: nenhuma fase anterior abre PR, e PR aberto antes do fim do implement é desvio que o Arquiteto avisa ao humano. Detalhe na seção 12 de `arquiteto-review-merge`. |
+| Handoff final | Com a verificação ok, o modelo do Cursor faz o push na branch da task (nunca na main) e o push cria o PR. O modelo avisa o Arquiteto pela notificação, e o Arquiteto abre uma nova sessão para a fase REVIEW. Se a verificação falhar, não há push do código nem PR. O PR só nasce desse push final: o push da branch nas fases anteriores é permitido (artefatos) e não abre PR; nenhuma fase anterior abre PR ou rascunho de PR, e PR aberto antes do fim do implement é desvio que o Arquiteto avisa ao humano. Detalhe na seção 12 de `arquiteto-review-merge`. |
 
 ## Nota
 

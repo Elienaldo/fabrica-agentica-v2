@@ -33,8 +33,8 @@ flowchart LR
 | Skills grill-me, wayfinder (opcional), prototype | caixa tracejada de cantos retos | Perguntas duras; mapa de projeto muito grande (decide o Arquiteto; humano só se ele não conseguir); protótipo descartável, interativo e clicável (não é cenário visual). |
 | Matriz de objeções | losango | Objeções claras e enumeradas, cada uma com o porquê, as causas, os riscos e os possíveis problemas futuros, e com resposta, evidências/limites, decisão ou estado e motivo. Nenhuma objeção sem resposta registrada segue para a síntese. |
 | Humano | círculo | Responde as perguntas de requisito, decide a escolha que o Arquiteto não consegue resolver com a evidência disponível e valida, em separado, os cenários visuais e o protótipo. |
-| Design doc ou PRD | caixa | Saída: problema, opções, decisão e trade-offs. |
-| Fase PLAN | caixa | Recebe o design doc ou PRD, os cenários visuais quando houver, e o protótipo validado quando houver ou for obrigatório. |
+| Design doc ou PRD | caixa | Saída: problema, opções, decisão e trade-offs, salva em `.specs/features/<feature>/` (pasta criada pela research dentro da branch da feature, com push da branch liberado desde 01/12/2026). |
+| Fase PLAN | caixa | Recebe só o caminho (na pasta da feature, na branch) do design doc ou PRD, os cenários visuais quando houver, e o protótipo validado quando houver ou for obrigatório. |
 
 Toda fase nova (research, plan, implement e review) começa com o Arquiteto solicitando ao Cursor que abra uma nova sessão, com contexto limpo e com o modelo informado ou o padrão, sem exceção. O handoff entre fases passa sempre pelo Arquiteto, que dispara a sessão nova.
 
