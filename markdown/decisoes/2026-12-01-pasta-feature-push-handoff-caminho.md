@@ -11,7 +11,7 @@ A seção 14 de `arquiteto-fases` proibia o git push em research e plan (reforç
 
 ## Decisão
 
-1. **Pasta da feature fixa:** `.specs/features/<feature>/`, no repositório do sistema. O esqueleto `.specs/features/` existe vazio na `main` (com `.gitkeep`); a subpasta da feature é criada pela research dentro da branch da feature.
+1. **Pasta da feature fixa:** `.specs/features/<feature>/`, no repositório do sistema. A pasta `.specs/features/` já existe na `main` do sistema (sem `.gitkeep`); a subpasta da feature é criada pela research dentro da branch da feature.
 2. **Push da branch da feature liberado desde a research** (nunca na `main`). PR e rascunho de PR continuam proibidos até o implement verificado.
 3. **Cada fase abre a partir dessa branch recebendo só o caminho do artefato.** Proibido colar o texto integral de artefato no prompt. Imagens e binários continuam como anexo de arquivo no lançamento.
    - a) **Validação mecânica no handoff:** antes de abrir a fase, o Arquiteto confirma que o arquivo existe no remoto, na branch.
@@ -32,7 +32,7 @@ A seção 14 de `arquiteto-fases` proibia o git push em research e plan (reforç
 - **Push que abre PR sozinho:** na API do Cursor, a abertura automática de PR é parâmetro do lançamento (`autoCreatePR`), separado do push. Os lançamentos de research e plan não devem pedir PR automático; conferir no lançamento.
 - **Código no push do implement:** se a verificação falhar, a regra segue sem push do código da implementação (comportamento anterior mantido).
 - **"Falhar duas vezes":** interpretado como duas tentativas de recriação sem o arquivo no remoto.
-- **`.gitkeep` do repositório Adega** (e esqueleto `.specs/features/` na `main`): autorização do Elienaldo em 01/12/2026 (voz, 23:12). Não aplicado: em `origin/main` a pasta `.specs/features/` já existe com conteúdo (dezenas de subpastas de feature; 221 arquivos; sem `.gitkeep`). A `main` local estava 60 commits atrás e com alteração local em `abrir-adega.ps1` e `abrir-adegadev.ps1` que conflita com o remoto; não houve pull, commit nem push.
+- **`.gitkeep` do repositório Adega:** dispensado (01/12/2026, aprovação do Elienaldo) porque a pasta `.specs/features/` já existe no remoto, na `main`, sem `.gitkeep`.
 - **V1 não alterado:** `supervisor-review-merge`, `supervisor-research` e `supervisor-fases` citam push, PR e handoff por link, e permanecem como estão.
 
 ## Pendência (não aplicada)
