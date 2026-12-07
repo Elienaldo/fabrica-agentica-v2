@@ -10,11 +10,11 @@ A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo most
 
 Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
 
-Há uma versão preenchida do modelo com a review rodada 1 do PR #1 do Dama do Ouro ([review](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339)): [`exemplos/review-visual/exemplo-pr07-no-modelo.html`](exemplos/review-visual/exemplo-pr07-no-modelo.html). Veredito Bloqueado, 3 blockers, 4 should-fix e 1 nit; exemplo completo com os três tipos.
+Há uma versão preenchida do modelo com a review do PR #1 do Dama do Ouro (feat-dama-do-ouro-research; [1ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339) e [2ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214669041)): [`exemplos/review-visual/exemplo-pr07-no-modelo.html`](exemplos/review-visual/exemplo-pr07-no-modelo.html). the-judge, rodada 2 de 3. Veredito Bloqueado; 3 blockers (0 corrigidos, 3 abertos), 4 should-fix (1 corrigido, 3 abertos) e 1 nit (1 corrigido, 0 abertos).
 
 Visualização:
 
-![Resumo visual da review rodada 1 do PR #1 do Dama do Ouro](exemplos/review-visual/exemplo-dama-pr01-rodada1-v2.png)
+![Resumo visual da review do PR #1 do Dama do Ouro, rodada 2](exemplos/review-visual/exemplo-dama-pr01-v3.png)
 
 Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 
