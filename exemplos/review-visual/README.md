@@ -6,9 +6,11 @@ O modelo tem seções fixas: cabeçalho, veredito com selo, contagem, legenda do
 
 Esse resumo visual é um resultado exclusivo da Fábrica Agêntica.
 
-Há uma versão preenchida do modelo com os dados do PR 7: [exemplo-pr07-no-modelo.html](exemplo-pr07-no-modelo.html). Visualização:
+Há uma versão preenchida do modelo com a review rodada 1 do PR #1 do Dama do Ouro ([review](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339)): [exemplo-pr07-no-modelo.html](exemplo-pr07-no-modelo.html). Veredito Bloqueado, 3 blockers, 4 should-fix e 1 nit; exemplo completo com os três tipos.
 
-![Resumo visual do PR 7](exemplo-pr07.png)
+Visualização:
+
+![Resumo visual da review rodada 1 do PR #1 do Dama do Ouro](exemplo-pr07.png)
 
 ## Exemplos reais
 

@@ -10,7 +10,11 @@ A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo most
 
 Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
 
-![Resumo visual do PR 7](exemplos/review-visual/exemplo-pr07.png)
+Há uma versão preenchida do modelo com a review rodada 1 do PR #1 do Dama do Ouro ([review](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339)): [`exemplos/review-visual/exemplo-pr07-no-modelo.html`](exemplos/review-visual/exemplo-pr07-no-modelo.html). Veredito Bloqueado, 3 blockers, 4 should-fix e 1 nit; exemplo completo com os três tipos.
+
+Visualização:
+
+![Resumo visual da review rodada 1 do PR #1 do Dama do Ouro](exemplos/review-visual/exemplo-pr07.png)
 
 Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 

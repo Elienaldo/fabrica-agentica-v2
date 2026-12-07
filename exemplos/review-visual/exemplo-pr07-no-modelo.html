@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Review PR #7 · feat-ambiente-dev-testes-locais</title>
+<title>Review PR #1 · não informado na review</title>
 <style>
 :root{--bg:#f6f7fb;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--card:#fff;--green:#10b981;--green-bg:#ecfdf5;--green-text:#047857;--red:#dc2626;--orange:#ea580c;--amber:#d97706;--amber-bg:#fffbeb;--amber-line:#f59e0b;--blue:#2563eb;--blue-bg:#eff6ff;--blue-line:#3b82f6;--nit-bg:#dbeafe;--nit-text:#1d4ed8}
 *{box-sizing:border-box}
@@ -84,30 +84,30 @@ code{background:#1f1f1f;color:#e5e7eb}
 <div class="wrap">
 
 <header>
-  <h1>Review do PR #7 · Adega</h1>
-  <p class="sub">Feature feat-ambiente-dev-testes-locais · req-20261113-001 · <a href="https://github.com/Elienaldo/Adega/pull/7">PR #7</a> · the-judge, rodada 1 de 3 · 13/11/2026 · HEAD <code>402cece</code></p>
+  <h1>Review do PR #1</h1>
+  <p class="sub">Feature não informado na review · <a href="https://github.com/Elienaldo/dama-do-ouro/pull/1">PR #1</a> · the-judge, rodada 1 · 06/12/2026 · HEAD <code>02998ab550700bf2b7d262869cf58dd307c71187</code></p>
 </header>
 
-<div class="verdict aprovado">
-  <span class="selo">Aprovado</span>
-  <p>Nenhum problema que impeça o merge. Só há 2 ajustes pequenos de acabamento (nits).</p>
+<div class="verdict bloqueado">
+  <span class="selo">Bloqueado</span>
+  <p>O PR entrega as cinco telas e a conta em centavos. <code>flutter analyze</code> ficou limpo e <code>flutter test</code> passou com 71 testes. REQUEST_CHANGES: o id de produção colide entre os dois celulares, o aparelho que gravou ignora a escrita seguinte do outro, e um snapshot que não é o do servidor apaga a cópia local. O uid vazio da regra continua o pendente que a descrição do PR já declara.</p>
 </div>
 
 <div class="cards">
   <div class="card red">
-    <div class="n">0</div>
+    <div class="n">3</div>
     <div class="l">🛑 Blockers</div>
-    <div class="split">0 corrigidos · 0 abertos</div>
+    <div class="split">0 corrigidos · 3 abertos</div>
   </div>
   <div class="card orange">
-    <div class="n">0</div>
+    <div class="n">4</div>
     <div class="l">⚠️ Should fix</div>
-    <div class="split">0 corrigidos · 0 abertos</div>
+    <div class="split">0 corrigidos · 4 abertos</div>
   </div>
   <div class="card blue">
-    <div class="n">2</div>
+    <div class="n">1</div>
     <div class="l">💡 Nits</div>
-    <div class="split">0 corrigidos · 2 abertos</div>
+    <div class="split">0 corrigidos · 1 abertos</div>
   </div>
 </div>
 
@@ -121,50 +121,138 @@ code{background:#1f1f1f;color:#e5e7eb}
 
 <div class="decision decision-nao">
   <b>Nada para decidir</b>
-  <p>Sem blocker e sem should fix, nada aqui exige decisão sua. Os 2 nits podem ser corrigidos pelo Cirurgião ou ficar para depois, e o merge pode seguir mesmo com eles.</p>
+  <p>não informado na review</p>
 </div>
+
+<section>
+  <h2>Blockers</h2>
+  <article class="item blocker">
+    <div class="meta">
+      <span class="tag blocker">Blocker F1</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>Id <code>atendimento-1</code> recomeça a cada processo e funde vendas dos dois celulares</h3>
+    <p>Id <code>atendimento-1</code> recomeça a cada processo e funde vendas dos dois celulares</p>
+    <p><b>Onde:</b> <code>lib/main.dart:79</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+  <article class="item blocker">
+    <div class="meta">
+      <span class="tag blocker">Blocker F2</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>Sucesso do set deixa <code>_sujos</code> e o snapshot remoto desse id é ignorado</h3>
+    <p>Sucesso do set deixa <code>_sujos</code> e o snapshot remoto desse id é ignorado</p>
+    <p><b>Onde:</b> <code>lib/store/firestore_livro.dart:68</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+  <article class="item blocker">
+    <div class="meta">
+      <span class="tag blocker">Blocker F3</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>Snapshot incompleto ou vazio apaga a cópia local, e a recusa não sobrevive ao reinício</h3>
+    <p>Snapshot incompleto ou vazio apaga a cópia local, e a recusa não sobrevive ao reinício</p>
+    <p><b>Onde:</b> <code>lib/store/memoria_livro.dart:114</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+</section>
+
+<section>
+  <h2>Should fix</h2>
+  <article class="item should">
+    <div class="meta">
+      <span class="tag should">Should fix F4</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3><code>fromCache</code> sem <code>includeMetadataChanges</code> deixa o aviso de sem descarga</h3>
+    <p><code>fromCache</code> sem <code>includeMetadataChanges</code> deixa o aviso de sem descarga</p>
+    <p><b>Onde:</b> <code>lib/store/firestore_livro.dart:37</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+  <article class="item should">
+    <div class="meta">
+      <span class="tag should">Should fix F5</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>50/30/20 de 3 centavos soma 4</h3>
+    <p>50/30/20 de 3 centavos soma 4</p>
+    <p><b>Onde:</b> <code>lib/domain/dinheiro.dart:130</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+  <article class="item should">
+    <div class="meta">
+      <span class="tag should">Should fix F6</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>Dia 31 em fevereiro passa e sai das duas quinzenas</h3>
+    <p>Dia 31 em fevereiro passa e sai das duas quinzenas</p>
+    <p><b>Onde:</b> <code>lib/domain/data_civil.dart:39</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+  <article class="item should">
+    <div class="meta">
+      <span class="tag should">Should fix F7</span>
+      <span class="status aberto">aberto</span>
+    </div>
+    <h3>Listener de lancamentos sem <code>onError</code></h3>
+    <p>Listener de lancamentos sem <code>onError</code></p>
+    <p><b>Onde:</b> <code>lib/store/firestore_livro.dart:32</code></p>
+    <p><b>Ação:</b> não informado na review</p>
+  </article>
+</section>
 
 <section>
   <h2>Nits</h2>
   <article class="item nit">
     <div class="meta">
-      <span class="tag nit">Nit F1</span>
+      <span class="tag nit">Nit F8</span>
       <span class="status aberto">aberto</span>
     </div>
-    <h3>Nomes de arquivos e pastas repetidos</h3>
-    <p>Esses arquivos escrevem de novo nomes que já existem em <code>config</code>. Se um dia mudar em um lugar, pode ficar diferente no outro.</p>
-    <p><b>Onde:</b> <code>tools/sync-dev/sql.go:12</code> e <code>tools/sync-dev/fotos.go:9</code></p>
-    <p><b>Ação:</b> importar <code>ArquivoDev</code>, <code>ArquivoProd</code>, <code>FotosDev</code> e <code>FotosProd</code> de <code>config</code>.</p>
-  </article>
-  <article class="item nit">
-    <div class="meta">
-      <span class="tag nit">Nit F2</span>
-      <span class="status aberto">aberto</span>
-    </div>
-    <h3>Contagem mostrada cedo demais</h3>
-    <p>O resumo com as contagens aparece antes da cópia das fotos terminar. Se a cópia falhar, a mensagem já terá dado a impressão de sucesso.</p>
-    <p><b>Onde:</b> <code>tools/sync-dev/executar.go:119</code></p>
-    <p><b>Ação:</b> imprimir as contagens só depois que <code>copiarFotos</code> terminar sem erro.</p>
+    <h3>TODO de applicationId contradiz o id já definido</h3>
+    <p>TODO de applicationId contradiz o id já definido</p>
+    <p><b>Onde:</b> <code>android/app/build.gradle.kts:18</code></p>
+    <p><b>Ação:</b> não informado na review</p>
   </article>
 </section>
 
 <section class="next">
   <h2>Próximo passo</h2>
-  <p>Os 2 nits podem ser corrigidos pelo Cirurgião ou ficar para depois, e o merge pode seguir mesmo com eles.</p>
+  <p>Intended verdict: <b>REQUEST_CHANGES</b>. Posted as a comment because GitHub does not allow REQUEST_CHANGES on the author's own PR.</p>
 </section>
 
 <section class="checks">
   <h2>Checagens</h2>
   <ul>
-    <li>go test focado: 88 ok</li>
-    <li>Vitest: 18 ok</li>
-    <li>oxlint: exit 0, nenhum bypass</li>
-    <li>CI do PR: verde (5 checks)</li>
+    <li>flutter analyze: nenhum issue</li>
+    <li>flutter test: 71 passaram, 0 falharam, 0 pulados</li>
+    <li>scan_bypasses.py: 13 candidatos. 12 são <code>EdgeInsets.only</code> e 1 é <code>catch {}</code> no protótipo em <code>.specs</code>, fora do app. Nenhum virou finding.</li>
+    <li>CI: o repositório não tem <code>.github/workflows</code>. <code>list_workflow_runs</code> na branch devolveu 0 runs.</li>
   </ul>
 </section>
 
-<p class="links"><a href="https://github.com/Elienaldo/Adega/pull/7#pullrequestreview-5898130812">Ver a review publicada no GitHub</a> · <a href="https://github.com/Elienaldo/Adega/pull/7">Abrir o PR #7</a></p>
-<p class="foot">13/11/2026. Severidades mantidas como a the-judge classificou.</p>
+<section class="checks">
+  <h2>Promote to lint rule</h2>
+  <p><code>snapshots().listen</code> sem <code>onError</code> ao lado. Um lint na chamada <code>snapshots().listen</code> que não contém <code>onError</code>.</p>
+</section>
+
+<section class="checks">
+  <h2>Research log</h2>
+  <ul>
+    <li><a href="https://pub.dev/documentation/cloud_firestore/latest/cloud_firestore/Settings-class.html">https://pub.dev/documentation/cloud_firestore/latest/cloud_firestore/Settings-class.html</a> : <code>persistenceEnabled</code> e <code>CACHE_SIZE_UNLIMITED</code> existem, e as settings precisam ser aplicadas antes de outro uso. O <code>cacheDaFeira</code> casa com essa API. Não vira finding.</li>
+    <li><a href="https://firebase.google.com/docs/firestore/manage-data/enable-offline">https://firebase.google.com/docs/firestore/manage-data/enable-offline</a> : última escrita do mesmo documento prevalece; <code>fromCache</code> true pode estar incompleto; <code>fromCache</code> false está igual ao servidor; evento só de metadata não sai se <code>includeMetadataChanges</code> não for pedido. Sustenta F3 e F4.</li>
+    <li><a href="https://pub.dev/packages/cloud_firestore/example">https://pub.dev/packages/cloud_firestore/example</a> : o exemplo do plugin 7.2.0 importa <code>package:material_ui/material_ui.dart</code> e atribui <code>FirebaseFirestore.instance.settings</code>. <code>material_ui</code> e o setter não viram finding.</li>
+    <li>Context7: cota esgotada nesta sessão. As três URLs acima foram lidas no lugar.</li>
+  </ul>
+</section>
+
+<section class="checks">
+  <h2>Skipped files</h2>
+  <p>Mecânicos ou de especificação, fora do julgamento de comportamento: <code>.agents/skills/**</code>, <code>.specs/**</code> (plano, entrevistas, protótipo HTML/CSS/JS e png), <code>assets/dama-do-ouro.png</code>, <code>android/**</code> de template salvo <code>android/app/build.gradle.kts</code>, ícones mipmap, <code>pubspec.lock</code>, <code>skills-lock.json</code>, <code>.metadata</code>, <code>.gitignore</code>, <code>analysis_options.yaml</code>.</p>
+</section>
+
+<p class="links"><a href="https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339">Ver a review publicada no GitHub</a> · <a href="https://github.com/Elienaldo/dama-do-ouro/pull/1">Abrir o PR #1</a></p>
+<p class="foot">06/12/2026. Severidades mantidas como a the-judge classificou.</p>
 
 </div>
 </body>
