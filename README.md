@@ -14,7 +14,7 @@ Há uma versão preenchida do modelo com a review rodada 1 do PR #1 do Dama do O
 
 Visualização:
 
-![Resumo visual da review rodada 1 do PR #1 do Dama do Ouro](exemplos/review-visual/exemplo-dama-pr01-rodada1.png)
+![Resumo visual da review rodada 1 do PR #1 do Dama do Ouro](exemplos/review-visual/exemplo-dama-pr01-rodada1-v2.png)
 
 Modelo e exemplos: [`exemplos/review-visual/`](exemplos/review-visual/).
 
