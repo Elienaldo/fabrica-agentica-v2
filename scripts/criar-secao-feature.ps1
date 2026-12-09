@@ -94,7 +94,31 @@ public static class SectionUI {
     }
     function Headers($side){return @((By-Type $side ([System.Windows.Automation.ControlType]::Button))|Where-Object{Has-Token $_ 'sand-agents-section__header'})}
     function Section($node){$p=$node;for($i=0;$p -and $i -lt 10;$i++){if(Has-Token $p 'sand-agents-section'){return $p};$p=$RW.GetParent($p)};throw 'Ancestral de seção não comprovado'}
-    function Header($section){$r=@();$c=$RW.GetFirstChild($section);while($c){if((Has-Token $c 'sand-agents-section__header') -and $c.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button){$r += $c};$c=$RW.GetNextSibling($c)};return (One $r 'Cabeçalho direto da seção')}
+    function Header($section){$r=@();$c=$RW.GetFirstChild($section);while($c){if((Has-Token $c 'sand-agents-section__header') -and $c.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button){$r += $c}elseif(-not (Has-Token $c 'sand-agents-section__reveal') -and $c.Current.ControlType -eq [System.Windows.Automation.ControlType]::Group){$g=$RW.GetFirstChild($c);while($g){if((Has-Token $g 'sand-agents-section__header') -and $g.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button){$r += $g};$g=$RW.GetNextSibling($g)}};$c=$RW.GetNextSibling($c)};return (One $r 'Cabeçalho direto da seção')}
+    function Edit-HeaderArea($edit){
+        # Pai direto do Edit: o cabeçalho (antigo) OU Group sem token, irmão do cabeçalho ou pai dele, dentro da mesma seção. Nunca sob __reveal.
+        $par=$RW.GetParent($edit)
+        if($null -eq $par){return $false}
+        if(Has-Token $par 'sand-agents-section__header'){return $true}
+        if($par.Current.ControlType -ne [System.Windows.Automation.ControlType]::Group){return $false}
+        try{$sec=Section $edit}catch{return $false}
+        $q=$par;$inSection=$false
+        for($i=0;$q -and $i -lt 10;$i++){
+            if(Has-Token $q 'sand-agents-section__reveal'){return $false}
+            if([System.Windows.Automation.Automation]::Compare($q,$sec)){$inSection=$true;break}
+            $q=$RW.GetParent($q)
+        }
+        if(-not $inSection){return $false}
+        $btn=[System.Windows.Automation.ControlType]::Button
+        $k=$RW.GetFirstChild($par)
+        while($k){if((Has-Token $k 'sand-agents-section__header') -and $k.Current.ControlType -eq $btn){return $true};$k=$RW.GetNextSibling($k)}
+        $gp=$RW.GetParent($par)
+        if($gp -and -not (Has-Token $gp 'sand-agents-section__reveal')){
+            $k=$RW.GetFirstChild($gp)
+            while($k){if(-not [System.Windows.Automation.Automation]::Compare($k,$par) -and (Has-Token $k 'sand-agents-section__header') -and $k.Current.ControlType -eq $btn){return $true};$k=$RW.GetNextSibling($k)}
+        }
+        return $false
+    }
     function Anchor($side){return (One @((By-Type $side ([System.Windows.Automation.ControlType]::Button))|Where-Object{$_.Current.Name -ceq $AnchorName -and (Has-Token $_ 'sand-agent-item')}) 'Âncora V2 na sidebar')}
     function Bots($section){return @((By-Type $section ([System.Windows.Automation.ControlType]::Button))|Where-Object{Has-Token $_ 'sand-agent-item'})}
     function Remember($a,[string]$section){
@@ -209,7 +233,7 @@ public static class SectionUI {
     Note 'Criar seção criou imediatamente Nova seção com Âncora V2; Edit Renomear seção focado'
     Stage 'set_inline_name'
     $parent=$RW.GetParent($edit)
-    if(-not (Has-Token $parent 'sand-agents-section__header')){throw 'Edit fora do cabeçalho esperado'}
+    if(-not (Edit-HeaderArea $edit)){throw 'Edit fora do cabeçalho esperado'}
     $children=@();$c=$RW.GetFirstChild($parent);while($c){$children += $c;$c=$RW.GetNextSibling($c)}
     if($children.Count -ne 1 -or -not [System.Windows.Automation.Automation]::Compare($children[0],$edit)){throw 'Interface de confirmação mudou; não adivinhar Enter'}
     Foreground
