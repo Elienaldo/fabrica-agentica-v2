@@ -14,10 +14,6 @@ A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-wit
 
 ![Tela de entrevista da grill-with-ui](docs/img/grill-with-ui/01-entrevista.png)
 
-*Diagrama de decisão gerado.*
-
-![Diagrama de decisão gerado pela grill-with-ui](docs/img/grill-with-ui/02-diagrama.png)
-
 *Tela de questões com prós e contras.*
 
 ![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
