@@ -41,7 +41,8 @@ Toda fase nova (research, plan, implement e review) começa com o Arquiteto soli
 ## Entrevista, cenários visuais e protótipo bloqueiam o avanço
 
 - Quando a grill-with-ui produzir pergunta para o humano, o modelo do Cursor DEVE PARAR antes de cenários visuais, protótipo, síntese ou design doc. Não responde pelo humano, não converte pergunta em recomendação aceita e não fecha a research.
-- O modelo devolve as perguntas ao Arquiteto e informa explicitamente que o research está BLOQUEADO AGUARDANDO ENTREVISTA DO HUMANO. O Arquiteto apresenta as perguntas ao humano e devolve as respostas ao Cursor.
+- O modelo entrega ao Arquiteto, como canal principal, o link público da página da entrevista e informa explicitamente que o research está BLOQUEADO AGUARDANDO ENTREVISTA DO HUMANO. O Arquiteto repassa o link ao humano, que responde pela página, e devolve as respostas ao Cursor. Os cartões de pergunta em texto são secundários e opcionais.
+- Quando a research usar a grill-with-ui, o modelo do Cursor sobe um servidor local da página da entrevista e abre um túnel público (cloudflared ou similar) para gerar um link público acessível, em vez de devolver só os cartões de pergunta em texto. Sessões na cloud do Cursor não expõem servidor local; sem o túnel não há endereço público e a entrevista falha.
 - Só depois de receber as respostas do humano o modelo retoma o research. Ausência de resposta humana não é decisão.
 - Cenários visuais e protótipo são entregas diferentes: os cenários são quadros estáticos para o usuário experimentar visualmente o fluxo da funcionalidade e não servem como protótipo; o protótipo é interativo e clicável. Os dois são entregues e validados separadamente.
 - Ao receber cada uma dessas entregas do research, o Arquiteto a apresenta ao humano e NÃO inicia o plan até um OK explícito dele a essa entrega. A análise do próprio Arquiteto não substitui a validação humana.

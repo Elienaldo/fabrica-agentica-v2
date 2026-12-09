@@ -132,6 +132,7 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 - **O que a fábrica usa:** perguntas em cartões com opções e uma recomendada, painel de prós e contras ("Explore deeper"), diagramas ("Visualize"), discussão por questão e o design doc final (documento e visual em HTML), com saída em português via `AGENTS.md`.
 - **Instalação da grill-with-ui:** nome: `grill-with-ui`; link: https://github.com/jasonku09/grill-with-ui; o que faz: conduz a entrevista da research com interface HTML, com perguntas em cartões, painel de prós e contras e diagramas.
 - **Atenção:** pergunta para o humano interrompe a research até a resposta real ser registrada.
+- **Link público da entrevista:** quando a research usar a grill-with-ui, o modelo do Cursor sobe um servidor local da página da entrevista e abre um túnel público (cloudflared ou similar) para gerar um link público acessível, em vez de devolver só os cartões de pergunta em texto. Sessões na cloud do Cursor não expõem servidor local; sem o túnel não há endereço público e a entrevista falha.
 
 ### 4.4 wayfinder
 
