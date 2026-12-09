@@ -6,6 +6,33 @@ A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo most
 
 **Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-12-01
 
+## Grill Me With UI
+
+A skill **Grill Me With UI** (`grill-with-ui`, de mattpocock/skills) substitui a skill **Grill Me** usada hoje na fábrica, principalmente na research.
+
+- Faz entrevista técnica e arquitetural com uma interface HTML agradável para quem não é técnico.
+- Gera diagramas de decisão.
+- Mostra um painel de prós e contras com a opção recomendada.
+- Tem um chat por questão.
+- Entrega o output em português por meio de instrução no AGENTS.md.
+- Salva os artefatos em Markdown e HTML na pasta `docs`: `docs/<slug>-design.md` e `docs/<slug>-visual.html`.
+
+![Tela de entrevista da Grill Me With UI](docs/img/grill-with-ui/01-entrevista.png)
+
+*Tela de entrevista.*
+
+![Diagrama de decisão gerado pela Grill Me With UI](docs/img/grill-with-ui/02-diagrama.png)
+
+*Diagrama de decisão gerado.*
+
+![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
+
+*Tela de questões com prós e contras.*
+
+![Visão completa da Grill Me With UI: entrevista com painel lateral](docs/img/grill-with-ui/04-visao-completa.png)
+
+*Visão completa: entrevista com painel lateral.*
+
 ## Resumo visual da review (exclusivo da Fábrica)
 
 Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
@@ -170,20 +197,4 @@ Fabrica-Agentica-V2/
 
 ## 10. Painel de demandas (desativado)
 
-> **Desativado desde 01/12/2026, a pedido do Elienaldo.** O serviço em `127.0.0.1:8790` foi parado e não sobe sozinho (não há atalho, tarefa agendada nem entrada de inicialização apontando para ele). O Arquiteto não grava mais arquivo de estado, e nenhuma resposta passa pelo painel. Os arquivos do painel ficam no repositório só como histórico: o código não foi apagado sem decisão. Não rode `painel/servico/iniciar-painel.cmd`. O texto abaixo descreve o funcionamento anterior. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
-
-Um painel de acompanhamento das demandas, em [`painel/painel-de-demandas.html`](painel/painel-de-demandas.html). A versão simulada, com dados de exemplo, fica em [`painel/painel-de-demandas-simulado.html`](painel/painel-de-demandas-simulado.html).
-
-A etiqueta de cada card mostra o sistema antes do tipo (ex.: `adega · fix`, `adega · feature`) e a prioridade. O cabeçalho, na lista e no detalhe, tem três linhas: o título da demanda (campo `titulo` do arquivo de estado; sem ele, repete o nome da feature), o nome original da feature/seção em fonte mono (ex.: `fix-adega-consultas-fornecedor`) e o sistema (campo `sistema` do estado; sem ele, tirado do nome no padrão `feat|fix-<sistema>-...`; se não der, "sistema não identificado"). Há três abas: Mesa de operação, Fila de decisões e Dependências. À direita fica a conversa com o Arquiteto, em ordem de chegada (mais antigo em cima). O card de decisão entra na posição em que apareceu na sessão do Arquiteto (no fim quando é o item mais recente), e a rolagem abre no fim. O botão Tema, no canto superior direito, alterna entre o tema escuro (padrão) e o claro.
-
-No painel real, a leitura acontece uma vez ao abrir e depois só no clique em Atualizar (sem timer nem repetição): chama o serviço local em `127.0.0.1:8790` (`POST /api/demandas/diff`), com diff por hash de cada demanda. O serviço lê as seções `feat-`/`fix-` do app e o arquivo de estado de cada seção (regra 32). Para cada seção, a resposta traz também a linha do tempo montada só com o que está gravado: o chat mostra só a conversa entre você e o Arquiteto. A pergunta de cada linha `pergunta-aberta` do arquivo de estado entra como fala do Arquiteto (texto exato do campo `pergunta`), e cada resposta enviada pelo painel (`respostas\<id-da-seção>\*.json`, sem os `TESTE-`) entra como mensagem sua; nada de texto inventado. Fase, prioridade, seq e outros dados técnicos do estado não viram balão no chat (registros antigos desse tipo, se ainda estiverem na aba, também são escondidos). Quando a última linha está com `aguardando: true`, vem o cartão aberto (pergunta e opções) e a posição dele na linha do tempo. O painel mescla isso no que já tem, sem duplicar (cada item tem chave estável), e nunca troca por vazio: se o serviço não trouxer mensagens ou cartão, a conversa e o cartão que já estavam ficam. As mensagens novas entram no fim, em ordem; o cartão segue na posição da sessão. Anotações locais e respostas em andamento no cartão também ficam, a não ser que chegue um cartão com outra pergunta. Cartões: cada pergunta do Arquiteto vira um cartão com o seu `cartaoId` (seção, seq e linha do estado; os do snapshot embutido têm `embutido:`), na posição em que apareceu. O cartão fica clicável no chat até haver resposta sua para ele: (1) resposta enviada pelo painel (o painel manda o `cartaoId` junto e o serviço grava no arquivo de `respostas`; respostas antigas, sem `cartaoId`, ligam pelo texto exato das perguntas) ou (2) linha `pergunta-respondida` no estado com o texto da pergunta no campo `pergunta` ou, sem texto, quando só um cartão está aberto, ou (3) linha posterior no estado da mesma seção com `aguardando: false`, evento `fase-mudou` ou fase diferente da que o cartão tinha (o fluxo só avança com resposta sua, mesmo que você tenha respondido no chat do Arquiteto). Atualizar, F5 e recarga por versão sozinhos não tiram cartão; pergunta nova sem linha de avanço entre ela e a anterior entra como outro cartão, e os dois ficam em ordem. Respondido, o cartão some do chat; a sua resposta continua como mensagem "Você" quando foi enviada pelo painel. Seção com arquivo de estado não usa nada do snapshot embutido no HTML: nem o cartão nem as mensagens dele (o diff manda `temEstado`); o snapshot só vale para seção sem arquivo de estado. Pergunta sem opções vira cartão com o campo livre e Concluir e enviar; com duas opções, botões; com três ou mais, opções marcáveis. A demanda aparece em "Aguardam você" enquanto houver cartão aberto. O diff manda `cartoes` (lista) e `respostas` de cada seção; `dec`, `aguardando` e `cartaoId` seguem com o último cartão aberto. A origem dos dados (arquivo, linha, seq, autor) não aparece no quadro; fica só como dica (title) ao passar o mouse sobre a linha de leitura e hash. O serviço responde com `Cache-Control: no-store` (e `Pragma`/`Expires`) no GET / e na API, e devolve no diff a versão do painel que está no disco (`painelVersao`, lida da linha `const PAINEL_VERSAO` do HTML). Se a aba estiver com outra versão, o painel recarrega sozinho uma vez; se continuar antiga (arquivo aberto de outra cópia), mostra o aviso com o botão Recarregar. Ao mudar o painel, troque o valor de `PAINEL_VERSAO`. Enquanto o serviço não estiver no ar, o painel mostra "Serviço local fora do ar em 127.0.0.1:8790", sem cair em dados simulados. Para subir o serviço, dê dois cliques em `painel/servico/iniciar-painel.cmd`: ele sobe o serviço em segundo plano, sem janela do PowerShell e sem ícone na barra de tarefas (a janela do atalho fecha na hora), e abre `http://127.0.0.1:8790/`; se o serviço já estiver no ar, só abre o navegador. Roda no seu usuário, então as variáveis do aviso ao Arquiteto continuam sendo lidas. O serviço desliga sozinho cerca de 30 s depois que a última aba do painel fecha: cada aba manda um sinal leve (`POST /api/vivo`) a cada 10 s e, ao sair, um aviso de saída (`sendBeacon`); o serviço guarda o último sinal de cada aba e encerra quando nenhuma deu sinal no prazo. Depois de subir, espera 60 s antes de poder desligar, para dar tempo do navegador abrir. F5 e a recarga automática por versão não derrubam o serviço, porque a página recarregada manda sinal novo antes dos 30 s. Aba em segundo plano tem prazo de 90 s, porque o navegador pode segurar os timers dela em cerca de um por minuto. Como os pedidos são atendidos um por vez, ele nunca desliga no meio de uma resposta de cartão. Aberto via `file://` com o serviço no ar, o painel também manda o sinal; sem serviço, nada quebra. Para parar antes, como reserva, dois cliques em `painel/servico/parar-painel.cmd`: ele encerra só o PowerShell que roda `servico-painel.ps1` (pela linha de comando), sem tocar em outros. Como não há janela, as mensagens do serviço não ficam visíveis e não são gravadas em arquivo.
-
-Nos cartões de decisão, "Concluir e enviar" e os botões de sim ou não chamam `POST /resposta-cartao` no mesmo serviço. O serviço grava a resposta em `Fabrica-Agentica-estado\respostas\<id-da-seção>\` e tenta avisar o Arquiteto da seção, que ele descobre pelo cache de seções do app. O aviso vai por um webhook assinado da rotina do Mestre de obras, que repassa a resposta por mensagem entre agentes só ao Arquiteto da seção. A URL e o segredo ficam nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` e `_WEBHOOK_KEY`. Com o webhook aceitando (2xx), o painel mostra "Enviado ao Arquiteto"; sem aviso, mostra "Gravado, aviso pendente". O aceite do webhook não prova que o Arquiteto leu. Aberto direto do arquivo (`file://`), o painel avisa que precisa do serviço para enviar. As capturas abaixo usam dados de exemplo.
-
-![Painel no tema escuro, aba Mesa de operação](painel/img/painel-de-demandas-escuro.png)
-
-*Tema escuro, aba Mesa de operação.*
-
-![Painel no tema claro, aba Mesa de operação](painel/img/painel-de-demandas-claro.png)
-
-*Tema claro, aba Mesa de operação.*
+Desativado desde 01/12/2026, a pedido do Elienaldo: o serviço local foi parado e os arquivos em `painel/` ficam no repositório só como histórico (decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`).
