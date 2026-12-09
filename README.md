@@ -22,6 +22,10 @@ A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-wit
 
 ![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
 
+*Diagrama de decisão final gerado pela grill-with-ui (artefato da entrevista).* Diagrama da entrevista "Dama do Ouro no Android ou na web": mostra como uma venda é salva hoje e as opções de plataforma para a próxima versão, com a opção A, manter venda e consulta no APK Android, marcada como decidida na Q1.
+
+![Diagrama de decisão final gerado pela grill-with-ui: O caixa da feira e o acesso pela web](docs/img/grill-with-ui/05-diagrama-decisao-final.png)
+
 ## Cenários Visuais
 
 Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A skill **Cenários Visuais** ([Elienaldo/cenarios-visuais](https://github.com/Elienaldo/cenarios-visuais)) ajuda a transformar um relato em uma experiência que o usuário final consegue percorrer e corrigir. É usada na descoberta, quando ainda dá para repensar o fluxo sem investir na implementação. Ela reconstrói o percurso atual pela perspectiva da pessoa, procura lacunas e apresenta quadros ilustrados com legendas curtas, comparando o antes com a proposta quando os dois são conhecidos.
@@ -33,10 +37,6 @@ Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A sk
 *Super consulta com filtros no Adega (caso real, rodada 3, versão final).* Página final da skill, com sete quadros em ordem e sempre a mesma pessoa: os quadros 1 e 2 mostram o Adega de hoje (a lista é longa, a pesquisa só olha o nome e a busca pela destilaria deixa o Estoque vazio); os quadros 3 a 6 mostram as decisões fechadas (as três pilhas garrafas, doses e desejos; o mesmo card com a foto do rótulo e o tipo escrito; as duas sem número são NAS e "12 anos" conta como 12; "Doses de Springbank" só traz as doses); o quadro 7 traz as perguntas finais de validação.
 
 ![Captura da página final da super consulta no Adega, com os sete quadros em ordem](docs/img/cenarios-visuais/02-adega-super-consulta-pagina-completa-rodada-3.png)
-
-*Diagrama de decisão final gerado pela grill-with-ui (artefato da entrevista).* Diagrama da entrevista "Dama do Ouro no Android ou na web": mostra como uma venda é salva hoje e as opções de plataforma para a próxima versão, com a opção A, manter venda e consulta no APK Android, marcada como decidida na Q1.
-
-![Diagrama de decisão final gerado pela grill-with-ui: O caixa da feira e o acesso pela web](docs/img/grill-with-ui/05-diagrama-decisao-final.png)
 
 ## Resumo visual da review (exclusivo da Fábrica)
 
