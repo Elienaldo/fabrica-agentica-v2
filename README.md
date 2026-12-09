@@ -34,6 +34,10 @@ Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A sk
 
 ![Captura da página final da super consulta no Adega, com os sete quadros em ordem](docs/img/cenarios-visuais/02-adega-super-consulta-pagina-completa-rodada-3.png)
 
+*Diagrama de decisão final gerado pela grill-with-ui (artefato da entrevista).* Diagrama da entrevista "Dama do Ouro no Android ou na web": mostra como uma venda é salva hoje e as opções de plataforma para a próxima versão, com a opção A, manter venda e consulta no APK Android, marcada como decidida na Q1.
+
+![Diagrama de decisão final gerado pela grill-with-ui: O caixa da feira e o acesso pela web](docs/img/grill-with-ui/05-diagrama-decisao-final.png)
+
 ## Resumo visual da review (exclusivo da Fábrica)
 
 Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
