@@ -8,7 +8,7 @@ A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo most
 
 ## grill-with-ui
 
-A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-with-ui), substitui a skill **Grill Me** usada hoje na fábrica. Na Fábrica Agêntica V2, ela é usada na fase de research: nas entrevistas com interface HTML, nos diagramas e no painel lateral de prós e contras com a opção recomendada.
+A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-with-ui), conduz as entrevistas da research. Na Fábrica Agêntica V2, ela é usada na fase de research: nas entrevistas com interface HTML, nos diagramas e no painel lateral de prós e contras com a opção recomendada.
 
 *Tela de entrevista.*
 
@@ -145,7 +145,7 @@ flowchart LR
 
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
 - **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
-- **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o caminho do artefato na branch da feature (`.specs/features/<feature>/`), conferido no remoto; texto integral colado é proibido.
+- **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o caminho do artefato na branch da feature, conferido no remoto; texto integral colado é proibido.
 - **Sem registros (regra 32 removida em 01/12/2026):** o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento: sem arquivo de estado por seção, sem respostas do painel, sem livro-razão nem índice de branches, sem log nem anotação automática. A fonte é o próprio histórico do chat (ler não é gravar), o Cursor e o repositório. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.
 - **Regra de ouro:** backup antes de alterar, hash antes e depois, reler o que foi salvo. Skills mudam no box, no espelho `skills/` e na descrição do bot ao mesmo tempo.

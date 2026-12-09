@@ -16,8 +16,8 @@ A fábrica recebe um pedido do humano e entrega código mergeado. Cada feature r
 
 1. **Entrada (Bootstrapper):** recebe o pedido do humano, cria o nome da feature (`feat-...` ou `fix-...`), roda o script de criação de seção (`scripts/criar-secao-feature.py`, que usa o bot **Âncora V2** para abrir a seção nova e depois o devolve à seção Fábrica Agêntica V2), confere a seção pelo nome exato, cria o Arquiteto dentro dela e sai de cena. O Arquiteto não é criado à mão no app: é criado dinamicamente, um por feature. O Bootstrapper não classifica e não fala com o Cursor; mais tarde ele também encerra a feature (item 9).
 2. **Avaliação e classificação (Arquiteto):** recebe do Bootstrapper só o pedido original e o nome da feature. Classifica criticidade, risco e complexidade (baixa, média ou alta) e responde às 5 perguntas SIM/NÃO: 1. muda arquitetura? 2. afeta mais de um serviço, ou um componente de que muitos dependem? 3. tem ambiguidade de requisito? 4. é difícil de desfazer (dados persistidos, migração ou quebra de contrato de API)? 5. toca autenticação, permissões, dados pessoais ou segredos? A tag do humano (ex.: "utilize como alta") tem prioridade e dispensa as perguntas. Não há roteamento fixo: o Arquiteto decide começar por research, plan ou implement.
-3. **Research:** o Arquiteto acumula as funções de engenharia de produto, design de front-end (cenários visuais e protótipo, entregas distintas) e advogado do diabo (matriz de objeções). Usa as skills de research (seção 4). Entrevista humana obrigatória quando surgir pergunta que só o humano responde. Cenários visuais são quadros estáticos do fluxo e não servem como protótipo; o protótipo é interativo e clicável e exige OK explícito do humano antes do plan, em validação separada da dos cenários. Para telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), o protótipo clicável é obrigatório na research, junto com os cenários; sem protótipo validado, a research não avança. Saída: PRD (`tlc-prd`) ou design doc (`tlc-discover`). Os artefatos ficam em `.specs/features/<feature>/`, criada pela research dentro da branch da feature, com o push da branch liberado (desde 01/12/2026).
-4. **Plan:** sessão nova do Cursor com a `tlc-spec-lean` em modo plan (sempre pedir o planejamento e os checks). Artefatos na pasta da feature: `plan.md`, `checks.md`, `verification.md`, `STATE.md` e `LESSONS.md` (em `.specs/features/<feature>/`, na branch da feature). **Aprovação do plan fica só no plan.md (desde 01/12/2026).** Quando o humano aprovar o plan, peça à sessão do plan que anote a aprovação dentro do próprio `plan.md` (data e a frase do humano). Nunca grave a aprovação em arquivo de registro separado, log, arquivo de estado ou anotação automática. Com o plan aprovado e `plan.md` e `checks.md` conferidos, o lançamento da sessão do implement no Cursor não pede nova aprovação do humano. Se o Auto-review mostrar um cartão nesse lançamento, isso é do app, não da fábrica: avise o humano em uma frase e siga quando ele permitir.
+3. **Research:** o Arquiteto acumula as funções de engenharia de produto, design de front-end (cenários visuais e protótipo, entregas distintas) e advogado do diabo (matriz de objeções). Usa as skills de research (seção 4). Entrevista humana obrigatória quando surgir pergunta que só o humano responde. Cenários visuais são quadros estáticos do fluxo e não servem como protótipo; o protótipo é interativo e clicável e exige OK explícito do humano antes do plan, em validação separada da dos cenários. Para telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), o protótipo clicável é obrigatório na research, junto com os cenários; sem protótipo validado, a research não avança. Saída: PRD (`tlc-prd`) ou design doc (`grill-with-ui`). Cada artefato gerado por skill fica onde a própria skill o salva, dentro da branch da feature. O push da branch é liberado (desde 01/12/2026).
+4. **Plan:** sessão nova do Cursor com a `tlc-spec-lean` em modo plan (sempre pedir o planejamento e os checks). Artefatos gerados pela skill: `plan.md`, `checks.md`, `verification.md`, `STATE.md` e `LESSONS.md` (na branch da feature, onde a skill os salva). **Aprovação do plan fica só no plan.md (desde 01/12/2026).** Quando o humano aprovar o plan, peça à sessão do plan que anote a aprovação dentro do próprio `plan.md` (data e a frase do humano). Nunca grave a aprovação em arquivo de registro separado, log, arquivo de estado ou anotação automática. Com o plan aprovado e `plan.md` e `checks.md` conferidos, o lançamento da sessão do implement no Cursor não pede nova aprovação do humano. Se o Auto-review mostrar um cartão nesse lançamento, isso é do app, não da fábrica: avise o humano em uma frase e siga quando ele permitir.
 5. **Implement:** sessão nova do Cursor com a `tlc-spec-lean` em modo implement. Teste vermelho é parada e a asserção nunca é enfraquecida. Com tudo verde, o modelo do Cursor faz o push na branch da feature, e o push final cria o PR. O push das fases anteriores (artefatos) é permitido e não abre PR; PR e rascunho de PR só nascem ao fim do implement verificado.
 6. **Review:** obrigatória antes do merge. Sessão nova do Cursor com a `the-judge` no PR (`--pr <número>`). O Arquiteto gera o resumo visual em HTML para o humano, obrigatoriamente pelo modelo `exemplos/review-visual/modelo-resumo-review.html`, corrige should fix e nit na sessão da review e leva ao humano blocker, should fix complexo ou com risco e as travas anti-loop.
 7. **Merge:** o Arquiteto dispara o merge no GitHub quando a última rodada da the-judge vem limpa e não há blocker pendente (nit pode ficar).
@@ -122,29 +122,26 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 
 - **O que é:** skill de especificação e execução (nome real: `tlc-spec-lean`).
 - **Usos na fábrica:**
-  - **Plan:** gera na pasta da feature `plan.md` e `checks.md` (sempre pedir planejamento E checks), além de `verification.md` (reservado), `STATE.md` e `LESSONS.md`.
+  - **Plan:** gera `plan.md` e `checks.md` (sempre pedir planejamento E checks), além de `verification.md` (reservado), `STATE.md` e `LESSONS.md`.
   - **Implement:** executa o que foi planejado. Os commits, os gates e a verificação são internos da skill.
 - **Quem usa:** o modelo do Cursor, disparado pelo Arquiteto. A `tlc-plan` e a `tlc-implement` continuam válidas, mas a `tlc-spec-lean` é a escolha padrão, a menos que o humano diga outra coisa.
 
-### 4.3 grill-me
+### 4.3 grill-with-ui
 
-- **O que é:** skill de **questionamentos** (perguntas duras), para qualquer projeto.
+- **O que é:** skill de Jason Ku ([jasonku09/grill-with-ui](https://github.com/jasonku09/grill-with-ui)) que conduz a **entrevista com interface HTML** (perguntas duras), para qualquer projeto. O Arquiteto a usa na research.
+- **O que a fábrica usa:** perguntas em cartões com opções e uma recomendada, painel de prós e contras ("Explore deeper"), diagramas ("Visualize"), discussão por questão e o design doc final (documento e visual em HTML), com saída em português via `AGENTS.md`.
+- **Instalação da grill-with-ui:** nome: `grill-with-ui`; link: https://github.com/jasonku09/grill-with-ui; o que faz: conduz a entrevista da research com interface HTML, com perguntas em cartões, painel de prós e contras e diagramas.
 - **Atenção:** pergunta para o humano interrompe a research até a resposta real ser registrada.
 
 ### 4.4 wayfinder
 
-- **O que é:** skill de mapa de decisões, opcional, **só para início de projeto**; convive com o grill-me, e um não substitui o outro.
+- **O que é:** skill de mapa de decisões, opcional, **só para início de projeto**; convive com a grill-with-ui, e um não substitui o outro.
 - **Quem decide:** o Arquiteto; se ele não conseguir decidir, pergunta ao humano.
 
 ### 4.5 prototype
 
 - **O que é:** skill de **protótipo descartável**, interativo e clicável, que nunca vira código de produção. Não é cenário visual: cenários visuais são quadros estáticos para o usuário experimentar o fluxo da funcionalidade e não substituem o protótipo.
 - **Quando usa:** dúvida visual ou de interação (feature nova, mudança grande de front-end ou pedido do humano); e, de forma obrigatória, em telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), junto com os cenários visuais. Os dois são entregues e validados em separado. O OK explícito do humano ao protótipo é obrigatório antes do plan; quando o protótipo for obrigatório, sem essa validação a research não avança.
-
-### 4.6 tlc-discover
-
-- **O que é:** skill do Tech Leads Club que conduz uma **entrevista** e gera um **design document**, em `.design/<nome>.md` (situação, problema, sucesso, fronteira, forma, decisões-chave e trabalho em fatias).
-- **Observação:** se o risco for baixo, ela responde num parágrafo e não gera arquivo.
 
 ### 4.7 tlc-prd
 
@@ -168,12 +165,12 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 ## 28. Conversa nova por fase e handoff enxuto (economia de contexto)
 Decisão do Elienaldo em 11/11/2026. Cada fase abre uma conversa, grupo ou sessão nova; o handoff leva só a decisão tomada e o link ou caminho do artefato; evita-se vaivém de status; com os agentes do Cursor, o pedido completo vai só na abertura da sessão da fase; confirmação de sim ou não em uma frase. Texto completo em cada ficha (`modelos/arquiteto.md`, `modelos/bootstrapper.md`) e na skill `arquiteto-fases`. A regra não remove gates, autorizações nem validações humanas.
 
-**Pasta da feature fixa, push liberado e handoff só com caminho (desde 01/12/2026).** Decisão do Elienaldo (por voz). Texto canônico nas seções 14 e 28 de `arquiteto-fases` e na seção 12 de `arquiteto-review-merge`:
-1. Os artefatos de todas as fases ficam na pasta `.specs/features/<feature>/` do repositório do sistema. A pasta `.specs/features/` já existe na `main` do sistema (sem `.gitkeep`); a subpasta da feature é criada pela research, dentro da branch da feature.
+**Artefatos na branch da feature, push liberado e handoff só com caminho (desde 01/12/2026).** Decisão do Elienaldo (por voz). Texto canônico nas seções 14 e 28 de `arquiteto-fases` e na seção 12 de `arquiteto-review-merge`:
+1. Cada artefato gerado por skill fica onde a própria skill o salva, dentro da branch da feature; as regras não fixam caminho nem quem cria a pasta, porque a skill já sabe onde salvar e isso pode mudar (decisão do Elienaldo em 09/12/2026).
 2. O push da branch da feature é liberado desde a research (nunca na `main`). PR e rascunho de PR continuam proibidos até o implement verificado; o prompt de research e de plan leva o bloco de restrição, agora sem a proibição de push.
 3. Cada fase abre a partir dessa branch e recebe só o caminho do artefato. É proibido colar o texto integral de artefato no prompt. Imagens e binários continuam como anexo de arquivo no lançamento.
    a. Validação mecânica: antes de abrir a fase, o Arquiteto confirma que o arquivo existe no remoto, na branch.
-   b. Se não existir: retry automático; o Arquiteto pede a recriação do artefato na pasta padrão da branch e só escala ao Elienaldo se a recriação falhar duas vezes.
+   b. Se não existir: retry automático; o Arquiteto pede a recriação do artefato na branch e só escala ao Elienaldo se a recriação falhar duas vezes.
 4. Resolve a contradição entre a proibição de push em research e plan (seção 14, reforçada na seção 12) e o handoff só com caminho (seção 28, item 2). Decisão em `markdown/decisoes/2026-12-01-pasta-feature-push-handoff-caminho.md`.
 
 ## 32. Arquivo de estado por seção (removida em 01/12/2026)

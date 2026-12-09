@@ -4,7 +4,7 @@ Registro em texto da fase IMPLEMENT na V2. Entra depois do handoff da fase PLAN,
 
 ```mermaid
 flowchart LR
-  A[HANDOFF do PLAN: caminho da pasta da feature] -- como insumo de implementação --> B[Arquiteto]
+  A[HANDOFF do PLAN: caminho dos artefatos do plan] -- como insumo de implementação --> B[Arquiteto]
   B -- solicita ao Cursor sessão nova e dispara o modelo --> S
   subgraph S[TLC Spec Lean, modo IMPLEMENT, via Cursor, modelo informado ou padrão; Verifier e commits internos]
     BU[Build: executa o que foi planejado] --> TU[Testes unitários locais]
@@ -23,9 +23,9 @@ flowchart LR
 
 | Peça | O que faz |
 | --- | --- |
-| HANDOFF do PLAN | Entrega o caminho da pasta da feature (com `plan.md` e `checks.md`). |
+| HANDOFF do PLAN | Entrega o caminho dos artefatos do plan (`plan.md` e `checks.md`). |
 | Arquiteto | Solicita ao Cursor a sessão nova da fase e o disparo da skill pelo modelo (só o Arquiteto dispara o Cursor). Orienta o modelo a fazer o push ao final se a verificação passar. Não escreve código. |
-| TLC Spec Lean (modo implement) | Disparada via Cursor, com o modelo informado ou o padrão. Recebe só o caminho da pasta da feature (`.specs/features/<feature>/`, conferido no remoto, na branch) e executa o que foi planejado. |
+| TLC Spec Lean (modo implement) | Disparada via Cursor, com o modelo informado ou o padrão. Recebe só o caminho dos artefatos do plan (conferido no remoto, na branch) e executa o que foi planejado. |
 | Build | A skill executa o que foi planejado. |
 | Testes unitários | Rodam localmente, a partir dos checks do plan. |
 | Verificação | Subtarefa interna da skill (Verifier, parte da TLC Spec Lean, não é fase nem agente): confere se tudo está verde e gera o `verification.md`. Os commits também são internos da skill. |
