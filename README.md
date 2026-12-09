@@ -6,32 +6,33 @@ A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo most
 
 **Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-12-01
 
-## Grill Me With UI
+## grill-with-ui
 
-A skill **Grill Me With UI** (`grill-with-ui`, de mattpocock/skills) substitui a skill **Grill Me** usada hoje na fábrica, principalmente na research.
-
-- Faz entrevista técnica e arquitetural com uma interface HTML agradável para quem não é técnico.
-- Gera diagramas de decisão.
-- Mostra um painel de prós e contras com a opção recomendada.
-- Tem um chat por questão.
-- Entrega o output em português por meio de instrução no AGENTS.md.
-- Salva os artefatos em Markdown e HTML na pasta `docs`: `docs/<slug>-design.md` e `docs/<slug>-visual.html`.
-
-![Tela de entrevista da Grill Me With UI](docs/img/grill-with-ui/01-entrevista.png)
+A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-with-ui), substitui a skill **Grill Me** usada hoje na fábrica. Na Fábrica Agêntica V2, ela é usada na fase de research: nas entrevistas com interface HTML, nos diagramas e no painel lateral de prós e contras com a opção recomendada.
 
 *Tela de entrevista.*
 
-![Diagrama de decisão gerado pela Grill Me With UI](docs/img/grill-with-ui/02-diagrama.png)
+![Tela de entrevista da grill-with-ui](docs/img/grill-with-ui/01-entrevista.png)
 
 *Diagrama de decisão gerado.*
 
-![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
+![Diagrama de decisão gerado pela grill-with-ui](docs/img/grill-with-ui/02-diagrama.png)
 
 *Tela de questões com prós e contras.*
 
-![Visão completa da Grill Me With UI: entrevista com painel lateral](docs/img/grill-with-ui/04-visao-completa.png)
+![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
 
-*Visão completa: entrevista com painel lateral.*
+## Cenários Visuais
+
+Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A skill **Cenários Visuais** ([Elienaldo/cenarios-visuais](https://github.com/Elienaldo/cenarios-visuais)) ajuda a transformar um relato em uma experiência que o usuário final consegue percorrer e corrigir. É usada na descoberta, quando ainda dá para repensar o fluxo sem investir na implementação. Ela reconstrói o percurso atual pela perspectiva da pessoa, procura lacunas e apresenta quadros ilustrados com legendas curtas, comparando o antes com a proposta quando os dois são conhecidos.
+
+*Remarcação de consulta pelo celular (caso fictício).* Seis quadros ilustrados: no fluxo atual (Hoje), a paciente é interrompida por uma ligação e precisa ligar para a clínica para saber qual horário vale; na Proposta, ao voltar ela vê o horário original confirmado, pode escolher outra opção se a escolhida ficou indisponível e confirma a troca vendo a nova data e hora.
+
+![Storyboard da remarcação de consulta pelo celular, com seis quadros: Hoje e Proposta](docs/img/cenarios-visuais/01-remarcacao-consulta-storyboard.png)
+
+*Super consulta com filtros no Adega (caso real, rodada 3, versão final).* Página final da skill, com sete quadros em ordem e sempre a mesma pessoa: os quadros 1 e 2 mostram o Adega de hoje (a lista é longa, a pesquisa só olha o nome e a busca pela destilaria deixa o Estoque vazio); os quadros 3 a 6 mostram as decisões fechadas (as três pilhas garrafas, doses e desejos; o mesmo card com a foto do rótulo e o tipo escrito; as duas sem número são NAS e "12 anos" conta como 12; "Doses de Springbank" só traz as doses); o quadro 7 traz as perguntas finais de validação.
+
+![Captura da página final da super consulta no Adega, com os sete quadros em ordem](docs/img/cenarios-visuais/02-adega-super-consulta-pagina-completa-rodada-3.png)
 
 ## Resumo visual da review (exclusivo da Fábrica)
 
