@@ -1,7 +1,7 @@
 # Decisão: atualização das skills TLC (lean 3.4.0 e driven 5.1.0) e remoção da tlc-plan e da tlc-implement
 
 **Data:** 11/12/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Complementa:** a seção 14 de `arquiteto-fases`, `2026-12-01-aprovacao-plan-no-plan-md.md` e `2026-11-27-pr-so-apos-implementacao.md` (arquivos históricos mantidos como estão).
 
@@ -9,7 +9,7 @@
 
 A TechLeads.club publicou o release da `tlc-spec-lean` 3.4.0 e da `tlc-spec-driven` 5.1.0 e avisou que a `tlc-plan` e a `tlc-implement` estão deprecadas em favor da `tlc-spec-lean`. O Adega usava a lean 2.1.0 e a driven 4.0.0. A lean 3 não gera mais `checks.md`, `verification.md` nem `LESSONS.md`; o plano passa a ter `## Answers`, `## Must never` e `## External behavior`, e a revisão vai para `review.md` com `verified_sha` e `fix_pass_sha`.
 
-## Decisões do Elienaldo
+## Decisões do humano
 
 1. **Atualizar o Adega e adaptar a V2 juntos, agora,** antes do plan da `feat/perfil-sensorial`: Adega em `tlc-spec-lean` 3.4.0 e `tlc-spec-driven` 5.1.0; regras e documentos da V2 ajustados ao novo formato.
 2. **Remover as skills deprecadas** `tlc-plan` e `tlc-implement`, no Adega (pasta de skills e lockfile) e nas regras e documentos da V2.
@@ -33,5 +33,5 @@ A TechLeads.club publicou o release da `tlc-spec-lean` 3.4.0 e da `tlc-spec-driv
 
 ## Pendências
 
-- Os diagramas `.excalidraw` da V2 (plan, implement, contrato e fluxo completo) não foram alterados e ainda podem citar `checks.md`, `verification.md` ou o Verifier; ficam para revisão do Elienaldo.
+- Os diagramas `.excalidraw` da V2 (plan, implement, contrato e fluxo completo) não foram alterados e ainda podem citar `checks.md`, `verification.md` ou o Verifier; ficam para revisão do humano.
 - Commit e push dos dois repositórios aguardam autorização.

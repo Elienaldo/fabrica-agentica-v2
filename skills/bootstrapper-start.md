@@ -19,10 +19,10 @@ O nome da feature é o prefixo (`feat` ou `fix`), um hífen e o nome da feature 
 - Antes de seguir, confira se o nome já existe ativo (seção ou Arquiteto). Se existir, recuse e avise o humano.
 
 ## 3. Script de criação de seção (passo c)
-Execute no PC-ELIENALDO (`01e97b36-f520-42d0-8a45-dc9c4d82d714`), por Shell com esse machineId:
+Execute no PC do humano (`01e97b36-f520-42d0-8a45-dc9c4d82d714`), por Shell com esse machineId:
 
 ```powershell
-py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\criar-secao-feature.py" "<nome-da-feature>"
+py -3 "$env:USERPROFILE\Projetos\Fabrica-Agentica-V2\scripts\criar-secao-feature.py" "<nome-da-feature>"
 ```
 
 O script cria só a seção da sidebar; não cria bots e não é sessão do Cursor. Sucesso exige exit 0 e relatório `CONCLUIDO`.

@@ -1,7 +1,7 @@
 # Decisão: tirar resultado.json da skill arquiteto-destruicao
 
 **Data:** 15/11/2026, por volta das 22h15 (horário da Bahia)
-**Decisão de:** Elienaldo, por voz
+**Decisão de:** humano, por voz
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

@@ -1,6 +1,6 @@
 """Launcher local: não usa API do app; o companion executa UIA Windows.
 
-Sem registros (01/12/2026, pedido do Elienaldo): não grava log nem relatório em disco.
+Sem registros (01/12/2026, pedido do humano): não grava log nem relatório em disco.
 O relatório do companion vai para um arquivo temporário, lido e apagado na hora;
 o resultado sai só no JSON do terminal.
 """

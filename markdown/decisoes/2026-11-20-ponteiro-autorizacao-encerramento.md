@@ -1,7 +1,7 @@
 # Decisão: ponteiro da mensagem de autorização no handoff de encerramento
 
 **Data:** 20/11/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Complementa:** `2026-11-17-encerramento-sem-reconfirmacao.md` (as travas a, b, c e d continuam; entra a trava e).
 

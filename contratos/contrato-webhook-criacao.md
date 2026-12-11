@@ -4,7 +4,7 @@
 - O **Bootstrapper** recebe a feature autorizada pelo humano e roda no PC:
 
 ```powershell
-py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\criar-secao-feature.py" "cadastro-fornecedor"
+py -3 "$env:USERPROFILE\Projetos\Fabrica-Agentica-V2\scripts\criar-secao-feature.py" "cadastro-fornecedor"
 ```
 
 - O nome é normalizado (NFC, sem espaços nas pontas, `/` e `\` viram hífen). Nome vazio, com caractere invisível ou reservado é recusado.

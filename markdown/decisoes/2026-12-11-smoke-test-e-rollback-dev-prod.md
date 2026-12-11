@@ -1,6 +1,6 @@
 # 11/12/2026 — Smoke test depois de cada subida e rollback de produção (crítica 5)
 
-**Decisão do Elienaldo, 11/12/2026, em chamada de voz com o Mestre de obras.** Resolve a crítica 5 do fluxograma geral da V2 (“dev e prod com verificação fraca”: o documentado era só OK na porta e o teste manual do humano; faltava smoke test e critério de volta para prod).
+**Decisão do humano, 11/12/2026, em chamada de voz com o Mestre de obras.** Resolve a crítica 5 do fluxograma geral da V2 (“dev e prod com verificação fraca”: o documentado era só OK na porta e o teste manual do humano; faltava smoke test e critério de volta para prod).
 
 **A fábrica serve a qualquer projeto.** A atualização, o smoke test e o rollback usam o script, o executável, o banco, os endpoints e as portas **do próprio projeto**. A V2 não fixa nomes de projeto, de executável, de caminho, de banco, de endpoint, de porta nem de script. Cada projeto fornece e documenta isso no próprio repositório (por exemplo, no `AGENTS.md` ou no `README.md` do projeto): script de atualização de dev, script de atualização de prod (com confirmação explícita), cópia de segurança do binário + banco, endpoint de saúde e a consulta de leitura usada no smoke. Se o projeto não tiver algum desses itens, o Arquiteto não improvisa: avisa o humano e pede a definição.
 
@@ -22,4 +22,4 @@
 
 ## Backup
 
-Antes da primeira versão: `C:\Users\Elienaldo\Projetos\backups-fabrica-v2\backup-v2-critica5-20261211\`. Antes da versão agnóstica a projeto: `C:\Users\Elienaldo\Projetos\backups-fabrica-v2\backup-v2-agnostica-20261211\`.
+Antes da primeira versão: `<pasta-do-usuario>\Projetos\backups-fabrica-v2\backup-v2-critica5-20261211\`. Antes da versão agnóstica a projeto: `<pasta-do-usuario>\Projetos\backups-fabrica-v2\backup-v2-agnostica-20261211\`.

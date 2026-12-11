@@ -1,7 +1,7 @@
 # Decisão: remover a regra 32 (exclusão dos cards de execução) da V2
 
 **Data:** 17/11/2026, por volta das 16h40 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

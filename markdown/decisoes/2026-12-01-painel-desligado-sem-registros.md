@@ -1,7 +1,7 @@
 # Decisão: painel de demandas desligado e Bootstrapper e Arquiteto sem registros
 
 **Data:** 01/12/2026, 20:18 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Revoga:** `2026-12-01-arquivo-estado-por-secao.md`, `2026-12-01-estado-pergunta-respondida.md` e `2026-12-01-encerramento-apaga-arquivo-estado.md`.
 
@@ -26,4 +26,4 @@
 - As travas de destruição continuam iguais: remetente, `ListSections`, dry-run, ponteiro, confirmações exatas, ordem fixa, uma tentativa sem retry e reconciliação por `stage` e `removed` do JSON. Nenhuma delas dependia do log nem do arquivo de estado.
 - Os artefatos da própria feature continuam, porque são entregas da feature e não registros de conversa: documento da research com a matriz de objeções e `plan.md`.
 - O Supervisor e os outros bots não foram alterados.
-- Os dados antigos em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\` (arquivos de estado e respostas) e os logs antigos em `scripts/logs/`, que ficam fora do Git, ficaram como estavam: nada foi apagado nem movido.
+- Os dados antigos em `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\` (arquivos de estado e respostas) e os logs antigos em `scripts/logs/`, que ficam fora do Git, ficaram como estavam: nada foi apagado nem movido.

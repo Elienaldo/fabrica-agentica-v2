@@ -13,7 +13,7 @@
   Uso: powershell -NoProfile -ExecutionPolicy Bypass -File servico-painel.ps1 [-PastaEstado <pasta>] [-ArquivoSecoes <arquivo>]
 #>
 param(
-  [string]$PastaEstado = 'C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado',
+  [string]$PastaEstado = (Join-Path $env:USERPROFILE 'Projetos\Fabrica-Agentica-estado'),
   [string]$ArquivoSecoes = '',
   # Desligamento automático: espera inicial após subir, prazo de aba visível (ou que saiu) e de aba oculta.
   [int]$EsperaInicial = 60,

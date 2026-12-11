@@ -41,11 +41,11 @@
         "cancel_button": "Cancelar",
         "mapping_evidence": "diagnostico-t924-20261107/antes-confirmar.json; mapa observado, capacidade real continua não liberada"
     },
-    "escopo_validacao": "Campos de topo (validated, validation_evidence, inventory, bot_delete, section_delete) = rota de TELA (UIA), NAO validada: exige autorizacao de uso unico + abrir-e-cancelar + confirmacao por nome. A validacao de 12/11/2026 (Stage A+B) vale so para o bloco api_interna. ROTA DE TELA (UIA) APOSENTADA em 12/11/2026 por decisao do Elienaldo: nao usar; a rota de API interna e a unica rota de destruicao.",
+    "escopo_validacao": "Campos de topo (validated, validation_evidence, inventory, bot_delete, section_delete) = rota de TELA (UIA), NAO validada: exige autorizacao de uso unico + abrir-e-cancelar + confirmacao por nome. A validacao de 12/11/2026 (Stage A+B) vale so para o bloco api_interna. ROTA DE TELA (UIA) APOSENTADA em 12/11/2026 por decisao do humano: nao usar; a rota de API interna e a unica rota de destruicao.",
     "api_interna": {
         "escopo": "Rota API interna (destruir-secao-api.py --api-real + grokbot_api_client.py). Nao vale para a rota de tela (UIA).",
         "validated": true,
-        "validation_evidence": "Stage A + Stage B, testes reais pela API interna em 12/11/2026 (leitura de inventario, criacao e exclusao de descartaveis). Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do Elienaldo).",
+        "validation_evidence": "Stage A + Stage B, testes reais pela API interna em 12/11/2026 (leitura de inventario, criacao e exclusao de descartaveis). Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do humano).",
         "inventory": {
             "no_virtualization_verified": true,
             "complete_sidebar_verified": true,
@@ -55,18 +55,18 @@
         "bot_delete": {
             "validated": true,
             "rpc": "aiserver.v1.GrokBotService/DeleteGrokBotAgent {id: agentId UUID}",
-            "validation_evidence": "Stage B 12/11/2026 via API interna DeleteGrokBotAgent {id: agentId UUID}, HTTP 200 x2 em bots descartaveis A/B. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do Elienaldo)."
+            "validation_evidence": "Stage B 12/11/2026 via API interna DeleteGrokBotAgent {id: agentId UUID}, HTTP 200 x2 em bots descartaveis A/B. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do humano)."
         },
         "section_delete": {
             "validated": true,
             "rpc": "aiserver.v1.GrokBotService/UpdateGrokBotUserRuntimeSettings (lista inteira sem a secao; regra orfao-ciente)",
-            "validation_evidence": "Stage B 12/11/2026 via API interna UpdateGrokBotUserRuntimeSettings (lista inteira sem a secao descartavel), executado por destruir-secao-api.py --api-real, HTTP 200, secoes reais identicas ao backup. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do Elienaldo)."
+            "validation_evidence": "Stage B 12/11/2026 via API interna UpdateGrokBotUserRuntimeSettings (lista inteira sem a secao descartavel), executado por destruir-secao-api.py --api-real, HTTP 200, secoes reais identicas ao backup. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do humano)."
         },
         "room_delete": {
             "validated": true,
             "rpc": "aiserver.v1.GrokBotService/DeleteGrokBotAgent {id: <id do room, kind GROK_BOT_AGENT_KIND_ROOM>} (esquema publico sem DeleteGrokBotRoom)",
-            "validation_evidence": "Stage 6 13/11/2026 19:39 Bahia via API interna DeleteGrokBotAgent {id: roomId} em grupo descartavel, HTTP 200, grupo sumiu, demais 18 agentes intactos. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do Elienaldo).",
-            "nota": "Etapa 6 (grupos da feature) aprovada para implementacao pelo Elienaldo em 13/11/2026 15:20 Bahia. Teste descartavel autorizado e flag liberada pelo Elienaldo em 13/11/2026 19:36 Bahia (stage6_teste_room_delete.py). Exclusao real de grupos segue exigindo autorizacao humana do pedido e --confirmar-grupos."
+            "validation_evidence": "Stage 6 13/11/2026 19:39 Bahia via API interna DeleteGrokBotAgent {id: roomId} em grupo descartavel, HTTP 200, grupo sumiu, demais 18 agentes intactos. Registro: markdown/decisoes/2026-11-15-evidencias-capacidades-destruicao.md (evidencia bruta fora da V2 por decisao do humano).",
+            "nota": "Etapa 6 (grupos da feature) aprovada para implementacao pelo humano em 13/11/2026 15:20 Bahia. Teste descartavel autorizado e flag liberada pelo humano em 13/11/2026 19:36 Bahia (stage6_teste_room_delete.py). Exclusao real de grupos segue exigindo autorizacao humana do pedido e --confirmar-grupos."
         }
     },
     "rota_unica": "api_interna",

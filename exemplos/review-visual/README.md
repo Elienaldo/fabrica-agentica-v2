@@ -6,7 +6,7 @@ O modelo tem seções fixas: cabeçalho, veredito com selo, contagem, legenda do
 
 Esse resumo visual é um resultado exclusivo da Fábrica Agêntica.
 
-Há uma versão preenchida do modelo com a review do PR #1 do Dama do Ouro (feat-dama-do-ouro-research; [1ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339) e [2ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214669041)): [exemplo-pr07-no-modelo.html](exemplo-pr07-no-modelo.html). the-judge, rodada 2 de 3. Veredito Bloqueado; 3 blockers (0 corrigidos, 3 abertos), 4 should-fix (1 corrigido, 3 abertos) e 1 nit (1 corrigido, 0 abertos).
+Há uma versão preenchida do modelo com a review do PR #1 do Dama do Ouro (feat-dama-do-ouro-research; [1ª rodada](https://github.com/<owner>/dama-do-ouro/pull/1#pullrequestreview-6214655339) e [2ª rodada](https://github.com/<owner>/dama-do-ouro/pull/1#pullrequestreview-6214669041)): [exemplo-pr07-no-modelo.html](exemplo-pr07-no-modelo.html). the-judge, rodada 2 de 3. Veredito Bloqueado; 3 blockers (0 corrigidos, 3 abertos), 4 should-fix (1 corrigido, 3 abertos) e 1 nit (1 corrigido, 0 abertos).
 
 Visualização:
 

@@ -1,7 +1,7 @@
 # Decisão: protótipo clicável separado dos cenários visuais
 
 **Data:** 27/11/2026, 01h29 (horário da Bahia)
-**Pedido de:** Elienaldo
+**Pedido de:** humano
 **Executado por:** Mestre de obras
 
 ## Problema
@@ -10,7 +10,7 @@ Na feature "super consulta Dega", os cenários visuais da research foram tratado
 ## O que foi decidido
 1. Cenários visuais e protótipo são entregas diferentes e não se substituem.
 2. Cenários visuais são quadros estáticos que servem para o usuário experimentar visualmente o fluxo da funcionalidade; não servem como protótipo.
-3. Protótipo é uma entrega à parte, interativa e clicável, descartável e que nunca vira código de produção. Precisa da validação explícita do Elienaldo antes de seguir para o plan.
+3. Protótipo é uma entrega à parte, interativa e clicável, descartável e que nunca vira código de produção. Precisa da validação explícita do humano antes de seguir para o plan.
 4. Para telas com muitos campos, filtros, agrupamentos ou ordenações (complexidade média ou alta), o protótipo clicável é obrigatório na fase de research, junto com os cenários.
 5. Os dois são entregues e validados separadamente.
 6. Sem protótipo validado, quando ele for obrigatório, a research não avança para o plan. Nos demais casos, o protótipo continua entrando quando há dúvida visual ou de interação (feature nova, mudança grande de front ou pedido do humano), e o OK explícito do humano, quando houver protótipo, segue obrigatório antes do plan.

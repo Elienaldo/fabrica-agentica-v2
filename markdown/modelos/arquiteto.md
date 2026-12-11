@@ -34,7 +34,7 @@
 
 **Acordar:** sob demanda: handoff do Bootstrapper, resposta do humano no chat ou notificação de conclusão do agente de nuvem.
 
-**Como concreto:** ferramenta de agente de nuvem do Cursor (API v1); skills `arquiteto-regras` (camada 1: núcleo, avaliação inicial e índice) e, na camada 2, `arquiteto-fases`, `arquiteto-research`, `arquiteto-review-merge`, `arquiteto-operacao-cursor`, `arquiteto-comunicacao-humana` e `arquiteto-destruicao` (aviso de encerramento ao Bootstrapper); camada 3: documentos de fase em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\markdown\fases`.
+**Como concreto:** ferramenta de agente de nuvem do Cursor (API v1); skills `arquiteto-regras` (camada 1: núcleo, avaliação inicial e índice) e, na camada 2, `arquiteto-fases`, `arquiteto-research`, `arquiteto-review-merge`, `arquiteto-operacao-cursor`, `arquiteto-comunicacao-humana` e `arquiteto-destruicao` (aviso de encerramento ao Bootstrapper); camada 3: documentos de fase em `$env:USERPROFILE\Projetos\Fabrica-Agentica-V2\markdown\fases`.
 
 **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando a solicitação não indicar outro.
 

@@ -1,7 +1,7 @@
 # Decisão: autorização de encerramento também por cartão de pergunta
 
 **Data:** 29/11/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Complementa:** `2026-11-20-ponteiro-autorizacao-encerramento.md` (a trava e e o campo `autorizacao_ref` continuam; passa a valer também o cartão respondido).
 

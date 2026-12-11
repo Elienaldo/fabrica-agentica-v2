@@ -1,11 +1,11 @@
 # Decisão: subida em dev e prod e pergunta de encerramento logo depois
 
 **Data:** 20/11/2026 (horário da Bahia)
-**Pedido de:** Elienaldo
+**Pedido de:** humano
 **Executado por:** Mestre de obras
 
 ## Problema
-Ao fim do teste local, quando o Elienaldo autorizava a subida, o Arquiteto pedia e fazia a instalação só em produção e esquecia o dev. Depois avisava e esperava o humano pedir o encerramento.
+Ao fim do teste local, quando o humano autorizava a subida, o Arquiteto pedia e fazia a instalação só em produção e esquecia o dev. Depois avisava e esperava o humano pedir o encerramento.
 
 ## O que foi decidido
 1. **Subida autorizada vale para os DOIS ambientes, dev e prod.** Com a confirmação explícita do humano, o Arquiteto pede ao modelo do Cursor (mesma sessão da review, sem sessão nova), no mesmo pedido, a instalação da correção em dev E em prod e acompanha até os dois confirmarem. É proibido pedir ou fazer só prod, mesmo com o dev de teste de pé. Se um falhar ou ficar pendente, o Arquiteto não diz que subiu: avisa qual falhou e pede a decisão.

@@ -4,7 +4,7 @@ A Fábrica Agêntica V2 é a versão nova e atualizada da Fábrica Agêntica (V1
 
 A V2 foi otimizada para reduzir o consumo de tokens. A auditoria de consumo mostrou que a quantidade de bots era o grande vilão: o autoconsumo dos bots e o cache relido a cada mensagem. Por isso a V2 reduziu o número de bots. Os motivos são conhecidos, mas essa redução ainda não foi comprovada em teste real.
 
-**Dono:** Elienaldo Bittencourt · **Última atualização deste README:** 2026-12-01
+**Dono:** humano · **Última atualização deste README:** 2026-12-01
 
 ## grill-with-ui
 
@@ -24,7 +24,7 @@ A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-wit
 
 ## Cenários Visuais
 
-Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A skill **Cenários Visuais** ([Elienaldo/cenarios-visuais](https://github.com/Elienaldo/cenarios-visuais)) ajuda a transformar um relato em uma experiência que o usuário final consegue percorrer e corrigir. É usada na descoberta, quando ainda dá para repensar o fluxo sem investir na implementação. Ela reconstrói o percurso atual pela perspectiva da pessoa, procura lacunas e apresenta quadros ilustrados com legendas curtas, comparando o antes com a proposta quando os dois são conhecidos.
+Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A skill **Cenários Visuais** ([<owner>/cenarios-visuais](https://github.com/<owner>/cenarios-visuais)) ajuda a transformar um relato em uma experiência que o usuário final consegue percorrer e corrigir. É usada na descoberta, quando ainda dá para repensar o fluxo sem investir na implementação. Ela reconstrói o percurso atual pela perspectiva da pessoa, procura lacunas e apresenta quadros ilustrados com legendas curtas, comparando o antes com a proposta quando os dois são conhecidos.
 
 *Remarcação de consulta pelo celular (caso fictício).* Seis quadros ilustrados: no fluxo atual (Hoje), a paciente é interrompida por uma ligação e precisa ligar para a clínica para saber qual horário vale; na Proposta, ao voltar ela vê o horário original confirmado, pode escolher outra opção se a escolhida ficou indisponível e confirma a troca vendo a nova data e hora.
 
@@ -38,7 +38,7 @@ Ilustre o fluxo, encontre lacunas e valide a experiência antes do código. A sk
 
 Na fase de review, o Arquiteto transforma os findings da the-judge num HTML para o humano decidir, sempre pelo modelo [`exemplos/review-visual/modelo-resumo-review.html`](exemplos/review-visual/modelo-resumo-review.html). É um resultado exclusivo da Fábrica Agêntica.
 
-Há uma versão preenchida do modelo com a review do PR #1 do Dama do Ouro (feat-dama-do-ouro-research; [1ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214655339) e [2ª rodada](https://github.com/Elienaldo/dama-do-ouro/pull/1#pullrequestreview-6214669041)): [`exemplos/review-visual/exemplo-pr07-no-modelo.html`](exemplos/review-visual/exemplo-pr07-no-modelo.html). the-judge, rodada 2 de 3. Veredito Bloqueado; 3 blockers (0 corrigidos, 3 abertos), 4 should-fix (1 corrigido, 3 abertos) e 1 nit (1 corrigido, 0 abertos).
+Há uma versão preenchida do modelo com a review do PR #1 do Dama do Ouro (feat-dama-do-ouro-research; [1ª rodada](https://github.com/<owner>/dama-do-ouro/pull/1#pullrequestreview-6214655339) e [2ª rodada](https://github.com/<owner>/dama-do-ouro/pull/1#pullrequestreview-6214669041)): [`exemplos/review-visual/exemplo-pr07-no-modelo.html`](exemplos/review-visual/exemplo-pr07-no-modelo.html). the-judge, rodada 2 de 3. Veredito Bloqueado; 3 blockers (0 corrigidos, 3 abertos), 4 should-fix (1 corrigido, 3 abertos) e 1 nit (1 corrigido, 0 abertos).
 
 Visualização:
 
@@ -193,10 +193,10 @@ Fabrica-Agentica-V2/
 | Scripts, config e testes | `scripts/` |
 | Diagramas | `excalidraw/`, índice em `excalidraw/LINKS.md` |
 | Painel de demandas (desativado desde 01/12/2026) | `painel/painel-de-demandas.html` (real) e `painel/painel-de-demandas-simulado.html` (simulado), só como histórico |
-| Arquivos de estado e respostas antigos (sem uso desde 01/12/2026) | `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\`, fora do Git; ficaram como estavam e nada novo é gravado |
+| Arquivos de estado e respostas antigos (sem uso desde 01/12/2026) | `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\`, fora do Git; ficaram como estavam e nada novo é gravado |
 | Aviso da resposta ao Arquiteto (sem uso desde 01/12/2026) | webhook assinado (`X-Painel-Signature`, HMAC-SHA256) da rotina do Mestre de obras, que repassa por mensagem entre agentes só ao Arquiteto da seção. URL e segredo nas variáveis de usuário `FABRICA_V2_ARQUITETO_<8 primeiros do id>_WEBHOOK_URL` / `_KEY`, nunca no Git |
 | Modelo e exemplos do resumo visual da review | `exemplos/review-visual/` |
 
 ## 10. Painel de demandas (desativado)
 
-Desativado desde 01/12/2026, a pedido do Elienaldo: o serviço local foi parado e os arquivos em `painel/` ficam no repositório só como histórico (decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`).
+Desativado desde 01/12/2026, a pedido do humano: o serviço local foi parado e os arquivos em `painel/` ficam no repositório só como histórico (decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`).

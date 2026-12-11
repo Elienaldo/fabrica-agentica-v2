@@ -1,7 +1,7 @@
 # Decisão: o handoff do Arquiteto dispensa a reconfirmação do humano no encerramento
 
 **Data:** 17/11/2026, ~17:59 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 **Substitui:** o passo 4 de `2026-11-17-encerramento-feature-bootstrapper.md` (o Bootstrapper confirma direto com o humano). O restante daquela decisão continua valendo.
 

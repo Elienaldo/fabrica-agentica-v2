@@ -1,7 +1,7 @@
 # Registro: descrição do Bootstrapper no app alinhada à ficha
 
 **Data:** 15/11/2026, 22h38 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 
 ## O que foi feito

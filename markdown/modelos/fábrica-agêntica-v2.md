@@ -2,7 +2,7 @@
 
 Visão geral e regras comuns da Fábrica Agêntica V2, no estado atual. Cada bot tem a sua ficha em `modelos/` (`bootstrapper.md` e `arquiteto.md`); este documento guarda o que é comum à fábrica: fluxo, regras, limites, política de modelos, skills e ciclo de vida.
 
-Dono do documento: Elienaldo Bittencourt. Redigido pelo Mestre de obras. Adaptado em 15/11/2026 a partir do documento geral da fábrica anterior (`fábrica-agêntica.md`).
+Dono do documento: humano. Redigido pelo Mestre de obras. Adaptado em 15/11/2026 a partir do documento geral da fábrica anterior (`fábrica-agêntica.md`).
 
 Fontes: `README.md`, as fichas em `modelos/`, as skills `arquiteto-*` e `bootstrapper-*` (espelho em `skills/`) e os documentos de fase em `markdown/fases/`. Em caso de divergência, valem as skills e as fichas.
 
@@ -164,15 +164,15 @@ Skills não são agentes: são instruções que o modelo do Cursor executa a ped
 | Avisos dos scripts | Bootstrapper | Recebe por webhook o aviso de criação e repassa ao humano. O script de destruição não envia webhook: o Bootstrapper lê o resultado e avisa o humano. Não corrige, não reexecuta e não decide. |
 
 ## 28. Conversa nova por fase e handoff enxuto (economia de contexto)
-Decisão do Elienaldo em 11/11/2026. Cada fase abre uma conversa, grupo ou sessão nova; o handoff leva só a decisão tomada e o link ou caminho do artefato; evita-se vaivém de status; com os agentes do Cursor, o pedido completo vai só na abertura da sessão da fase; confirmação de sim ou não em uma frase. Texto completo em cada ficha (`modelos/arquiteto.md`, `modelos/bootstrapper.md`) e na skill `arquiteto-fases`. A regra não remove gates, autorizações nem validações humanas.
+Decisão do humano em 11/11/2026. Cada fase abre uma conversa, grupo ou sessão nova; o handoff leva só a decisão tomada e o link ou caminho do artefato; evita-se vaivém de status; com os agentes do Cursor, o pedido completo vai só na abertura da sessão da fase; confirmação de sim ou não em uma frase. Texto completo em cada ficha (`modelos/arquiteto.md`, `modelos/bootstrapper.md`) e na skill `arquiteto-fases`. A regra não remove gates, autorizações nem validações humanas.
 
-**Artefatos na branch da feature, push liberado e handoff só com caminho (desde 01/12/2026).** Decisão do Elienaldo (por voz). Texto canônico nas seções 14 e 28 de `arquiteto-fases` e na seção 12 de `arquiteto-review-merge`:
-1. Cada artefato gerado por skill fica onde a própria skill o salva, dentro da branch da feature; as regras não fixam caminho nem quem cria a pasta, porque a skill já sabe onde salvar e isso pode mudar (decisão do Elienaldo em 09/12/2026).
+**Artefatos na branch da feature, push liberado e handoff só com caminho (desde 01/12/2026).** Decisão do humano (por voz). Texto canônico nas seções 14 e 28 de `arquiteto-fases` e na seção 12 de `arquiteto-review-merge`:
+1. Cada artefato gerado por skill fica onde a própria skill o salva, dentro da branch da feature; as regras não fixam caminho nem quem cria a pasta, porque a skill já sabe onde salvar e isso pode mudar (decisão do humano em 09/12/2026).
 2. O push da branch da feature é liberado desde a research (nunca na `main`). PR e rascunho de PR continuam proibidos até o implement verificado; o prompt de research e de plan leva o bloco de restrição, agora sem a proibição de push.
 3. Cada fase abre a partir dessa branch e recebe só o caminho do artefato. É proibido colar o texto integral de artefato no prompt. Imagens e binários continuam como anexo de arquivo no lançamento.
    a. Validação mecânica: antes de abrir a fase, o Arquiteto confirma que o arquivo existe no remoto, na branch.
-   b. Se não existir: retry automático; o Arquiteto pede a recriação do artefato na branch e só escala ao Elienaldo se a recriação falhar duas vezes.
+   b. Se não existir: retry automático; o Arquiteto pede a recriação do artefato na branch e só escala ao humano se a recriação falhar duas vezes.
 4. Resolve a contradição entre a proibição de push em research e plan (seção 14, reforçada na seção 12) e o handoff só com caminho (seção 28, item 2). Decisão em `markdown/decisoes/2026-12-01-pasta-feature-push-handoff-caminho.md`.
 
 ## 32. Arquivo de estado por seção (removida em 01/12/2026)
-Removida a pedido do Elienaldo em 01/12/2026 (por voz): o painel de demandas foi desligado e o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento (arquivo de estado, respostas do painel, livro-razão, log ou anotação automática). Os arquivos antigos em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\` ficaram como estavam. Decisão: `../decisoes/2026-12-01-painel-desligado-sem-registros.md`.
+Removida a pedido do humano em 01/12/2026 (por voz): o painel de demandas foi desligado e o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento (arquivo de estado, respostas do painel, livro-razão, log ou anotação automática). Os arquivos antigos em `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\` ficaram como estavam. Decisão: `../decisoes/2026-12-01-painel-desligado-sem-registros.md`.

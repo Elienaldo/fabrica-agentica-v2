@@ -82,4 +82,4 @@ Referências a "seção N de arquiteto-regras" em outros artefatos resolvem por 
 - §32 (arquivo de estado por seção, painel de demandas): removida em 01/12/2026, sem bloco.
 
 ## Camada 3 — contexto de fase
-Documentos em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\markdown\fases` (fase-research.md, fase-plan.md, fase-implement.md, fase-review.md). Leia o documento da fase antes de conduzi-la. (§20, no bloco `arquiteto-fases`)
+Documentos em `$env:USERPROFILE\Projetos\Fabrica-Agentica-V2\markdown\fases` (fase-research.md, fase-plan.md, fase-implement.md, fase-review.md). Leia o documento da fase antes de conduzi-la. (§20, no bloco `arquiteto-fases`)

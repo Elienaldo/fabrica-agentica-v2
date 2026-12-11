@@ -1,7 +1,7 @@
 # Decisão: aprovação do plan fica só no plan.md
 
 **Data:** 01/12/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Complementa:** a seção 14 de `arquiteto-fases` e `2026-12-01-painel-desligado-sem-registros.md` (a aprovação não vai para arquivo de registro separado).
 
@@ -9,7 +9,7 @@
 
 1. A aprovação do plan pelo humano fica só no próprio `plan.md`: a sessão do plan anota a data e a frase do humano. Nunca em arquivo de registro separado, log, arquivo de estado ou anotação automática.
 2. Com o plan aprovado e `plan.md` e `checks.md` conferidos, o lançamento da sessão do implement no Cursor não pede nova aprovação do humano.
-3. Foi proposta ao Elienaldo uma regra de Auto-review do app para lançar e responder agentes do Cursor nos repositórios Adega e fabrica-agentica-v2. Essa regra é do app, não da fábrica: se o Auto-review mostrar um cartão no lançamento do implement, o Arquiteto avisa o humano em uma frase e segue quando ele permitir.
+3. Foi proposta ao humano uma regra de Auto-review do app para lançar e responder agentes do Cursor nos repositórios Adega e fabrica-agentica-v2. Essa regra é do app, não da fábrica: se o Auto-review mostrar um cartão no lançamento do implement, o Arquiteto avisa o humano em uma frase e segue quando ele permitir.
 
 ## Texto canônico (seção 14 de `arquiteto-fases`)
 

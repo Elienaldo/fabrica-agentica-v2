@@ -1,7 +1,7 @@
 # Decisão — Bootstrapper na lista de bots fixos do cliente da API
 
 **Data:** 15/11/2026, 22h05 (horário da Bahia)
-**Decisão de:** Elienaldo (por voz)
+**Decisão de:** humano (por voz)
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

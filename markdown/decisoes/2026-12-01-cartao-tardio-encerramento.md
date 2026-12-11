@@ -1,12 +1,12 @@
 # Decisão: cartão de encerramento respondido tarde continua válido
 
 **Data:** 01/12/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (confirmado no chat do Bootstrapper)
+**Pedido de:** humano (confirmado no chat do Bootstrapper)
 **Executado por:** Mestre de obras
 **Complementa:** `2026-11-20-ponteiro-autorizacao-encerramento.md` e `2026-11-29-autorizacao-por-cartao-encerramento.md` (a trava e, o campo `autorizacao_ref` e o cartão respondido continuam; no cartão, a janela de 5 minutos deixa de se aplicar).
 
 ## Problema
-No encerramento da feat-adega-iniciar-sem-console, o Arquiteto enviou o cartão de pergunta às 17:03 e o Elienaldo respondeu por volta das 17:37. A trava e exigia que a hora do cartão caísse na janela de 5 minutos de `hora_iso`. As ferramentas de transcrição gravam a hora do ENVIO do cartão, não a da resposta. A regra antiga travou. O Bootstrapper encerrou com o sim direto do Elienaldo.
+No encerramento da feat-adega-iniciar-sem-console, o Arquiteto enviou o cartão de pergunta às 17:03 e o humano respondeu por volta das 17:37. A trava e exigia que a hora do cartão caísse na janela de 5 minutos de `hora_iso`. As ferramentas de transcrição gravam a hora do ENVIO do cartão, não a da resposta. A regra antiga travou. O Bootstrapper encerrou com o sim direto do humano.
 
 ## O que foi decidido
 No encerramento da feature, um cartão de pergunta respondido no chat do próprio Arquiteto vale mesmo se a resposta vier horas ou dias depois do envio. Responder tarde não invalida a autorização.

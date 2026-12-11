@@ -1,7 +1,7 @@
 # Decisão: seção de origem "Fábrica Agêntica V2" nos scripts
 
 **Data:** 15/11/2026, por volta das 22h27 (horário da Bahia)
-**Decisão de:** Elienaldo, por voz
+**Decisão de:** humano, por voz
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

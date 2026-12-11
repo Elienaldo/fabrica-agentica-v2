@@ -42,7 +42,7 @@ humano. notificacao_bootstrapper.py não é mais chamado por este script.
 Bot protegido: SOMENTE o Bootstrapper (fixo, sempre existe, nunca é alvo), casado por
 ID (BOOTSTRAPPER_ID) OU por nome exato "Bootstrapper" (NFC + strip, sensível a
 maiúsculas); na seção alvo ou em --confirmar-bots, aborta antes de excluir.
-(6) Grupos da feature (13/11/2026, aprovado pelo Elienaldo às 15:20 Bahia): só
+(6) Grupos da feature (13/11/2026, aprovado pelo humano às 15:20 Bahia): só
 depois do Arquiteto e da seção, e só com --confirmar-grupos (pares id=nome iguais ao
 plano). Alvo: SOMENTE kind GROK_BOT_AGENT_KIND_ROOM com nome exato (NFC, sensível
 a maiúsculas) <fase>-<feature>, com <fase> em research, plan, implement ou review e
@@ -56,7 +56,7 @@ api_interna.room_delete. A exclusão de grupos (room_delete, via DeleteGrokBotAg
 {id: <id do room>}) foi validada em 13/11/2026 às 19:39 (Bahia), conforme
 contrato-destruicao-api-interna.md, seção "Etapa 6 — grupos da feature". A
 exclusão real de grupos exige autorização humana e --confirmar-grupos.
-Sem registros (01/12/2026, pedido do Elienaldo): o script não grava log em disco e não
+Sem registros (01/12/2026, pedido do humano): o script não grava log em disco e não
 apaga nem grava arquivo de estado da seção; o resultado sai só no JSON do terminal.
 """
 from __future__ import annotations

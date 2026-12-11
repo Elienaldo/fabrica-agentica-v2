@@ -1,7 +1,7 @@
 # Decisão: corrigir no README os bots protegidos
 
 **Data:** 15/11/2026, por volta das 22h35 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

@@ -1,12 +1,12 @@
 # Decisão: paleta de fundo preto no resumo visual da review
 
 **Data:** 28/11/2026, 23h50 (horário da Bahia)
-**Pedido de:** Elienaldo
+**Pedido de:** humano
 **Executado por:** Mestre de obras
 **Substitui:** o item 4 (paleta clara) de `2026-11-27-modelo-resumo-visual-review.md`. Os demais itens daquela decisão (modelo obrigatório, seções fixas, selo, checagens e legenda) permanecem.
 
 ## Problema
-O modelo oficial do resumo visual da review usava paleta clara. O Elienaldo aprovou uma versão com fundo preto (exemplo do PR #17) e pediu que esse visual passasse a ser o oficial.
+O modelo oficial do resumo visual da review usava paleta clara. O humano aprovou uma versão com fundo preto (exemplo do PR #17) e pediu que esse visual passasse a ser o oficial.
 
 ## O que foi decidido
 1. A paleta oficial do modelo `exemplos/review-visual/modelo-resumo-review.html` passa a ser a de fundo preto. A estrutura do modelo não muda.
@@ -14,7 +14,7 @@ O modelo oficial do resumo visual da review usava paleta clara. O Elienaldo apro
 3. O exemplo visível no README da V2 (versão preenchida do PR 7 e o PNG) foi regenerado nesse visual. O exemplo preenchido do PR #17 ficou em `exemplos/review-visual/pr17-fornecedores.html`.
 
 ## Justificativa
-Decisão do Elienaldo, depois de aprovar a versão preta do resumo da review do PR #17, para leitura no app do Grok Bot.
+Decisão do humano, depois de aprovar a versão preta do resumo da review do PR #17, para leitura no app do Grok Bot.
 
 ## Fontes alteradas
 - `exemplos\review-visual\modelo-resumo-review.html`, no box (`/workspace/modelo-review-visual/`) e no PC, que ficaram idênticos.

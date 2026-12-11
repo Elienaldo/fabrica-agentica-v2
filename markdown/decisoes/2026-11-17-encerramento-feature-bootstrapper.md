@@ -1,7 +1,7 @@
 # Decisão: o Bootstrapper passa a encerrar a feature (desenho A)
 
 **Data:** 17/11/2026, à tarde (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 **Atualização (17/11/2026, ~17:59, Bahia):** o passo 4 do desenho (confirmação direta do humano) deixou de valer para o handoff do próprio Arquiteto da seção; ver `2026-11-17-encerramento-sem-reconfirmacao.md`. O restante da decisão segue.
 

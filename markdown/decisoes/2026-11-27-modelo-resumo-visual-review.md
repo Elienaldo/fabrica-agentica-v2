@@ -1,7 +1,7 @@
 # Decisão: modelo do resumo visual da review
 
 **Data:** 27/11/2026, 23h36 (horário da Bahia)
-**Pedido de:** Elienaldo
+**Pedido de:** humano
 **Executado por:** Mestre de obras
 **Atualização (28/11/2026):** o item 4 (paleta clara) foi substituído pela paleta de fundo preto. Ver `2026-11-28-resumo-review-fundo-preto.md`.
 

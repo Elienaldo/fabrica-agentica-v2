@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Cliente real (Connect/JSON) da API interna do Grok Bot, autenticado pela sessao do app no Windows.
 
-Autorizacao: Elienaldo, 12/11/2026 (via Supervisor): item 1 = usar a sessao do app para a API.
+Autorizacao: humano, 12/11/2026 (via Supervisor): item 1 = usar a sessao do app para a API.
 
 Seguranca:
 - O token e o machine id sao decriptados SO em memoria (DPAPI CurrentUser + AES-256-GCM do

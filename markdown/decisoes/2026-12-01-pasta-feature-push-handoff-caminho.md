@@ -1,7 +1,7 @@
 # Decisão: pasta da feature fixa, push liberado desde a research e handoff só com caminho
 
 **Data:** 01/12/2026 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz, 22:06)
+**Pedido de:** humano (por voz, 22:06)
 **Executado por:** Mestre de obras
 **Complementa:** a seção 14 de `arquiteto-fases`, a seção 12 de `arquiteto-review-merge` e `2026-11-27-pr-so-apos-implementacao.md` (o PR só depois do implement continua valendo).
 
@@ -15,24 +15,24 @@ A seção 14 de `arquiteto-fases` proibia o git push em research e plan (reforç
 2. **Push da branch da feature liberado desde a research** (nunca na `main`). PR e rascunho de PR continuam proibidos até o implement verificado.
 3. **Cada fase abre a partir dessa branch recebendo só o caminho do artefato.** Proibido colar o texto integral de artefato no prompt. Imagens e binários continuam como anexo de arquivo no lançamento.
    - a) **Validação mecânica no handoff:** antes de abrir a fase, o Arquiteto confirma que o arquivo existe no remoto, na branch.
-   - b) **Se não existir:** retry automático; o Arquiteto pede a recriação do artefato na pasta padrão da branch e só escala ao Elienaldo se a recriação falhar duas vezes.
+   - b) **Se não existir:** retry automático; o Arquiteto pede a recriação do artefato na pasta padrão da branch e só escala ao humano se a recriação falhar duas vezes.
 
 ## O que mudou
 
-- Skills do Arquiteto (texto novo em staging no box, aplicado por Elienaldo): `arquiteto-fases` (seções 14, 15 e 28), `arquiteto-review-merge` (seção 12), `arquiteto-research` (seção 25, item 7) e `arquiteto-operacao-cursor` (regra de branch).
+- Skills do Arquiteto (texto novo em staging no box, aplicado pelo humano): `arquiteto-fases` (seções 14, 15 e 28), `arquiteto-review-merge` (seção 12), `arquiteto-research` (seção 25, item 7) e `arquiteto-operacao-cursor` (regra de branch).
 - Descrição do Arquiteto: item 5 (opera o Cursor) e seção 28, item 2.
 - Bloco de restrição do prompt de research e plan: sai "Não execute git push"; entra "Salve os artefatos na pasta `.specs/features/<feature>/` e faça git push só da branch da feature, nunca da `main`", mantendo a proibição de PR e rascunho de PR.
 - Verificação ao fim de research e plan: confere que o artefato existe no remoto e que não há PR nem rascunho de PR (o push deixou de ser desvio).
 - Docs: `markdown/modelos/fábrica-agêntica-v2.md`, `markdown/modelos/arquiteto.md`, `markdown/fases/fase-research.md`, `fase-plan.md`, `fase-implement.md` e `README.md` (regra 28).
 - Os diagramas excalidraw não mostram a proibição de push; não foram alterados. O texto "push cria o PR" do implement continua válido para o push final.
-- Os espelhos `skills/<id>.md` só são atualizados depois de Elienaldo aplicar as skills.
+- Os espelhos `skills/<id>.md` só são atualizados depois que o humano aplicar as skills.
 
 ## Pontos em aberto (não decididos)
 
 - **Push que abre PR sozinho:** na API do Cursor, a abertura automática de PR é parâmetro do lançamento (`autoCreatePR`), separado do push. Os lançamentos de research e plan não devem pedir PR automático; conferir no lançamento.
 - **Código no push do implement:** se a verificação falhar, a regra segue sem push do código da implementação (comportamento anterior mantido).
 - **"Falhar duas vezes":** interpretado como duas tentativas de recriação sem o arquivo no remoto.
-- **`.gitkeep` do repositório Adega:** dispensado (01/12/2026, aprovação do Elienaldo) porque a pasta `.specs/features/` já existe no remoto, na `main`, sem `.gitkeep`.
+- **`.gitkeep` do repositório Adega:** dispensado (01/12/2026, aprovação do humano) porque a pasta `.specs/features/` já existe no remoto, na `main`, sem `.gitkeep`.
 - **V1 não alterado:** `supervisor-review-merge`, `supervisor-research` e `supervisor-fases` citam push, PR e handoff por link, e permanecem como estão.
 
 ## Pendência (não aplicada)

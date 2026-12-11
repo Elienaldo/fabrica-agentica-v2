@@ -1,7 +1,7 @@
 # Registro: evidências das capacidades de destruição pela API interna
 
 **Data:** 15/11/2026, por volta das 22h40 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 
 ## O que este registro diz
@@ -17,7 +17,7 @@ As capacidades da rota de API interna usadas por `scripts/destruir-secao-api.py`
 **Fonte:** os campos `validation_evidence` de `scripts/destruir-secao-config.json` antes desta mudança (versão no commit `f3516b6`). Esses testes foram feitos antes da separação da V2, com ferramentas e pastas de diagnóstico da fábrica anterior.
 
 ## Evidência bruta
-Por decisão do Elienaldo, a evidência bruta (relatórios e JSONs dos diagnósticos) fica fora da V2. Os campos `validation_evidence` do config passaram a apontar para este registro, sem caminhos da V1.
+Por decisão do humano, a evidência bruta (relatórios e JSONs dos diagnósticos) fica fora da V2. Os campos `validation_evidence` do config passaram a apontar para este registro, sem caminhos da V1.
 
 ## O que mudou no config
 - Os 4 campos `validation_evidence` do bloco `api_interna` (bloco, `bot_delete`, `section_delete` e `room_delete`) agora trazem um resumo do teste e o ponteiro para este registro.

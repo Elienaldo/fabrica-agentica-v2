@@ -1,7 +1,7 @@
 # Decisão: remover da V2 as citações de evidência de teste da V1
 
 **Data:** 15/11/2026, por volta das 22h33 (horário da Bahia)
-**Decisão de:** Elienaldo
+**Decisão de:** humano
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

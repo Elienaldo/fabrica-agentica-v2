@@ -1,7 +1,7 @@
 # Decisão: Âncora V2 entra no lugar do Âncora antigo na lista de fixos do cliente da API
 
 **Data:** 15/11/2026, por volta das 22h12 (horário da Bahia)
-**Decisão de:** Elienaldo, por voz
+**Decisão de:** humano, por voz
 **Executado por:** Mestre de obras
 
 ## O que foi decidido

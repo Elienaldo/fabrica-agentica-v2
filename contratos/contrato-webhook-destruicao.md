@@ -4,7 +4,7 @@
 - O **Bootstrapper** roda o script no PC, só depois do handoff de encerramento do próprio Arquiteto da seção, que já traz a autorização do humano e o ponteiro `autorizacao_ref` da autorização (mensagem digitada ou cartão respondido), e das travas (dry-run e conferência do ponteiro no histórico do Arquiteto incluídos); fora do handoff, só com a confirmação direta do humano (alvo e alcance), conforme `contratos\contrato-destruicao-api-interna.md` e a skill `bootstrapper-encerramento`:
 
 ```powershell
-py -3 "C:\Users\Elienaldo\Projetos\Fabrica-Agentica-V2\scripts\destruir-secao-api.py" --secao-id "<id da seção>" --api-real
+py -3 "$env:USERPROFILE\Projetos\Fabrica-Agentica-V2\scripts\destruir-secao-api.py" --secao-id "<id da seção>" --api-real
 ```
 
 - Sem `--executar` é só planejamento (dry-run), usado pelo Bootstrapper para validar o handoff. Execução real e regras de confirmação: ver o contrato de API interna.

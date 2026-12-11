@@ -1,13 +1,13 @@
 # Decisão: o encerramento da feature apaga o arquivo de estado da seção
 
 **Data:** 01/12/2026, 00:04 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 **Complementa:** `2026-11-17-encerramento-feature-bootstrapper.md` (a cadeia de exclusão continua igual) e a regra §32 de `arquiteto-regras` (arquivo de estado por seção).
 
 ## Problema
-A regra §32 do Arquiteto cria, fora do Git, um arquivo de estado por seção para o painel de demandas: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Quando o Bootstrapper encerra a feature, a seção é destruída, mas o arquivo ficaria órfão na pasta.
+A regra §32 do Arquiteto cria, fora do Git, um arquivo de estado por seção para o painel de demandas: `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Quando o Bootstrapper encerra a feature, a seção é destruída, mas o arquivo ficaria órfão na pasta.
 
 ## O que foi decidido
 1. No encerramento da feature, `scripts/destruir-secao-api.py` ganha UM passo novo no final da cadeia. A cadeia existente (Arquiteto na etapa 4, seção na etapa 5, grupos na etapa 6) não muda em nada: nenhuma linha existente do script foi alterada, só acrescentadas.

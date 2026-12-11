@@ -1,7 +1,7 @@
 # Decisão: arquivo de estado por seção para o painel de demandas
 
 **Data:** 01/12/2026, ~00:03 (horário da Bahia)
-**Pedido de:** Elienaldo (por voz)
+**Pedido de:** humano (por voz)
 **Executado por:** Mestre de obras
 **Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 
@@ -9,7 +9,7 @@
 O painel de demandas precisa refletir a fase e as pendências de cada seção sem gastar uma rodada de bot a cada clique em Atualizar. O Arquiteto já está no turno quando a fase muda ou quando abre (e quando o humano responde) uma pergunta ou decisão.
 
 ## O que foi decidido
-Nova regra §32 do Arquiteto, na camada 1 (`arquiteto-regras`): um arquivo de estado por seção, fora do Git, em `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Sempre que o Arquiteto muda a fase, abre uma pergunta/decisão para o humano, o humano responde, ou a prioridade é definida ou muda, ele acrescenta uma linha nesse arquivo no mesmo turno. O serviço local do painel ainda não foi construído. A pasta de estado não é criada nesta rodada: os Arquitetos a criam quando forem gravar.
+Nova regra §32 do Arquiteto, na camada 1 (`arquiteto-regras`): um arquivo de estado por seção, fora do Git, em `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Sempre que o Arquiteto muda a fase, abre uma pergunta/decisão para o humano, o humano responde, ou a prioridade é definida ou muda, ele acrescenta uma linha nesse arquivo no mesmo turno. O serviço local do painel ainda não foi construído. A pasta de estado não é criada nesta rodada: os Arquitetos a criam quando forem gravar.
 
 Esta §32 não restabelece a regra 32 removida em 17/11/2026 (`markdown/decisoes/2026-11-17-remover-regra32-v2.md`, sobre exclusão de cards de execução). É uma regra nova, no número que ficou livre no índice da camada 1.
 
@@ -18,7 +18,7 @@ Texto canônico, igual ao da skill `arquiteto-regras`:
 
 ## 32. Arquivo de estado por seção (painel de demandas)
 Sempre que o Arquiteto muda a fase da demanda ou abre uma pergunta/decisão para o humano (cartão ou mensagem que espera resposta dele), acrescenta, no mesmo turno, uma linha ao arquivo de estado da seção. Grava também quando o humano responde (aguardando volta a false) e quando a prioridade é definida ou muda, para o painel não ficar com pendência velha.
-- Caminho, no PC do humano: `C:\Users\Elienaldo\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Um arquivo por seção, fora do repositório e do Git. Crie a pasta e o arquivo se não existirem.
+- Caminho, no PC do humano: `<pasta-do-usuario>\Projetos\Fabrica-Agentica-estado\<id-da-seção>.jsonl`. Um arquivo por seção, fora do repositório e do Git. Crie a pasta e o arquivo se não existirem.
 - Só acrescenta (append). Uma linha JSON por evento, UTF-8 sem BOM. Nunca edita nem apaga linhas anteriores. No PowerShell 5: `[IO.File]::AppendAllText($caminho, $linha + "`n", (New-Object Text.UTF8Encoding $false))`.
 - Cada linha é o retrato completo da demanda naquele momento. O serviço do painel lê só a última linha de cada arquivo.
 - Campos, nesta ordem:
@@ -45,10 +45,10 @@ Exemplo de linha:
 ```
 
 ## O que mudou
-- Biblioteca carregável no box: `arquiteto-regras` (já atualizada pelo Elienaldo; não editada nesta rodada).
+- Biblioteca carregável no box: `arquiteto-regras` (já atualizada pelo humano; não editada nesta rodada).
 - Espelho no PC: `skills\arquiteto-regras.md`.
 - Documentação: `markdown\regras\convencoes-fabrica.md`, `markdown\modelos\fábrica-agêntica-v2.md` e `README.md` (Padrões, regra 32).
-- Fichas e descrições do Arquiteto no app (`markdown\modelos\arquiteto.md` e as descrições dos bots): não alteradas nesta rodada. A descrição já lista deveres e a regra 28, e precisa receber a §32; o Elienaldo atualiza as descrições.
+- Fichas e descrições do Arquiteto no app (`markdown\modelos\arquiteto.md` e as descrições dos bots): não alteradas nesta rodada. A descrição já lista deveres e a regra 28, e precisa receber a §32; o humano atualiza as descrições.
 
 ## Arquivos e hashes (SHA-256, 8 primeiros caracteres)
 | Arquivo (V2) | Antes | Depois |

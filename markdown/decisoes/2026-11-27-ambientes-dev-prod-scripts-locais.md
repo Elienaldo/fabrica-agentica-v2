@@ -1,15 +1,15 @@
 # Decisão: dev e prod atualizados por scripts locais no PC do humano
 
 **Data:** 27/11/2026 (horário da Bahia)
-**Pedido de:** Elienaldo
+**Pedido de:** humano
 **Executado por:** Mestre de obras
 
 ## Problema
-A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo do Cursor "subir o ambiente dev e devolver o link" e instalar a correção em dev e prod. O modelo roda na nuvem, sem acesso ao PC do Elienaldo. Na sessão de review `fix-foto-colada-adicionar-dose-garrafa` (20/11/2026), ele subiu um dev provisório na própria VM, com `go run`, Vite e um túnel temporário, sobre um banco vazio. Também compilou os dois `.exe` para Windows, que ficaram só na nuvem, e deixou a troca em `D:\Projetos\Adega` como passo manual. Nenhuma doc dizia quem fazia essa troca.
+A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo do Cursor "subir o ambiente dev e devolver o link" e instalar a correção em dev e prod. O modelo roda na nuvem, sem acesso ao PC do humano. Na sessão de review `fix-foto-colada-adicionar-dose-garrafa` (20/11/2026), ele subiu um dev provisório na própria VM, com `go run`, Vite e um túnel temporário, sobre um banco vazio. Também compilou os dois `.exe` para Windows, que ficaram só na nuvem, e deixou a troca em `D:\Projetos\Adega` como passo manual. Nenhuma doc dizia quem fazia essa troca.
 
 ## O que foi decidido
 1. O modelo do Cursor não sobe dev nem prod e não devolve link de ambiente.
-2. Os ambientes ficam no PC do Elienaldo (`D:\Projetos\Adega`) e são atualizados por dois scripts no repositório do Adega:
+2. Os ambientes ficam no PC do humano (`D:\Projetos\Adega`) e são atualizados por dois scripts no repositório do Adega:
    - `atualizar-dev.ps1`, que cuida só do `AdegaDev.exe`, na porta 8081.
    - `atualizar-prod.ps1`, que cuida só do `Adega.exe`, na porta 8080, e exige `-Confirmo`.
 3. Cada script faz o seguinte, nesta ordem:
@@ -20,7 +20,7 @@ A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo 
    - troca o binário, sem substituir sqlite, config nem fotos;
    - sobe com `abrir-adegadev.ps1` ou `abrir-adega.ps1`;
    - confere a porta e, se ela não responder, volta o binário anterior.
-4. **Gate:** nenhum script roda sem autorização explícita do Elienaldo. Quem roda é o Arquiteto, no PC dele (Shell com machineId, com aprovação local), ou o próprio Elienaldo, com o comando que o Arquiteto mandar. A regra de subir em dev e prod juntos continua: com a confirmação, rodam os dois scripts a partir do mesmo commit do `main`, e nunca só prod.
+4. **Gate:** nenhum script roda sem autorização explícita do humano. Quem roda é o Arquiteto, no PC dele (Shell com machineId, com aprovação local), ou o próprio humano, com o comando que o Arquiteto mandar. A regra de subir em dev e prod juntos continua: com a confirmação, rodam os dois scripts a partir do mesmo commit do `main`, e nunca só prod.
 
 ## Fontes alteradas
 - Skill `arquiteto-review-merge`, seção 13, alterada na biblioteca carregável e no espelho `skills\` da V2, que ficaram idênticos.
@@ -29,8 +29,8 @@ A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo 
 
 ## Pendências
 - Os scripts ainda não foram rodados.
-- O commit no Adega depende do pedido do Elienaldo. O `main` local tem alterações não commitadas, então o commit deve sair por branch ou worktree.
-- Outros textos ainda falam em "link do dev" de forma resumida: `arquiteto-regras`, `arquiteto-comunicacao-humana`, as fichas `markdown\modelos\arquiteto.md` e `fábrica-agêntica-v2.md`, e o README da V2. Só serão alinhados se o Elienaldo pedir.
+- O commit no Adega depende do pedido do humano. O `main` local tem alterações não commitadas, então o commit deve sair por branch ou worktree.
+- Outros textos ainda falam em "link do dev" de forma resumida: `arquiteto-regras`, `arquiteto-comunicacao-humana`, as fichas `markdown\modelos\arquiteto.md` e `fábrica-agêntica-v2.md`, e o README da V2. Só serão alinhados se o humano pedir.
 
 ## Hashes (SHA-256, 8 primeiros)
 | Arquivo | Antes | Depois |
@@ -42,7 +42,7 @@ A skill `arquiteto-review-merge` (seção 13) e a fase REVIEW mandavam o modelo 
 
 
 ## Complemento (27/11/2026, 01h, Bahia): quem roda os scripts é o modelo do Cursor
-Decisão do Elienaldo: com a autorização explícita dele, o Arquiteto solicita ao modelo do Cursor que rode `D:\Projetos\Adega\atualizar-dev.ps1` (dev) ou `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod) na máquina dele. O Arquiteto não executa os scripts, e isso substitui o item 4 acima, que dava ao Arquiteto ou ao humano a execução. O gate da autorização explícita continua.
+Decisão do humano: com a autorização explícita dele, o Arquiteto solicita ao modelo do Cursor que rode `D:\Projetos\Adega\atualizar-dev.ps1` (dev) ou `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod) na máquina dele. O Arquiteto não executa os scripts, e isso substitui o item 4 acima, que dava ao Arquiteto ou ao humano a execução. O gate da autorização explícita continua.
 
 **Requisito técnico:** o modelo só alcança o PC se a sessão do Cursor rodar no worker privado do Cursor nesse PC (`agent worker start`). Uma sessão na nuvem comum não tem acesso. Em 27/11/2026, por volta de 00h55, nenhum worker privado estava conectado. Sem worker, o Arquiteto avisa o humano em vez de pedir a subida.
 
@@ -61,7 +61,7 @@ Decisão do Elienaldo: com a autorização explícita dele, o Arquiteto solicita
 
 
 ## Complemento (27/11/2026, 01h05, Bahia): quem roda os scripts é o próprio Arquiteto
-Decisão do Elienaldo: com a autorização explícita dele, o próprio Arquiteto executa direto no PC `D:\Projetos\Adega\atualizar-dev.ps1` (dev) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod). O modelo do Cursor não roda esses scripts. Isso substitui o complemento anterior. O gate da autorização explícita continua. Saem a exigência do worker privado do Cursor (`agent worker start`) e o aviso de worker ausente.
+Decisão do humano: com a autorização explícita dele, o próprio Arquiteto executa direto no PC `D:\Projetos\Adega\atualizar-dev.ps1` (dev) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo` (prod). O modelo do Cursor não roda esses scripts. Isso substitui o complemento anterior. O gate da autorização explícita continua. Saem a exigência do worker privado do Cursor (`agent worker start`) e o aviso de worker ausente.
 
 **Por quê:** o Arquiteto já tem acesso ao PC, isso evita um passo extra, evita gastar tokens com o worker, e o modelo não precisa acessar a máquina local.
 

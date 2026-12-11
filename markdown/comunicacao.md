@@ -44,7 +44,7 @@
 
 ## 5. Nome dos canais e encerramento
 
-1. Nome padronizado do grupo de fase (decisão do Elienaldo, 13/11/2026): `<fase>-<nome-da-feature>`, por exemplo `research-feat-nome-da-feature` ou `review-feat-nome-da-feature`. O nome da feature é o mesmo que ela recebe ao ser criada, isto é, o nome da seção criada pelo Bootstrapper (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens). Vale para o grupo de research, o de review e o grupo de qualquer outra fase.
+1. Nome padronizado do grupo de fase (decisão do humano, 13/11/2026): `<fase>-<nome-da-feature>`, por exemplo `research-feat-nome-da-feature` ou `review-feat-nome-da-feature`. O nome da feature é o mesmo que ela recebe ao ser criada, isto é, o nome da seção criada pelo Bootstrapper (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens). Vale para o grupo de research, o de review e o grupo de qualquer outra fase.
    - Formato anterior dos grupos de fase, substituído em 13/11/2026: `feat-<slug>-AAAAMMDD.<tipo>` (tipo `research` ou `review`).
 +
 +3. Em seguida os bots saem do canal, deixando um membro. Assim não recebem mais nada.
@@ -61,7 +61,7 @@
 
 **Ciclo de vida:** permanente; vale para toda feature.
 
-## 7. Pontos em aberto (a confirmar com o Elienaldo)
+## 7. Pontos em aberto (a confirmar com o humano)
 
 - **Prefixo:** o ditado dizia `fit`; foi gravado `feat`, para casar com a branch `feat/`. Confirmar.
 - **Dono do ADR:** quem escreve a linha do veredito não está definido.

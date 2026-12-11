@@ -1,7 +1,7 @@
 # Decisão: pergunta-respondida com o texto exato da pergunta (arquivo de estado do painel)
 
 **Data:** 01/12/2026, 13:08 (horário da Bahia)
-**Pedido de:** Elienaldo (autorização para ajustar a regra dos dois Arquitetos)
+**Pedido de:** humano (autorização para ajustar a regra dos dois Arquitetos)
 **Executado por:** Mestre de obras
 **Status:** REVOGADA em 01/12/2026, por `2026-12-01-painel-desligado-sem-registros.md` (painel desligado, sem arquivo de estado nem registros).
 
@@ -20,9 +20,9 @@ A gravação vem da §32 da skill `arquiteto-regras` (camada 1, `/home/box/agent
 - O formato continua v1; só o campo `pergunta` passa a ser preenchido em `pergunta-respondida`. O serviço do painel já liga `pergunta-respondida` ao cartão pelo texto da pergunta.
 
 ## O que mudou
-- Skill `arquiteto-regras` no box: texto final em staging, aplicado pelo Elienaldo.
+- Skill `arquiteto-regras` no box: texto final em staging, aplicado pelo humano.
 - Espelho `skills/arquiteto-regras.md`, idêntico ao staging.
-- Ficha `markdown/modelos/arquiteto.md` (parágrafo "Arquivo de estado"); o mesmo trecho vai para a descrição dos dois Arquitetos, aplicada pelo Elienaldo.
+- Ficha `markdown/modelos/arquiteto.md` (parágrafo "Arquivo de estado"); o mesmo trecho vai para a descrição dos dois Arquitetos, aplicada pelo humano.
 - Cópias da §32 em `markdown/regras/convencoes-fabrica.md` e `markdown/modelos/fábrica-agêntica-v2.md`, e a regra 32 no `README.md`.
 
 ## Aplicação

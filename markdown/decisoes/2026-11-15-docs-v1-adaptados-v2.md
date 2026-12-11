@@ -1,7 +1,7 @@
 # Decisão: documentos da fábrica anterior adaptados para a V2
 
 **Data:** 15/11/2026, entre 22h24 e 22h30 (horário da Bahia)
-**Decisão de:** Elienaldo, por voz
+**Decisão de:** humano, por voz
 **Executado por:** Mestre de obras
 
 ## O que foi decidido
