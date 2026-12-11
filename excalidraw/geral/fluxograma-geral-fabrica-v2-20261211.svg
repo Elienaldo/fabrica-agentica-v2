@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3330" height="2755" viewBox="0 0 3330 2755" font-family="DejaVu Sans, Arial, sans-serif">
 <defs>
-<marker id="ma1a1aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a1a1aa"/></marker>
-<marker id="m38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
-<marker id="m4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker>
-<marker id="me5e7eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker>
 <marker id="mf87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f87171"/></marker>
+<marker id="m38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+<marker id="me5e7eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker>
+<marker id="m4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker>
+<marker id="ma1a1aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a1a1aa"/></marker>
 </defs>
 <rect width="3330" height="2755" fill="#09090b"/>
 <text font-weight="bold" x="24.0" y="41.9" font-size="34" fill="#e5e7eb" text-anchor="start">Fábrica Agêntica V2 — fluxograma geral (11/12/2026)</text>
@@ -194,13 +194,13 @@
 <text x="2460.0" y="975.0" font-size="14" fill="#e5e7eb" text-anchor="middle">pode ficar).</text>
 <rect x="2638.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
 <text x="2760.0" y="870.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · dev e prod</text>
-<text x="2760.0" y="889.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Com autorização roda</text>
-<text x="2760.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-dev.ps1 + smoke dev</text>
+<text x="2760.0" y="889.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Com autorização roda o script</text>
+<text x="2760.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">de dev do projeto + smoke dev</text>
 <text x="2760.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">antes do OK de prod. Prod só</text>
-<text x="2760.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">com -Confirmo, sempre dev E</text>
-<text x="2760.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">prod, + smoke prod. Passou:</text>
-<text x="2760.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">pergunta se encerra. Falhou:</text>
-<text x="2760.0" y="1003.5" font-size="14" fill="#e5e7eb" text-anchor="middle">rollback.</text>
+<text x="2760.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">com confirmação explícita,</text>
+<text x="2760.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">sempre dev E prod, + smoke</text>
+<text x="2760.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">prod. Passou: pergunta se</text>
+<text x="2760.0" y="1003.5" font-size="14" fill="#e5e7eb" text-anchor="middle">encerra. Falhou: rollback.</text>
 <rect x="2938.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
 <text x="3060.0" y="899.0" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · encerramento</text>
 <text x="3060.0" y="918.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Com o &quot;sim&quot; explícito, só avisa</text>
@@ -258,34 +258,33 @@
 <text x="2460.0" y="1652.0" font-size="14" fill="#e5e7eb" text-anchor="middle">PR mergeado na main: entrega</text>
 <text x="2460.0" y="1671.0" font-size="14" fill="#e5e7eb" text-anchor="middle">do código.</text>
 <rect x="2638.0" y="1585" width="244" height="150" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
-<text x="2760.0" y="1605.0" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">PC DO HUMANO · scripts</text>
-<text x="2760.0" y="1624.0" font-size="14" fill="#e5e7eb" text-anchor="middle">D:\Projetos\Adega:</text>
-<text x="2760.0" y="1643.0" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-dev.ps1 (8081) e</text>
-<text x="2760.0" y="1662.0" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-prod.ps1 -Confirmo</text>
-<text x="2760.0" y="1681.0" font-size="14" fill="#e5e7eb" text-anchor="middle">(8080), com backup do binário</text>
-<text x="2760.0" y="1700.0" font-size="14" fill="#e5e7eb" text-anchor="middle">e do SQLite antes. Quem roda</text>
-<text x="2760.0" y="1719.0" font-size="14" fill="#e5e7eb" text-anchor="middle">é o Arquiteto.</text>
+<text x="2760.0" y="1614.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">PC DO HUMANO · scripts</text>
+<text x="2760.0" y="1633.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Script de dev e de prod do</text>
+<text x="2760.0" y="1652.5" font-size="14" fill="#e5e7eb" text-anchor="middle">projeto (prod com confirmação</text>
+<text x="2760.0" y="1671.5" font-size="14" fill="#e5e7eb" text-anchor="middle">explícita), com backup do</text>
+<text x="2760.0" y="1690.5" font-size="14" fill="#e5e7eb" text-anchor="middle">binário + banco. Quem roda é</text>
+<text x="2760.0" y="1709.5" font-size="14" fill="#e5e7eb" text-anchor="middle">o Arquiteto.</text>
 <rect x="2638.0" y="1785" width="244" height="175" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="3"/>
-<text x="2760.0" y="1817.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE DEV · porta 8081</text>
-<text x="2760.0" y="1836.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após atualizar-dev.ps1:</text>
-<text x="2760.0" y="1855.5" font-size="14" fill="#e5e7eb" text-anchor="middle">porta + GET /api/ambiente</text>
-<text x="2760.0" y="1874.5" font-size="14" fill="#e5e7eb" text-anchor="middle">(env=dev) + GET</text>
-<text x="2760.0" y="1893.5" font-size="14" fill="#e5e7eb" text-anchor="middle">/api/catalogo/rotulos (consulta</text>
-<text x="2760.0" y="1912.5" font-size="14" fill="#e5e7eb" text-anchor="middle">real ao SQLite). Falhou: não</text>
-<text x="2760.0" y="1931.5" font-size="14" fill="#e5e7eb" text-anchor="middle">pede o OK de prod.</text>
+<text x="2760.0" y="1817.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE DEV · porta de dev</text>
+<text x="2760.0" y="1836.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após o script de dev:</text>
+<text x="2760.0" y="1855.5" font-size="14" fill="#e5e7eb" text-anchor="middle">porta/serviço + endpoint de</text>
+<text x="2760.0" y="1874.5" font-size="14" fill="#e5e7eb" text-anchor="middle">saúde + consulta real de</text>
+<text x="2760.0" y="1893.5" font-size="14" fill="#e5e7eb" text-anchor="middle">leitura à API e ao banco do</text>
+<text x="2760.0" y="1912.5" font-size="14" fill="#e5e7eb" text-anchor="middle">projeto. Falhou: não pede o OK</text>
+<text x="2760.0" y="1931.5" font-size="14" fill="#e5e7eb" text-anchor="middle">de prod.</text>
 <rect x="2638.0" y="2010" width="244" height="175" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="3"/>
-<text x="2760.0" y="2042.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE PROD · porta 8080</text>
-<text x="2760.0" y="2061.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após atualizar-prod.ps1</text>
-<text x="2760.0" y="2080.5" font-size="14" fill="#e5e7eb" text-anchor="middle">-Confirmo: porta + GET</text>
-<text x="2760.0" y="2099.5" font-size="14" fill="#e5e7eb" text-anchor="middle">/api/ambiente (env=prod) +</text>
-<text x="2760.0" y="2118.5" font-size="14" fill="#e5e7eb" text-anchor="middle">consulta real ao SQLite.</text>
-<text x="2760.0" y="2137.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Passou: libera a pergunta de</text>
-<text x="2760.0" y="2156.5" font-size="14" fill="#e5e7eb" text-anchor="middle">encerramento.</text>
+<text x="2760.0" y="2042.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE PROD · porta de prod</text>
+<text x="2760.0" y="2061.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após o script de prod:</text>
+<text x="2760.0" y="2080.5" font-size="14" fill="#e5e7eb" text-anchor="middle">porta/serviço + endpoint de</text>
+<text x="2760.0" y="2099.5" font-size="14" fill="#e5e7eb" text-anchor="middle">saúde + consulta real de</text>
+<text x="2760.0" y="2118.5" font-size="14" fill="#e5e7eb" text-anchor="middle">leitura à API e ao banco do</text>
+<text x="2760.0" y="2137.5" font-size="14" fill="#e5e7eb" text-anchor="middle">projeto. Passou: libera a</text>
+<text x="2760.0" y="2156.5" font-size="14" fill="#e5e7eb" text-anchor="middle">pergunta de encerramento.</text>
 <rect x="2938.0" y="2010" width="244" height="175" rx="10" fill="#3a0d0d" stroke="#f87171" stroke-width="3"/>
 <text x="3060.0" y="2052.0" font-size="14" fill="#f87171" text-anchor="middle" font-weight="bold">ROLLBACK DE PROD</text>
-<text x="3060.0" y="2071.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Para o Adega.exe, restaura o</text>
-<text x="3060.0" y="2090.0" font-size="14" fill="#e5e7eb" text-anchor="middle">par binário + SQLite do backup</text>
-<text x="3060.0" y="2109.0" font-size="14" fill="#e5e7eb" text-anchor="middle">do deploy, confere a porta e</text>
+<text x="3060.0" y="2071.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Para o serviço do projeto,</text>
+<text x="3060.0" y="2090.0" font-size="14" fill="#e5e7eb" text-anchor="middle">restaura o backup do binário +</text>
+<text x="3060.0" y="2109.0" font-size="14" fill="#e5e7eb" text-anchor="middle">banco, confere o serviço e</text>
 <text x="3060.0" y="2128.0" font-size="14" fill="#e5e7eb" text-anchor="middle">avisa o humano. GATE 5</text>
 <text x="3060.0" y="2147.0" font-size="14" fill="#e5e7eb" text-anchor="middle">bloqueado.</text>
 <rect x="238.0" y="1158" width="784" height="215" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
@@ -496,8 +495,9 @@
 <text x="66.0" y="2520.9" font-size="17" fill="#e5e7eb" text-anchor="start">cuja autoria o app não mostra. Exigir texto digitado para destruir.</text>
 <circle cx="44" cy="2556" r="13" fill="#4ade80" stroke="#09090b" stroke-width="2"/>
 <text x="44" y="2561.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">5</text>
-<text x="66.0" y="2560.9" font-size="17" fill="#e5e7eb" text-anchor="start">RESOLVIDA em 11/12/2026 (etapa 9). Dev e prod tinham verificação fraca (só a porta). Agora há smoke test automatizado após atualizar-dev.ps1 (8081, antes do OK de prod no GATE 4) e após atualizar-prod.ps1</text>
-<text x="66.0" y="2580.9" font-size="17" fill="#e5e7eb" text-anchor="start">-Confirmo (8080, antes da pergunta de encerramento), com porta + API + consulta real ao SQLite. Smoke de prod falhou: rollback do par binário + SQLite e GATE 5 bloqueado.</text>
+<text x="66.0" y="2560.9" font-size="17" fill="#e5e7eb" text-anchor="start">RESOLVIDA em 11/12/2026 (etapa 9). Dev e prod tinham verificação fraca (só a porta). Agora há smoke test automatizado após o script de dev do projeto (porta de dev, antes do OK de prod no GATE 4) e após o</text>
+<text x="66.0" y="2580.9" font-size="17" fill="#e5e7eb" text-anchor="start">script de prod (porta de prod, antes da pergunta de encerramento), com porta + endpoint de saúde + consulta real à API e ao banco do projeto. Smoke de prod falhou: rollback do backup do binário + banco e GATE 5</text>
+<text x="66.0" y="2600.9" font-size="17" fill="#e5e7eb" text-anchor="start">bloqueado.</text>
 <text font-weight="bold" x="2200.0" y="2287.0" font-size="22" fill="#e5e7eb" text-anchor="start">Pontos fortes</text>
 <text x="2200.0" y="2319.3" font-size="15" fill="#4ade80" text-anchor="start">F1  Gates humanos explícitos e loops com saída:</text>
 <text x="2200.0" y="2337.3" font-size="15" fill="#4ade80" text-anchor="start">      3 rodadas e escala ao humano; blocker é sempre humano;</text>

@@ -20,16 +20,16 @@ flowchart LR
   M -. "merge quebrou: conflito ou CI vermelho" .-> H
   subgraph DEV["DEPOIS DO MERGE: AMBIENTE DEV"]
     DS["ARQUITETO<br/>depois do merge,<br/>pede autorização ao humano<br/>e roda o script no PC"]
-    DM["SCRIPT LOCAL NO PC<br/>Arquiteto roda D:\Projetos\Adega\atualizar-dev.ps1<br/>gera só AdegaDev.exe do main,<br/>troca o binário e confere a porta 8081"]
-    SK["SMOKE TEST NO PC<br/>Arquiteto roda depois de cada script:<br/>porta + GET /api/ambiente (env certo)<br/>+ GET /api/catalogo/rotulos (SQLite)"]
-    DN["Fase dev, depois do merge<br/>com smoke dev OK, o humano testa em 127.0.0.1:8081<br/>e pede ajustes ao modelo, pelo Arquiteto<br/>prod só com atualizar-prod.ps1 -Confirmo,<br/>depois que o humano validar, + smoke prod<br/>smoke prod falhou: rollback e encerramento bloqueado"]
+    DM["SCRIPT LOCAL NO PC<br/>Arquiteto roda o script de atualização de dev do projeto<br/>gera só o executável de dev do main,<br/>troca o binário e confere a porta de dev"]
+    SK["SMOKE TEST NO PC<br/>Arquiteto roda depois de cada script:<br/>porta/serviço + endpoint de saúde<br/>+ consulta real de leitura à API e ao banco do projeto"]
+    DN["Fase dev, depois do merge<br/>com smoke dev OK, o humano testa o dev local<br/>e pede ajustes ao modelo, pelo Arquiteto<br/>prod só com o script de prod do projeto (confirmação explícita),<br/>depois que o humano validar, + smoke prod<br/>smoke prod falhou: rollback e encerramento bloqueado"]
   end
   F --> DS
   DS -- "com o sim do humano, executa o script no PC" --> DM
-  DM -- "OK na porta 8081 e commit" --> DS
+  DM -- "OK na porta de dev e commit" --> DS
   DS -- "logo depois do script" --> SK
   SK -- "smoke OK ou prova que falhou" --> DS
-  DS -. "avisa: dev atualizado, 127.0.0.1:8081" .-> H
+  DS -. "avisa: dev atualizado, endereço local do dev" .-> H
   linkStyle 13 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
   linkStyle 16 stroke:#4ade80
   linkStyle 18 stroke:#4ade80
@@ -67,39 +67,39 @@ A review começa com o Arquiteto solicitando ao Cursor uma nova sessão, com con
 
 ## AMBIENTES DEV E PROD: SCRIPTS LOCAIS
 
-Não existe link de dev vindo da nuvem. Os dois ambientes ficam no PC do humano, em `D:\Projetos\Adega`, e são atualizados por scripts versionados no repositório do Adega:
+Não existe link de dev vindo da nuvem. Os dois ambientes do projeto ficam no PC do humano, na pasta/repositório local do projeto, e são atualizados por scripts versionados no repositório do próprio projeto. A fábrica serve a qualquer projeto: scripts, executáveis, bancos, portas e endpoints são os do projeto e ficam documentados no repositório dele (por exemplo, no `AGENTS.md` ou no `README.md` do projeto). Se o projeto não os definir, o Arquiteto não improvisa: avisa o humano e pede a definição.
 
 | Script | Ambiente | O que faz |
 | --- | --- | --- |
-| `atualizar-dev.ps1` | dev, `AdegaDev.exe`, porta 8081 | Busca o `origin/main` em `..\adega-build-dev`, gera só o `AdegaDev.exe`, para o dev antigo, copia o `adega-dev.sqlite` para `..\adega-backups`, troca o binário, sobe com `abrir-adegadev.ps1` e confere a porta. Se não responder, volta o binário anterior. |
-| `atualizar-prod.ps1 -Confirmo` | prod, `Adega.exe`, porta 8080 | O mesmo para prod, em `..\adega-build-prod`, com `abrir-adega.ps1`. Sem `-Confirmo` não roda. |
+| Script de atualização de dev do projeto | dev, serviço/executável de dev, porta de dev do projeto | Busca o `origin/main` numa pasta de trabalho separada, gera só o executável de dev, para o serviço antigo, faz cópia de segurança do binário e do banco de dev, troca o binário, sobe o serviço e confere a porta. Se não responder, volta o binário anterior. |
+| Script de atualização de prod do projeto (com confirmação explícita) | prod, serviço/executável de prod, porta de prod do projeto | O mesmo para prod, em pasta de trabalho própria. Sem a confirmação explícita não roda. |
 
-Nenhum dos dois substitui sqlite, config ou fotos. **Gate:** nenhum script roda sem autorização explícita do humano. **Quem roda é o próprio Arquiteto, direto no PC do humano**; o modelo do Cursor não roda esses scripts. Regra na seção 13 de `arquiteto-review-merge`.
+Nenhum dos dois substitui banco, configuração nem arquivos de dados do projeto. **Gate:** nenhum script roda sem autorização explícita do humano. **Quem roda é o próprio Arquiteto, direto no PC do humano**; o modelo do Cursor não roda esses scripts. Regra na seção 13 de `arquiteto-review-merge`.
 
 ### Smoke test depois de cada subida (desde 11/12/2026)
 
 OK na porta não basta. Logo depois de cada script, o próprio Arquiteto roda no PC o smoke test do ambiente (só leitura, nunca grava no banco). Passa só com as três provas:
 
-| Prova | Dev (8081) | Prod (8080) |
+| Prova | Dev | Prod |
 | --- | --- | --- |
-| Porta responde | `127.0.0.1:8081` | `127.0.0.1:8080` |
-| `GET /api/ambiente` | 200 com `env=dev` | 200 com `env=prod` |
-| `GET /api/catalogo/rotulos` (consulta real ao SQLite) | 200 com JSON válido | 200 com JSON válido |
+| Porta/serviço do ambiente responde | porta de dev do projeto | porta de prod do projeto |
+| Endpoint de saúde do projeto | sucesso (e ambiente dev, quando a resposta informa) | sucesso (e ambiente prod, quando a resposta informa) |
+| Consulta real de leitura à API e ao banco do projeto | sucesso com dados válidos | sucesso com dados válidos |
 
 - **Smoke dev:** antes de dizer que o dev está pronto e antes de pedir o OK de prod (GATE 4). Falhou: não pede o OK de prod; avisa qual prova falhou e pede a decisão.
-- **Smoke prod:** logo depois de `atualizar-prod.ps1 -Confirmo`, antes do aviso de que instalou nos dois e antes da pergunta de encerramento (GATE 5).
+- **Smoke prod:** logo depois do script de atualização de prod do projeto, antes do aviso de que instalou nos dois e antes da pergunta de encerramento (GATE 5).
 
 ### Rollback de produção (critério explícito, desde 11/12/2026)
 
-O deploy de prod faz cópia do binário e do SQLite antes de trocar. Smoke de prod falhou em qualquer prova: o Arquiteto faz o rollback na hora (1) para o `Adega.exe`; (2) restaura o par binário + SQLite da cópia desse deploy, os dois juntos; (3) sobe com `abrir-adega.ps1` e roda o smoke de prod de novo; (4) avisa o humano o que falhou e o que foi restaurado. Regressão crítica apontada pelo humano depois do smoke também dispara o rollback; se já houver gravações em prod depois da cópia, o Arquiteto avisa que elas se perdem e pede a confirmação. **GATE 5 bloqueado:** sem smoke de prod OK, não há pergunta de encerramento nem handoff ao Bootstrapper. Decisão: `markdown/decisoes/2026-12-11-smoke-test-e-rollback-dev-prod.md`.
+O deploy de prod faz cópia do binário e do banco do projeto antes de trocar. Smoke de prod falhou em qualquer prova: o Arquiteto faz o rollback na hora (1) para o serviço/executável do projeto; (2) restaura o backup do binário + banco da cópia desse deploy, os dois juntos; (3) sobe o serviço de prod do projeto e roda o smoke de prod de novo; (4) avisa o humano o que falhou e o que foi restaurado. Regressão crítica apontada pelo humano depois do smoke também dispara o rollback; se já houver gravações em prod depois da cópia, o Arquiteto avisa que elas se perdem e pede a confirmação. **GATE 5 bloqueado:** sem smoke de prod OK, não há pergunta de encerramento nem handoff ao Bootstrapper. Decisão: `markdown/decisoes/2026-12-11-smoke-test-e-rollback-dev-prod.md`.
 
 ## SUBIDA PARA PRODUÇÃO
 
 1. O smoke dev passa e o humano aprova o ambiente de dev.
 2. Após essa aprovação, o Arquiteto pergunta ao humano se ele quer subir para o ambiente de produção e fazer o build de prod.
-3. O Arquiteto só executa `atualizar-prod.ps1` depois que o humano confirmar explicitamente. Ambiente de produção não pode ser atualizado de forma automática sem confirmação humana.
-4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto executa no PC, a partir do mesmo commit do `main`, `D:\Projetos\Adega\atualizar-dev.ps1` (se o dev ainda não estiver nesse commit) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo`, e acompanha até os dois terminarem com OK na porta e roda o smoke de prod. Nunca faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou, o que o script restaurou, e pede a decisão.
-5. **Smoke de prod falhou: rollback.** Para o `Adega.exe`, restaura o par binário + SQLite da cópia do deploy, confere de novo, avisa o humano e não faz a pergunta de encerramento (GATE 5 bloqueado).
+3. O Arquiteto só executa o script de atualização de prod do projeto depois que o humano confirmar explicitamente. Ambiente de produção não pode ser atualizado de forma automática sem confirmação humana.
+4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto executa no PC, a partir do mesmo commit do `main`, o script de atualização de dev do projeto (se o dev ainda não estiver nesse commit) e o script de atualização de prod do projeto, acompanha até os dois terminarem com OK na porta e roda o smoke de prod. Nunca faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou, o que o script restaurou, e pede a decisão.
+5. **Smoke de prod falhou: rollback.** Para o serviço do projeto, restaura o backup do binário + banco da cópia do deploy, confere de novo, avisa o humano e não faz a pergunta de encerramento (GATE 5 bloqueado).
 6. **Pergunta de encerramento, logo depois.** Só com o smoke de prod OK. No mesmo turno do aviso de que instalou nos dois ambientes, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido, dizendo o alcance exato (Arquiteto, seção e grupos, sem volta). A pergunta não é autorização: só a resposta afirmativa explícita do humano (digitada ou pelo cartão/botão) gera o aviso ao Bootstrapper (`arquiteto-destruicao`, seção 24, com o ponteiro dessa resposta). Sem resposta, resposta ambígua ou "depois", não há aviso e a feature segue aberta.
 
 Quando a fase REVIEW abrir grupo, ele se chama `review-<nome-da-feature>` (exemplo: `review-feat-nome-da-feature`), com o nome da feature igual ao da seção criada (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens). Regra em `../comunicacao.md`, seção 5.
