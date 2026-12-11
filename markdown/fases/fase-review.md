@@ -21,15 +21,19 @@ flowchart LR
   subgraph DEV["DEPOIS DO MERGE: AMBIENTE DEV"]
     DS["ARQUITETO<br/>depois do merge,<br/>pede autorização ao humano<br/>e roda o script no PC"]
     DM["SCRIPT LOCAL NO PC<br/>Arquiteto roda D:\Projetos\Adega\atualizar-dev.ps1<br/>gera só AdegaDev.exe do main,<br/>troca o binário e confere a porta 8081"]
-    DN["Fase dev, depois do merge<br/>o humano testa em 127.0.0.1:8081 e pede ajustes<br/>ao modelo, pelo Arquiteto<br/>prod só com atualizar-prod.ps1 -Confirmo,<br/>depois que o humano validar"]
+    SK["SMOKE TEST NO PC<br/>Arquiteto roda depois de cada script:<br/>porta + GET /api/ambiente (env certo)<br/>+ GET /api/catalogo/rotulos (SQLite)"]
+    DN["Fase dev, depois do merge<br/>com smoke dev OK, o humano testa em 127.0.0.1:8081<br/>e pede ajustes ao modelo, pelo Arquiteto<br/>prod só com atualizar-prod.ps1 -Confirmo,<br/>depois que o humano validar, + smoke prod<br/>smoke prod falhou: rollback e encerramento bloqueado"]
   end
   F --> DS
   DS -- "com o sim do humano, executa o script no PC" --> DM
   DM -- "OK na porta 8081 e commit" --> DS
+  DS -- "logo depois do script" --> SK
+  SK -- "smoke OK ou prova que falhou" --> DS
   DS -. "avisa: dev atualizado, 127.0.0.1:8081" .-> H
   linkStyle 13 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
   linkStyle 16 stroke:#4ade80
-  linkStyle 17 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
+  linkStyle 18 stroke:#4ade80
+  linkStyle 19 stroke:#f87171,stroke-dasharray:5 3,color:#f87171
 ```
 
 ## Peças
@@ -72,12 +76,30 @@ Não existe link de dev vindo da nuvem. Os dois ambientes ficam no PC do humano,
 
 Nenhum dos dois substitui sqlite, config ou fotos. **Gate:** nenhum script roda sem autorização explícita do humano. **Quem roda é o próprio Arquiteto, direto no PC do humano**; o modelo do Cursor não roda esses scripts. Regra na seção 13 de `arquiteto-review-merge`.
 
+### Smoke test depois de cada subida (desde 11/12/2026)
+
+OK na porta não basta. Logo depois de cada script, o próprio Arquiteto roda no PC o smoke test do ambiente (só leitura, nunca grava no banco). Passa só com as três provas:
+
+| Prova | Dev (8081) | Prod (8080) |
+| --- | --- | --- |
+| Porta responde | `127.0.0.1:8081` | `127.0.0.1:8080` |
+| `GET /api/ambiente` | 200 com `env=dev` | 200 com `env=prod` |
+| `GET /api/catalogo/rotulos` (consulta real ao SQLite) | 200 com JSON válido | 200 com JSON válido |
+
+- **Smoke dev:** antes de dizer que o dev está pronto e antes de pedir o OK de prod (GATE 4). Falhou: não pede o OK de prod; avisa qual prova falhou e pede a decisão.
+- **Smoke prod:** logo depois de `atualizar-prod.ps1 -Confirmo`, antes do aviso de que instalou nos dois e antes da pergunta de encerramento (GATE 5).
+
+### Rollback de produção (critério explícito, desde 11/12/2026)
+
+O deploy de prod faz cópia do binário e do SQLite antes de trocar. Smoke de prod falhou em qualquer prova: o Arquiteto faz o rollback na hora (1) para o `Adega.exe`; (2) restaura o par binário + SQLite da cópia desse deploy, os dois juntos; (3) sobe com `abrir-adega.ps1` e roda o smoke de prod de novo; (4) avisa o humano o que falhou e o que foi restaurado. Regressão crítica apontada pelo humano depois do smoke também dispara o rollback; se já houver gravações em prod depois da cópia, o Arquiteto avisa que elas se perdem e pede a confirmação. **GATE 5 bloqueado:** sem smoke de prod OK, não há pergunta de encerramento nem handoff ao Bootstrapper. Decisão: `markdown/decisoes/2026-12-11-smoke-test-e-rollback-dev-prod.md`.
+
 ## SUBIDA PARA PRODUÇÃO
 
-1. O humano aprova o ambiente de dev.
+1. O smoke dev passa e o humano aprova o ambiente de dev.
 2. Após essa aprovação, o Arquiteto pergunta ao humano se ele quer subir para o ambiente de produção e fazer o build de prod.
 3. O Arquiteto só executa `atualizar-prod.ps1` depois que o humano confirmar explicitamente. Ambiente de produção não pode ser atualizado de forma automática sem confirmação humana.
-4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto executa no PC, a partir do mesmo commit do `main`, `D:\Projetos\Adega\atualizar-dev.ps1` (se o dev ainda não estiver nesse commit) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo`, e acompanha até os dois terminarem com OK na porta. Nunca faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou, o que o script restaurou, e pede a decisão.
-5. **Pergunta de encerramento, logo depois.** No mesmo turno do aviso de que instalou nos dois ambientes, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido, dizendo o alcance exato (Arquiteto, seção e grupos, sem volta). A pergunta não é autorização: só a resposta afirmativa explícita do humano (digitada ou pelo cartão/botão) gera o aviso ao Bootstrapper (`arquiteto-destruicao`, seção 24, com o ponteiro dessa resposta). Sem resposta, resposta ambígua ou "depois", não há aviso e a feature segue aberta.
+4. **A subida vale para os DOIS ambientes, dev e prod.** Com a confirmação, o Arquiteto executa no PC, a partir do mesmo commit do `main`, `D:\Projetos\Adega\atualizar-dev.ps1` (se o dev ainda não estiver nesse commit) e `D:\Projetos\Adega\atualizar-prod.ps1 -Confirmo`, e acompanha até os dois terminarem com OK na porta e roda o smoke de prod. Nunca faz só prod. Se um falhar ou ficar pendente, não diz que subiu: avisa qual falhou, o que o script restaurou, e pede a decisão.
+5. **Smoke de prod falhou: rollback.** Para o `Adega.exe`, restaura o par binário + SQLite da cópia do deploy, confere de novo, avisa o humano e não faz a pergunta de encerramento (GATE 5 bloqueado).
+6. **Pergunta de encerramento, logo depois.** Só com o smoke de prod OK. No mesmo turno do aviso de que instalou nos dois ambientes, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido, dizendo o alcance exato (Arquiteto, seção e grupos, sem volta). A pergunta não é autorização: só a resposta afirmativa explícita do humano (digitada ou pelo cartão/botão) gera o aviso ao Bootstrapper (`arquiteto-destruicao`, seção 24, com o ponteiro dessa resposta). Sem resposta, resposta ambígua ou "depois", não há aviso e a feature segue aberta.
 
 Quando a fase REVIEW abrir grupo, ele se chama `review-<nome-da-feature>` (exemplo: `review-feat-nome-da-feature`), com o nome da feature igual ao da seção criada (prefixo `feat` ou `fix`, hífen e o nome em minúsculas com hífens). Regra em `../comunicacao.md`, seção 5.

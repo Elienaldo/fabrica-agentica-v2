@@ -7,6 +7,7 @@ Cada link aponta para o arquivo atual da V2 nesta pasta (`excalidraw/`). Os arqu
 - [Visão geral da V2](fabrica-agentica-visao-geral.excalidraw)
 - [Gerenciamento de seções por feature](gerenciamento-secoes-por-feature.excalidraw)
 - [Destruição por API interna](destruicao-api-interna.excalidraw)
+- [Fluxograma geral da V2, 11/12/2026 (smoke test e rollback na etapa 9)](geral/fluxograma-geral-fabrica-v2-20261211.excalidraw) · [PNG](geral/fluxograma-geral-fabrica-v2-20261211.png) · [mapa de bots e críticas](geral/mapa-bots-e-criticas-v2-20261211.md)
 
 ## Acompanhamento (comunicação Cursor e Grok Bot)
 - [Ciclo Cursor e Grok Bot](acompanhamento/ciclo-cursor-grokbot.excalidraw)

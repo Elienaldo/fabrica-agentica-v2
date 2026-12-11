@@ -6,9 +6,9 @@ Registro em texto da fase IMPLEMENT na V2. Entra depois do handoff da fase PLAN,
 flowchart LR
   A[HANDOFF do PLAN: caminho dos artefatos do plan] -- como insumo de implementação --> B[Arquiteto]
   B -- solicita ao Cursor sessão nova e dispara o modelo --> S
-  subgraph S[TLC Spec Lean, modo IMPLEMENT, via Cursor, modelo informado ou padrão; Verifier e commits internos]
+  subgraph S[TLC Spec Lean, modo IMPLEMENT, via Cursor, modelo informado ou padrão; review interna e commits internos]
     BU[Build: executa o que foi planejado] --> TU[Testes unitários locais]
-    TU --> V{Verificação interna, Verifier: tudo verde?}
+    TU --> V{Testes e review interna: tudo verde?}
     V -- NÃO --> CO[Rodada de correção, até 3]
     CO --> TU
   end
@@ -23,12 +23,12 @@ flowchart LR
 
 | Peça | O que faz |
 | --- | --- |
-| HANDOFF do PLAN | Entrega o caminho dos artefatos do plan (`plan.md` e `checks.md`). |
+| HANDOFF do PLAN | Entrega o caminho dos artefatos do plan (`plan.md`). |
 | Arquiteto | Solicita ao Cursor a sessão nova da fase e o disparo da skill pelo modelo (só o Arquiteto dispara o Cursor). Orienta o modelo a fazer o push ao final se a verificação passar. Não escreve código. |
 | TLC Spec Lean (modo implement) | Disparada via Cursor, com o modelo informado ou o padrão. Recebe só o caminho dos artefatos do plan (conferido no remoto, na branch) e executa o que foi planejado. |
 | Build | A skill executa o que foi planejado. |
-| Testes unitários | Rodam localmente, a partir dos checks do plan. |
-| Verificação | Subtarefa interna da skill (Verifier, parte da TLC Spec Lean, não é fase nem agente): confere se tudo está verde e gera o `verification.md`. Os commits também são internos da skill. |
+| Testes unitários | Rodam localmente, a partir dos critérios do `plan.md`. |
+| Review interna | Subtarefa interna da skill (parte da TLC Spec Lean 3.4.0, não é fase nem agente do fluxo): ao fim do build, um sub-agente novo, que não escreveu o código, revisa uma única vez e grava o `review.md`, que começa pela linha `verified_sha`. Um único fix pass corrige os findings confirmados e, se commitar código, grava `fix_pass_sha`. Não substitui a the-judge da fase REVIEW. O build segue por fatias, com um commit por fatia, também interno da skill. |
 | Rodada de correção | Até 3 rodadas, voltando a testar. |
 | Escalar | Depois de 3 rodadas sem ficar verde, o Arquiteto avisa o humano. |
 | Regra | Teste vermelho é parada. Não se enfraquece a asserção. |
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Nota
 
-A skill real é `tlc-spec-lean`. A escalada vai ao humano pelo Arquiteto.
+A skill real é `tlc-spec-lean` 3.4.0 (a `tlc-plan` e a `tlc-implement` foram deprecadas e removidas em 11/12/2026). A escalada vai ao humano pelo Arquiteto.
 
 Toda fase nova (research, plan, implement e review) começa com o Arquiteto solicitando ao Cursor que abra uma nova sessão, com contexto limpo, sem exceção. A implement começa com o Arquiteto abrindo a sessão nova, e a review também. O handoff entre fases passa sempre pelo Arquiteto, que dispara a sessão nova.
 

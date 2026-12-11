@@ -1,0 +1,531 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3330" height="2755" viewBox="0 0 3330 2755" font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+<marker id="ma1a1aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a1a1aa"/></marker>
+<marker id="m38bdf8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>
+<marker id="m4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker>
+<marker id="me5e7eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker>
+<marker id="mf87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f87171"/></marker>
+</defs>
+<rect width="3330" height="2755" fill="#09090b"/>
+<text font-weight="bold" x="24.0" y="41.9" font-size="34" fill="#e5e7eb" text-anchor="start">Fábrica Agêntica V2 — fluxograma geral (11/12/2026)</text>
+<text x="26.0" y="75.1" font-size="16" fill="#a1a1aa" text-anchor="start">Do pedido ao código mergeado e ao encerramento da feature. Cada fase abre sessão nova (regra 28) e o handoff leva só a decisão e o caminho do artefato, conferido no remoto.</text>
+<text x="26.0" y="99.1" font-size="16" fill="#a1a1aa" text-anchor="start">Alvo adotado em 11/12/2026: tlc-spec-lean 3.4.0 (plan.md + review.md com verified_sha e fix_pass_sha; sem checks.md nem verification.md); tlc-plan e tlc-implement removidas. Crítica 5 resolvida em 11/12/2026: smoke test após dev e após prod e rollback de prod na etapa 9.</text>
+<rect x="238.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="360.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">1 ENTRADA</text>
+<rect x="538.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="660.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">2 SEÇÃO + ARQUITETO</text>
+<rect x="838.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="960.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">3 AVALIAÇÃO</text>
+<rect x="1138.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="1260.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">4 RESEARCH</text>
+<rect x="1438.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="1560.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">5 PLAN</text>
+<rect x="1738.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="1860.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">6 IMPLEMENT</text>
+<rect x="2038.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="2160.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">7 REVIEW</text>
+<rect x="2338.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="2460.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">8 MERGE</text>
+<rect x="2638.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="2760.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">9 DEV / PROD</text>
+<rect x="2938.0" y="140" width="244" height="34" rx="10" fill="#1c1c21" stroke="#a1a1aa" stroke-width="1"/>
+<text x="3060.0" y="159.3" font-size="15" fill="#a1a1aa" text-anchor="middle" font-weight="bold">10 ENCERRAMENTO</text>
+<rect x="10" y="215" width="3310" height="300" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<rect x="20" y="225" width="170" height="280" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2"/>
+<text x="105.0" y="332.3" font-size="12" fill="#a78bfa" text-anchor="middle" font-weight="bold">BOOTSTRAPPER</text>
+<text x="105.0" y="349.3" font-size="12" fill="#e5e7eb" text-anchor="middle">bot permanente, porta</text>
+<text x="105.0" y="366.3" font-size="12" fill="#e5e7eb" text-anchor="middle">de entrada e de saída.</text>
+<text x="105.0" y="383.3" font-size="12" fill="#e5e7eb" text-anchor="middle">Âncora V2 e script de</text>
+<text x="105.0" y="400.3" font-size="12" fill="#e5e7eb" text-anchor="middle">destruição apoiam</text>
+<rect x="10" y="585" width="3310" height="170" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<rect x="20" y="595" width="170" height="150" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2"/>
+<text x="105.0" y="654.3" font-size="12" fill="#f59e0b" text-anchor="middle" font-weight="bold">HUMANO</text>
+<text x="105.0" y="671.3" font-size="12" fill="#e5e7eb" text-anchor="middle">Elienaldo: decide onde o</text>
+<text x="105.0" y="688.3" font-size="12" fill="#e5e7eb" text-anchor="middle">fluxo depende dele</text>
+<rect x="10" y="825" width="3310" height="220" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<rect x="20" y="835" width="170" height="200" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="105.0" y="893.8" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO</text>
+<text x="105.0" y="910.8" font-size="12" fill="#e5e7eb" text-anchor="middle">um por feature, criado</text>
+<text x="105.0" y="927.8" font-size="12" fill="#e5e7eb" text-anchor="middle">pelo Bootstrapper</text>
+<text x="105.0" y="944.8" font-size="12" fill="#e5e7eb" text-anchor="middle">dentro da seção. Único</text>
+<text x="105.0" y="961.8" font-size="12" fill="#e5e7eb" text-anchor="middle">canal com o humano e</text>
+<text x="105.0" y="978.8" font-size="12" fill="#e5e7eb" text-anchor="middle">com o Cursor</text>
+<rect x="10" y="1115" width="3310" height="380" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<rect x="20" y="1125" width="170" height="360" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="105.0" y="1272.3" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">CURSOR</text>
+<text x="105.0" y="1289.3" font-size="12" fill="#e5e7eb" text-anchor="middle">agentes de nuvem do</text>
+<text x="105.0" y="1306.3" font-size="12" fill="#e5e7eb" text-anchor="middle">Cursor: VM e branch</text>
+<text x="105.0" y="1323.3" font-size="12" fill="#e5e7eb" text-anchor="middle">próprias, uma sessão</text>
+<text x="105.0" y="1340.3" font-size="12" fill="#e5e7eb" text-anchor="middle">nova por fase</text>
+<rect x="10" y="1565" width="3310" height="640" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<rect x="20" y="1575" width="170" height="620" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="105.0" y="1852.3" font-size="12" fill="#2dd4bf" text-anchor="middle" font-weight="bold">GITHUB · PC · APOIO</text>
+<text x="105.0" y="1869.3" font-size="12" fill="#e5e7eb" text-anchor="middle">branch, PR, merge,</text>
+<text x="105.0" y="1886.3" font-size="12" fill="#e5e7eb" text-anchor="middle">scripts de dev e prod no</text>
+<text x="105.0" y="1903.3" font-size="12" fill="#e5e7eb" text-anchor="middle">PC do humano e o</text>
+<text x="105.0" y="1920.3" font-size="12" fill="#e5e7eb" text-anchor="middle">Mestre de obras</text>
+<rect x="238.0" y="233" width="500" height="105" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="488.0" y="268.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">ÂNCORA V2 (apoio permanente)</text>
+<text x="488.0" y="287.5" font-size="14" fill="#e5e7eb" text-anchor="middle">O script a move para abrir a seção nova e a devolve à seção da V2.</text>
+<text x="488.0" y="306.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Não participa da feature.</text>
+<rect x="238.0" y="360" width="244" height="150" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2"/>
+<text x="360.0" y="408.5" font-size="14" fill="#a78bfa" text-anchor="middle" font-weight="bold">BOOTSTRAPPER · papel 1</text>
+<text x="360.0" y="427.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Recebe o pedido, cria o nome</text>
+<text x="360.0" y="446.5" font-size="14" fill="#e5e7eb" text-anchor="middle">da feature (feat- ou fix-) e roda</text>
+<text x="360.0" y="465.5" font-size="14" fill="#e5e7eb" text-anchor="middle">o script criar-secao-feature.py.</text>
+<rect x="538.0" y="360" width="244" height="150" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2"/>
+<text x="660.0" y="399.0" font-size="14" fill="#a78bfa" text-anchor="middle" font-weight="bold">BOOTSTRAPPER · papel 1</text>
+<text x="660.0" y="418.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Confere a seção pelo nome</text>
+<text x="660.0" y="437.0" font-size="14" fill="#e5e7eb" text-anchor="middle">exato, cria o Arquiteto dentro</text>
+<text x="660.0" y="456.0" font-size="14" fill="#e5e7eb" text-anchor="middle">dela, entrega nome, seção e id</text>
+<text x="660.0" y="475.0" font-size="14" fill="#e5e7eb" text-anchor="middle">e sai de cena.</text>
+<rect x="838.0" y="360" width="244" height="150" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="960.0" y="399.0" font-size="14" fill="#a78bfa" text-anchor="middle" font-weight="bold">AVISO DE CRIAÇÃO</text>
+<text x="960.0" y="418.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Webhook da rotina &quot;Fábrica V2</text>
+<text x="960.0" y="437.0" font-size="14" fill="#e5e7eb" text-anchor="middle">— bloqueio criação&quot; chega ao</text>
+<text x="960.0" y="456.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Bootstrapper, que repassa ao</text>
+<text x="960.0" y="475.0" font-size="14" fill="#e5e7eb" text-anchor="middle">humano.</text>
+<rect x="2938.0" y="360" width="244" height="150" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2"/>
+<text x="3060.0" y="389.5" font-size="14" fill="#a78bfa" text-anchor="middle" font-weight="bold">BOOTSTRAPPER · papel 2</text>
+<text x="3060.0" y="408.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Valida as travas (remetente,</text>
+<text x="3060.0" y="427.5" font-size="14" fill="#e5e7eb" text-anchor="middle">ListSections, dry-run, ponteiro</text>
+<text x="3060.0" y="446.5" font-size="14" fill="#e5e7eb" text-anchor="middle">da autorização) e roda o</text>
+<text x="3060.0" y="465.5" font-size="14" fill="#e5e7eb" text-anchor="middle">encerramento, sem perguntar</text>
+<text x="3060.0" y="484.5" font-size="14" fill="#e5e7eb" text-anchor="middle">de novo.</text>
+<rect x="2938.0" y="233" width="244" height="105" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="3060.0" y="259.0" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">destruir-secao-api.py</text>
+<text x="3060.0" y="278.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Ordem fixa: Arquiteto, seção,</text>
+<text x="3060.0" y="297.0" font-size="14" fill="#e5e7eb" text-anchor="middle">grupos. Depois o Bootstrapper</text>
+<text x="3060.0" y="316.0" font-size="14" fill="#e5e7eb" text-anchor="middle">avisa o humano do resultado.</text>
+<rect x="238.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2"/>
+<text x="360.0" y="634.0" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">HUMANO · pedido</text>
+<text x="360.0" y="653.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Pede a feature ao</text>
+<text x="360.0" y="672.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Bootstrapper; pode indicar a</text>
+<text x="360.0" y="691.0" font-size="14" fill="#e5e7eb" text-anchor="middle">classificação (ex.: &quot;utilize como</text>
+<text x="360.0" y="710.0" font-size="14" fill="#e5e7eb" text-anchor="middle">alta&quot;).</text>
+<rect x="838.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="960.0" y="643.5" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">HUMANO · aviso</text>
+<text x="960.0" y="662.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Recebe o aviso de bloqueio de</text>
+<text x="960.0" y="681.5" font-size="14" fill="#e5e7eb" text-anchor="middle">criação repassado pelo</text>
+<text x="960.0" y="700.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Bootstrapper.</text>
+<rect x="1138.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="3"/>
+<text x="1260.0" y="634.0" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">GATE 1 · OK separado</text>
+<text x="1260.0" y="653.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Valida cenários visuais e</text>
+<text x="1260.0" y="672.0" font-size="14" fill="#e5e7eb" text-anchor="middle">protótipo clicável, um de cada</text>
+<text x="1260.0" y="691.0" font-size="14" fill="#e5e7eb" text-anchor="middle">vez (protótipo obrigatório em</text>
+<text x="1260.0" y="710.0" font-size="14" fill="#e5e7eb" text-anchor="middle">tela média ou alta).</text>
+<rect x="1438.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="3"/>
+<text x="1560.0" y="643.5" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">GATE 2 · aprova o plan</text>
+<text x="1560.0" y="662.5" font-size="14" fill="#e5e7eb" text-anchor="middle">A aprovação é anotada dentro</text>
+<text x="1560.0" y="681.5" font-size="14" fill="#e5e7eb" text-anchor="middle">do próprio plan.md (data e</text>
+<text x="1560.0" y="700.5" font-size="14" fill="#e5e7eb" text-anchor="middle">frase).</text>
+<rect x="1738.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1860.0" y="643.5" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">ESCALADA · implement</text>
+<text x="1860.0" y="662.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Teste vermelho após 3 rodadas</text>
+<text x="1860.0" y="681.5" font-size="14" fill="#e5e7eb" text-anchor="middle">de correção: decide como</text>
+<text x="1860.0" y="700.5" font-size="14" fill="#e5e7eb" text-anchor="middle">seguir.</text>
+<rect x="2038.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="3"/>
+<text x="2160.0" y="643.5" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">GATE 3 · decisões da review</text>
+<text x="2160.0" y="662.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Decide blocker, should fix</text>
+<text x="2160.0" y="681.5" font-size="14" fill="#e5e7eb" text-anchor="middle">complexo ou com risco e</text>
+<text x="2160.0" y="700.5" font-size="14" fill="#e5e7eb" text-anchor="middle">travas anti-loop (3 rodadas).</text>
+<rect x="2338.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="2460.0" y="643.5" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">ESCALADA · merge</text>
+<text x="2460.0" y="662.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Merge quebrou (conflito ou CI</text>
+<text x="2460.0" y="681.5" font-size="14" fill="#e5e7eb" text-anchor="middle">vermelho)? O humano decide.</text>
+<text x="2460.0" y="700.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Recebe o aviso de merge.</text>
+<rect x="2638.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="3"/>
+<text x="2760.0" y="634.0" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">GATE 4 · dev e prod</text>
+<text x="2760.0" y="653.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Autoriza rodar o dev. Só depois</text>
+<text x="2760.0" y="672.0" font-size="14" fill="#e5e7eb" text-anchor="middle">do smoke dev OK confirma</text>
+<text x="2760.0" y="691.0" font-size="14" fill="#e5e7eb" text-anchor="middle">prod de forma explícita (sobe</text>
+<text x="2760.0" y="710.0" font-size="14" fill="#e5e7eb" text-anchor="middle">dev E prod).</text>
+<rect x="2938.0" y="605" width="244" height="130" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="3"/>
+<text x="3060.0" y="634.0" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold">GATE 5 · encerramento</text>
+<text x="3060.0" y="653.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Autoriza o encerramento de</text>
+<text x="3060.0" y="672.0" font-size="14" fill="#e5e7eb" text-anchor="middle">forma explícita (digitado ou</text>
+<text x="3060.0" y="691.0" font-size="14" fill="#e5e7eb" text-anchor="middle">cartão). Sem volta. Bloqueado</text>
+<text x="3060.0" y="710.0" font-size="14" fill="#e5e7eb" text-anchor="middle">se o smoke de prod falhar.</text>
+<rect x="538.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="660.0" y="899.0" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · nasce</text>
+<text x="660.0" y="918.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Um por feature, na seção.</text>
+<text x="660.0" y="937.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Recebe só o pedido original e o</text>
+<text x="660.0" y="956.0" font-size="14" fill="#e5e7eb" text-anchor="middle">nome. Único canal com o</text>
+<text x="660.0" y="975.0" font-size="14" fill="#e5e7eb" text-anchor="middle">humano e com o Cursor.</text>
+<polygon points="960.0,840 1082.0,935.0 960.0,1030 838.0,935.0" fill="#102b52" stroke="#60a5fa" stroke-width="3"/>
+<text x="960.0" y="900.7" font-size="13" fill="#60a5fa" text-anchor="middle" font-weight="bold">DECIDE A FASE</text>
+<text x="960.0" y="918.7" font-size="13" fill="#e5e7eb" text-anchor="middle">5 perguntas SIM/NÃO</text>
+<text x="960.0" y="936.7" font-size="13" fill="#e5e7eb" text-anchor="middle">+ classificação</text>
+<text x="960.0" y="954.7" font-size="13" fill="#e5e7eb" text-anchor="middle">(criticidade, risco,</text>
+<text x="960.0" y="972.7" font-size="13" fill="#e5e7eb" text-anchor="middle">complexidade)</text>
+<rect x="1138.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="1260.0" y="889.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · research</text>
+<text x="1260.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Abre sessão nova no Cursor.</text>
+<text x="1260.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Acumula produto, design de</text>
+<text x="1260.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">front-end e advogado do diabo</text>
+<text x="1260.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">(matriz de objeções). Confere o</text>
+<text x="1260.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">artefato no remoto.</text>
+<rect x="1438.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="1560.0" y="889.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · plan</text>
+<text x="1560.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Abre sessão nova e passa só o</text>
+<text x="1560.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">caminho do design doc ou</text>
+<text x="1560.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">PRD. Confere o plan.md no</text>
+<text x="1560.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">remoto e pede a aprovação ao</text>
+<text x="1560.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">humano.</text>
+<rect x="1738.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="1860.0" y="889.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · implement</text>
+<text x="1860.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Abre sessão nova e passa só o</text>
+<text x="1860.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">caminho do plan.md. Recebe a</text>
+<text x="1860.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">notificação de push e PR.</text>
+<text x="1860.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Escala ao humano após 3</text>
+<text x="1860.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">rodadas vermelhas.</text>
+<rect x="2038.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="2160.0" y="889.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · review</text>
+<text x="2160.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Review é obrigatória antes do</text>
+<text x="2160.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">merge (bypass só por escrito).</text>
+<text x="2160.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">the-judge no PR, resumo visual</text>
+<text x="2160.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">em HTML, corrige should fix e</text>
+<text x="2160.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">nit (até 3 rodadas).</text>
+<rect x="2338.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="2460.0" y="899.0" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · merge</text>
+<text x="2460.0" y="918.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Dispara o merge no GitHub só</text>
+<text x="2460.0" y="937.0" font-size="14" fill="#e5e7eb" text-anchor="middle">com a última rodada limpa e</text>
+<text x="2460.0" y="956.0" font-size="14" fill="#e5e7eb" text-anchor="middle">sem blocker pendente (nit</text>
+<text x="2460.0" y="975.0" font-size="14" fill="#e5e7eb" text-anchor="middle">pode ficar).</text>
+<rect x="2638.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="2760.0" y="870.5" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · dev e prod</text>
+<text x="2760.0" y="889.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Com autorização roda</text>
+<text x="2760.0" y="908.5" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-dev.ps1 + smoke dev</text>
+<text x="2760.0" y="927.5" font-size="14" fill="#e5e7eb" text-anchor="middle">antes do OK de prod. Prod só</text>
+<text x="2760.0" y="946.5" font-size="14" fill="#e5e7eb" text-anchor="middle">com -Confirmo, sempre dev E</text>
+<text x="2760.0" y="965.5" font-size="14" fill="#e5e7eb" text-anchor="middle">prod, + smoke prod. Passou:</text>
+<text x="2760.0" y="984.5" font-size="14" fill="#e5e7eb" text-anchor="middle">pergunta se encerra. Falhou:</text>
+<text x="2760.0" y="1003.5" font-size="14" fill="#e5e7eb" text-anchor="middle">rollback.</text>
+<rect x="2938.0" y="840" width="244" height="190" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="3060.0" y="899.0" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="bold">ARQUITETO · encerramento</text>
+<text x="3060.0" y="918.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Com o &quot;sim&quot; explícito, só avisa</text>
+<text x="3060.0" y="937.0" font-size="14" fill="#e5e7eb" text-anchor="middle">o Bootstrapper (handoff +</text>
+<text x="3060.0" y="956.0" font-size="14" fill="#e5e7eb" text-anchor="middle">autorizacao_ref). Não exclui</text>
+<text x="3060.0" y="975.0" font-size="14" fill="#e5e7eb" text-anchor="middle">nada, nem a si mesmo.</text>
+<rect x="1138.0" y="1133" width="244" height="150" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="1260.0" y="1172.0" font-size="14" fill="#4ade80" text-anchor="middle" font-weight="bold">SESSÃO NOVA · research</text>
+<text x="1260.0" y="1191.0" font-size="14" fill="#e5e7eb" text-anchor="middle">grill-with-ui ou tlc-prd, cenários</text>
+<text x="1260.0" y="1210.0" font-size="14" fill="#e5e7eb" text-anchor="middle">visuais e protótipo (skill</text>
+<text x="1260.0" y="1229.0" font-size="14" fill="#e5e7eb" text-anchor="middle">prototype). Entrega design doc</text>
+<text x="1260.0" y="1248.0" font-size="14" fill="#e5e7eb" text-anchor="middle">ou PRD na branch.</text>
+<rect x="1438.0" y="1133" width="244" height="150" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="1560.0" y="1162.5" font-size="14" fill="#4ade80" text-anchor="middle" font-weight="bold">SESSÃO NOVA · plan</text>
+<text x="1560.0" y="1181.5" font-size="14" fill="#e5e7eb" text-anchor="middle">tlc-spec-lean 3.4.0 em modo</text>
+<text x="1560.0" y="1200.5" font-size="14" fill="#e5e7eb" text-anchor="middle">plan: plan.md com critérios e</text>
+<text x="1560.0" y="1219.5" font-size="14" fill="#e5e7eb" text-anchor="middle">fatias. Um sub-agente tenta</text>
+<text x="1560.0" y="1238.5" font-size="14" fill="#e5e7eb" text-anchor="middle">quebrar o plano antes do</text>
+<text x="1560.0" y="1257.5" font-size="14" fill="#e5e7eb" text-anchor="middle">humano.</text>
+<rect x="1730.0" y="1125" width="260" height="360" rx="10" fill="none" stroke="#4ade80" stroke-width="1" stroke-dasharray="8 5"/>
+<rect x="1738.0" y="1151" width="244" height="150" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="1860.0" y="1180.5" font-size="14" fill="#4ade80" text-anchor="middle" font-weight="bold">SESSÃO NOVA · implement</text>
+<text x="1860.0" y="1199.5" font-size="14" fill="#e5e7eb" text-anchor="middle">tlc-spec-lean em modo build:</text>
+<text x="1860.0" y="1218.5" font-size="14" fill="#e5e7eb" text-anchor="middle">fatias verticais, 1 commit por</text>
+<text x="1860.0" y="1237.5" font-size="14" fill="#e5e7eb" text-anchor="middle">fatia. Teste vermelho é parada;</text>
+<text x="1860.0" y="1256.5" font-size="14" fill="#e5e7eb" text-anchor="middle">asserção nunca é</text>
+<text x="1860.0" y="1275.5" font-size="14" fill="#e5e7eb" text-anchor="middle">enfraquecida.</text>
+<rect x="1738.0" y="1337" width="244" height="140" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="1860.0" y="1371.0" font-size="14" fill="#4ade80" text-anchor="middle" font-weight="bold">REVISÃO INTERNA DA LEAN</text>
+<text x="1860.0" y="1390.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Revisor independente grava</text>
+<text x="1860.0" y="1409.0" font-size="14" fill="#e5e7eb" text-anchor="middle">review.md (verified_sha); 1 fix</text>
+<text x="1860.0" y="1428.0" font-size="14" fill="#e5e7eb" text-anchor="middle">pass grava fix_pass_sha.</text>
+<text x="1860.0" y="1447.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Depois, push final.</text>
+<rect x="2038.0" y="1133" width="244" height="150" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="2160.0" y="1172.0" font-size="14" fill="#4ade80" text-anchor="middle" font-weight="bold">SESSÃO NOVA · review</text>
+<text x="2160.0" y="1191.0" font-size="14" fill="#e5e7eb" text-anchor="middle">the-judge no PR (--pr N): até 3</text>
+<text x="2160.0" y="1210.0" font-size="14" fill="#e5e7eb" text-anchor="middle">rodadas; findings blocker,</text>
+<text x="2160.0" y="1229.0" font-size="14" fill="#e5e7eb" text-anchor="middle">should fix e nit. Correções na</text>
+<text x="2160.0" y="1248.0" font-size="14" fill="#e5e7eb" text-anchor="middle">mesma sessão.</text>
+<rect x="238.0" y="1585" width="500" height="130" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="488.0" y="1633.0" font-size="14" fill="#9ca3af" text-anchor="middle" font-weight="bold">MESTRE DE OBRAS · fora do fluxo</text>
+<text x="488.0" y="1652.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Mantém skills, fichas e docs da V2. Regra de ouro: backup, hash</text>
+<text x="488.0" y="1671.0" font-size="14" fill="#e5e7eb" text-anchor="middle">antes e depois, biblioteca e docs juntos.</text>
+<rect x="1138.0" y="1585" width="500" height="130" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="1388.0" y="1623.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">BRANCH DA FEATURE (GitHub)</text>
+<text x="1388.0" y="1642.5" font-size="14" fill="#e5e7eb" text-anchor="middle">feat/ ou fix/AAAAMMDD-nome, nunca main. Guarda design doc ou</text>
+<text x="1388.0" y="1661.5" font-size="14" fill="#e5e7eb" text-anchor="middle">PRD, plan.md e review.md. Push liberado desde a research; PR só</text>
+<text x="1388.0" y="1680.5" font-size="14" fill="#e5e7eb" text-anchor="middle">no fim do implement.</text>
+<rect x="1738.0" y="1585" width="500" height="130" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="1988.0" y="1633.0" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">PR (GitHub)</text>
+<text x="1988.0" y="1652.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Nasce só do push final do implement verificado. A the-judge revisa</text>
+<text x="1988.0" y="1671.0" font-size="14" fill="#e5e7eb" text-anchor="middle">este PR.</text>
+<rect x="2338.0" y="1585" width="244" height="130" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="2460.0" y="1633.0" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">MERGE (GitHub)</text>
+<text x="2460.0" y="1652.0" font-size="14" fill="#e5e7eb" text-anchor="middle">PR mergeado na main: entrega</text>
+<text x="2460.0" y="1671.0" font-size="14" fill="#e5e7eb" text-anchor="middle">do código.</text>
+<rect x="2638.0" y="1585" width="244" height="150" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="2760.0" y="1605.0" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">PC DO HUMANO · scripts</text>
+<text x="2760.0" y="1624.0" font-size="14" fill="#e5e7eb" text-anchor="middle">D:\Projetos\Adega:</text>
+<text x="2760.0" y="1643.0" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-dev.ps1 (8081) e</text>
+<text x="2760.0" y="1662.0" font-size="14" fill="#e5e7eb" text-anchor="middle">atualizar-prod.ps1 -Confirmo</text>
+<text x="2760.0" y="1681.0" font-size="14" fill="#e5e7eb" text-anchor="middle">(8080), com backup do binário</text>
+<text x="2760.0" y="1700.0" font-size="14" fill="#e5e7eb" text-anchor="middle">e do SQLite antes. Quem roda</text>
+<text x="2760.0" y="1719.0" font-size="14" fill="#e5e7eb" text-anchor="middle">é o Arquiteto.</text>
+<rect x="2638.0" y="1785" width="244" height="175" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="3"/>
+<text x="2760.0" y="1817.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE DEV · porta 8081</text>
+<text x="2760.0" y="1836.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após atualizar-dev.ps1:</text>
+<text x="2760.0" y="1855.5" font-size="14" fill="#e5e7eb" text-anchor="middle">porta + GET /api/ambiente</text>
+<text x="2760.0" y="1874.5" font-size="14" fill="#e5e7eb" text-anchor="middle">(env=dev) + GET</text>
+<text x="2760.0" y="1893.5" font-size="14" fill="#e5e7eb" text-anchor="middle">/api/catalogo/rotulos (consulta</text>
+<text x="2760.0" y="1912.5" font-size="14" fill="#e5e7eb" text-anchor="middle">real ao SQLite). Falhou: não</text>
+<text x="2760.0" y="1931.5" font-size="14" fill="#e5e7eb" text-anchor="middle">pede o OK de prod.</text>
+<rect x="2638.0" y="2010" width="244" height="175" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="3"/>
+<text x="2760.0" y="2042.5" font-size="14" fill="#2dd4bf" text-anchor="middle" font-weight="bold">SMOKE PROD · porta 8080</text>
+<text x="2760.0" y="2061.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Logo após atualizar-prod.ps1</text>
+<text x="2760.0" y="2080.5" font-size="14" fill="#e5e7eb" text-anchor="middle">-Confirmo: porta + GET</text>
+<text x="2760.0" y="2099.5" font-size="14" fill="#e5e7eb" text-anchor="middle">/api/ambiente (env=prod) +</text>
+<text x="2760.0" y="2118.5" font-size="14" fill="#e5e7eb" text-anchor="middle">consulta real ao SQLite.</text>
+<text x="2760.0" y="2137.5" font-size="14" fill="#e5e7eb" text-anchor="middle">Passou: libera a pergunta de</text>
+<text x="2760.0" y="2156.5" font-size="14" fill="#e5e7eb" text-anchor="middle">encerramento.</text>
+<rect x="2938.0" y="2010" width="244" height="175" rx="10" fill="#3a0d0d" stroke="#f87171" stroke-width="3"/>
+<text x="3060.0" y="2052.0" font-size="14" fill="#f87171" text-anchor="middle" font-weight="bold">ROLLBACK DE PROD</text>
+<text x="3060.0" y="2071.0" font-size="14" fill="#e5e7eb" text-anchor="middle">Para o Adega.exe, restaura o</text>
+<text x="3060.0" y="2090.0" font-size="14" fill="#e5e7eb" text-anchor="middle">par binário + SQLite do backup</text>
+<text x="3060.0" y="2109.0" font-size="14" fill="#e5e7eb" text-anchor="middle">do deploy, confere a porta e</text>
+<text x="3060.0" y="2128.0" font-size="14" fill="#e5e7eb" text-anchor="middle">avisa o humano. GATE 5</text>
+<text x="3060.0" y="2147.0" font-size="14" fill="#e5e7eb" text-anchor="middle">bloqueado.</text>
+<rect x="238.0" y="1158" width="784" height="215" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="630.0" y="1207.8" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">REGRA 28 · COMO O HANDOFF FUNCIONA</text>
+<text x="630.0" y="1227.8" font-size="15" fill="#e5e7eb" text-anchor="middle">1. Cada fase abre sessão nova no Cursor, aberta só pelo Arquiteto; nunca se continua uma fase no</text>
+<text x="630.0" y="1247.8" font-size="15" fill="#e5e7eb" text-anchor="middle">fio da anterior.</text>
+<text x="630.0" y="1267.8" font-size="15" fill="#e5e7eb" text-anchor="middle">2. O handoff leva só a decisão e o caminho do artefato, conferido no remoto antes de abrir a fase</text>
+<text x="630.0" y="1287.8" font-size="15" fill="#e5e7eb" text-anchor="middle">(se faltar, pede a recriação; 2 falhas escalam ao humano).</text>
+<text x="630.0" y="1307.8" font-size="15" fill="#e5e7eb" text-anchor="middle">3. Sem vaivém de status; retomadas na mesma sessão são curtas.</text>
+<text x="630.0" y="1327.8" font-size="15" fill="#e5e7eb" text-anchor="middle">4. Modelo padrão do Cursor: grok-4.7, reasoning high, context 500k.</text>
+<rect x="1138.0" y="263" width="1384" height="190" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1830.0" y="310.3" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">LIMITES E TRAVAS (valem em qualquer caminho)</text>
+<text x="1830.0" y="330.3" font-size="15" fill="#e5e7eb" text-anchor="middle">• Implement: até 3 rodadas de correção; teste vermelho é parada e escala ao humano.</text>
+<text x="1830.0" y="350.3" font-size="15" fill="#e5e7eb" text-anchor="middle">• the-judge: até 3 rodadas por execução; blocker é sempre humano; should fix gerado 3 vezes seguidas trava.</text>
+<text x="1830.0" y="370.3" font-size="15" fill="#e5e7eb" text-anchor="middle">• Review obrigatória antes do merge (bypass só por escrito do humano). Prod só com confirmação explícita e sempre dev E prod; smoke test após cada subida; smoke de prod</text>
+<text x="1830.0" y="390.3" font-size="15" fill="#e5e7eb" text-anchor="middle">falhou = rollback e nada de encerrar.</text>
+<text x="1830.0" y="410.3" font-size="15" fill="#e5e7eb" text-anchor="middle">• O Arquiteto nunca exclui nada e nunca relança em laço após erro.</text>
+<polyline points="360.0,605.0 360.0,510.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="368.0" y="559.3" font-size="12" fill="#a1a1aa" text-anchor="start">pedido</text>
+<polyline points="360.0,360.0 360.0,338.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="368.0" y="350.8" font-size="12" fill="#a1a1aa" text-anchor="start">roda o script</text>
+<polyline points="660.0,338.0 660.0,360.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="668.0" y="350.8" font-size="12" fill="#a1a1aa" text-anchor="start">seção criada</text>
+<polyline points="660.0,510.0 660.0,840.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="668.0" y="660.8" font-size="12" fill="#a1a1aa" text-anchor="start">só o pedido +</text>
+<text x="668.0" y="675.8" font-size="12" fill="#a1a1aa" text-anchor="start">o nome da feature</text>
+<polyline points="960.0,510.0 960.0,605.0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ma1a1aa)" stroke-linejoin="round"/>
+<polyline points="782.0,935.0 838.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="810.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">pedido</text>
+<text x="810.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">+ nome</text>
+<polyline points="1082.0,935.0 1138.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="1110.0" y="924.8" font-size="12" fill="#a1a1aa" text-anchor="middle">research</text>
+<polyline points="1382.0,935.0 1438.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="1410.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">só o</text>
+<text x="1410.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">caminho</text>
+<polyline points="1682.0,935.0 1738.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="1710.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">só o</text>
+<text x="1710.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">caminho</text>
+<polyline points="1982.0,935.0 2038.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2010.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">nº do</text>
+<text x="2010.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">PR</text>
+<polyline points="2282.0,935.0 2338.0,935.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2310.0" y="896.8" font-size="12" fill="#a1a1aa" text-anchor="middle">limpa,</text>
+<text x="2310.0" y="911.8" font-size="12" fill="#a1a1aa" text-anchor="middle">sem</text>
+<text x="2310.0" y="926.8" font-size="12" fill="#a1a1aa" text-anchor="middle">blocker</text>
+<polyline points="2582.0,935.0 2638.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2610.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">merge</text>
+<text x="2610.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">feito</text>
+<polyline points="2882.0,935.0 2938.0,935.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2910.0" y="910.8" font-size="12" fill="#a1a1aa" text-anchor="middle">sim do</text>
+<text x="2910.0" y="925.8" font-size="12" fill="#a1a1aa" text-anchor="middle">humano</text>
+<polyline points="960.0,1030.0 960.0,1042.0 1464.0,1042.0 1464.0,1030.0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m38bdf8)" stroke-linejoin="round"/>
+<polyline points="960.0,1030.0 960.0,1054.0 1764.0,1054.0 1764.0,1030.0" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m38bdf8)" stroke-linejoin="round"/>
+<text x="926.0" y="1047.8" font-size="12" fill="#38bdf8" text-anchor="end">ou direto para plan</text>
+<text x="926.0" y="1062.8" font-size="12" fill="#38bdf8" text-anchor="end">ou implement, a critério</text>
+<text x="926.0" y="1077.8" font-size="12" fill="#38bdf8" text-anchor="end">do Arquiteto</text>
+<polyline points="1224.0,840.0 1224.0,735.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1296.0,735.0 1296.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1218.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">pede o OK</text>
+<text x="1302.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">OK ou ajuste</text>
+<polyline points="1524.0,840.0 1524.0,735.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1596.0,735.0 1596.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1518.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">pede a</text>
+<text x="1518.0" y="798.3" font-size="12" fill="#a1a1aa" text-anchor="end">aprovação</text>
+<text x="1602.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">aprovado</text>
+<polyline points="1824.0,840.0 1824.0,735.0" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#mf87171)" stroke-linejoin="round"/>
+<text x="1818.0" y="783.3" font-size="12" fill="#f87171" text-anchor="end">escala após</text>
+<text x="1818.0" y="798.3" font-size="12" fill="#f87171" text-anchor="end">3 vermelhos</text>
+<polyline points="1896.0,735.0 1896.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1902.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">decisão</text>
+<polyline points="2124.0,840.0 2124.0,735.0" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#mf87171)" stroke-linejoin="round"/>
+<polyline points="2196.0,735.0 2196.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2118.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">escala</text>
+<text x="2202.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">decisão</text>
+<polyline points="2424.0,840.0 2424.0,735.0" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#mf87171)" stroke-linejoin="round"/>
+<polyline points="2496.0,735.0 2496.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2418.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">se quebrar</text>
+<text x="2502.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">decisão</text>
+<polyline points="2724.0,840.0 2724.0,735.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="2796.0,735.0 2796.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2718.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">pede</text>
+<text x="2718.0" y="798.3" font-size="12" fill="#a1a1aa" text-anchor="end">autorização</text>
+<text x="2802.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">autoriza</text>
+<polyline points="3024.0,840.0 3024.0,735.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="3096.0,735.0 3096.0,840.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="3018.0" y="783.3" font-size="12" fill="#a1a1aa" text-anchor="end">pergunta se</text>
+<text x="3018.0" y="798.3" font-size="12" fill="#a1a1aa" text-anchor="end">encerra</text>
+<text x="3102.0" y="783.3" font-size="12" fill="#4ade80" text-anchor="start">sim explícito</text>
+<polyline points="3182.0,935.0 3204.0,935.0 3204.0,435.0 3182.0,435.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="3210.0" y="670.8" font-size="12" fill="#a1a1aa" text-anchor="start">handoff +</text>
+<text x="3210.0" y="685.8" font-size="12" fill="#a1a1aa" text-anchor="start">ponteiro da</text>
+<text x="3210.0" y="700.8" font-size="12" fill="#a1a1aa" text-anchor="start">autorização</text>
+<polyline points="3060.0,360.0 3060.0,338.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="3052.0" y="350.8" font-size="12" fill="#a1a1aa" text-anchor="end">dry-run + executa</text>
+<polyline points="1224.0,1030.0 1224.0,1133.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1296.0,1133.0 1296.0,1030.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1218.0" y="1077.3" font-size="12" fill="#a1a1aa" text-anchor="end">sessão nova</text>
+<text x="1218.0" y="1092.3" font-size="12" fill="#a1a1aa" text-anchor="end">+ caminho</text>
+<text x="1302.0" y="1077.3" font-size="12" fill="#4ade80" text-anchor="start">notificação</text>
+<text x="1302.0" y="1092.3" font-size="12" fill="#4ade80" text-anchor="start">de conclusão</text>
+<polyline points="1524.0,1030.0 1524.0,1133.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1596.0,1133.0 1596.0,1030.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1518.0" y="1077.3" font-size="12" fill="#a1a1aa" text-anchor="end">sessão nova</text>
+<text x="1518.0" y="1092.3" font-size="12" fill="#a1a1aa" text-anchor="end">+ caminho</text>
+<text x="1602.0" y="1077.3" font-size="12" fill="#4ade80" text-anchor="start">notificação</text>
+<text x="1602.0" y="1092.3" font-size="12" fill="#4ade80" text-anchor="start">de conclusão</text>
+<polyline points="1824.0,1030.0 1824.0,1125.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1896.0,1125.0 1896.0,1030.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="1818.0" y="1073.3" font-size="12" fill="#a1a1aa" text-anchor="end">sessão nova</text>
+<text x="1818.0" y="1088.3" font-size="12" fill="#a1a1aa" text-anchor="end">+ caminho</text>
+<text x="1902.0" y="1073.3" font-size="12" fill="#4ade80" text-anchor="start">notificação</text>
+<text x="1902.0" y="1088.3" font-size="12" fill="#4ade80" text-anchor="start">de conclusão</text>
+<polyline points="2124.0,1030.0 2124.0,1133.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="2196.0,1133.0 2196.0,1030.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2118.0" y="1077.3" font-size="12" fill="#a1a1aa" text-anchor="end">sessão nova</text>
+<text x="2118.0" y="1092.3" font-size="12" fill="#a1a1aa" text-anchor="end">+ caminho</text>
+<text x="2202.0" y="1077.3" font-size="12" fill="#4ade80" text-anchor="start">notificação</text>
+<text x="2202.0" y="1092.3" font-size="12" fill="#4ade80" text-anchor="start">de conclusão</text>
+<polyline points="1860.0,1301.0 1860.0,1337.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<polyline points="1800.0,1485.0 1800.0,1585.0" fill="none" stroke="#e5e7eb" stroke-width="3" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="1794.0" y="1536.8" font-size="12" fill="#a1a1aa" text-anchor="end">push final cria o PR</text>
+<polyline points="1260.0,1283.0 1260.0,1585.0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ma1a1aa)" stroke-linejoin="round"/>
+<text x="1268.0" y="1435.8" font-size="12" fill="#a1a1aa" text-anchor="start">push do artefato</text>
+<polyline points="1560.0,1283.0 1560.0,1585.0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ma1a1aa)" stroke-linejoin="round"/>
+<text x="1568.0" y="1435.8" font-size="12" fill="#a1a1aa" text-anchor="start">push do plan.md</text>
+<polyline points="2160.0,1283.0 2160.0,1585.0" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ma1a1aa)" stroke-linejoin="round"/>
+<text x="2168.0" y="1435.8" font-size="12" fill="#a1a1aa" text-anchor="start">revisa o PR</text>
+<polyline points="2460.0,1030.0 2460.0,1585.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2468.0" y="1309.3" font-size="12" fill="#a1a1aa" text-anchor="start">dispara o merge</text>
+<polyline points="2760.0,1030.0 2760.0,1585.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2752.0" y="1309.3" font-size="12" fill="#a1a1aa" text-anchor="end">roda no PC,</text>
+<text x="2752.0" y="1324.3" font-size="12" fill="#a1a1aa" text-anchor="end">com autorização</text>
+<polyline points="2796.0,1585.0 2796.0,1030.0" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#m4ade80)" stroke-linejoin="round"/>
+<text x="2802.0" y="1309.3" font-size="12" fill="#4ade80" text-anchor="start">resultado</text>
+<text x="2802.0" y="1324.3" font-size="12" fill="#4ade80" text-anchor="start">dos smokes</text>
+<polyline points="2700.0,1735.0 2700.0,1785.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2708.0" y="1761.8" font-size="12" fill="#a1a1aa" text-anchor="start">dev subiu</text>
+<polyline points="2700.0,1960.0 2700.0,2010.0" fill="none" stroke="#e5e7eb" stroke-width="2" marker-end="url(#me5e7eb)" stroke-linejoin="round"/>
+<text x="2708.0" y="1986.8" font-size="12" fill="#a1a1aa" text-anchor="start">OK do GATE 4: prod subiu</text>
+<polyline points="2882.0,2097.5 2938.0,2097.5" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#mf87171)" stroke-linejoin="round"/>
+<text x="2910.0" y="2073.3" font-size="12" fill="#f87171" text-anchor="middle">falhou</text>
+<polyline points="3060.0,2010.0 3060.0,1030.0" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#mf87171)" stroke-linejoin="round"/>
+<text x="3068.0" y="1505.8" font-size="12" fill="#f87171" text-anchor="start">avisa o humano;</text>
+<text x="3068.0" y="1520.8" font-size="12" fill="#f87171" text-anchor="start">GATE 5 bloqueado</text>
+<text x="3068.0" y="1535.8" font-size="12" fill="#f87171" text-anchor="start">(sem pergunta de</text>
+<text x="3068.0" y="1550.8" font-size="12" fill="#f87171" text-anchor="start">encerramento)</text>
+<circle cx="774.0" cy="830" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="774.0" y="835.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="1374.0" cy="830" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="1374.0" y="835.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="1074.0" cy="830" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="1074.0" y="835.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="1974.0" cy="1327" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="1974.0" y="1332.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="2274.0" cy="1123" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="2274.0" y="1128.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="1374.0" cy="1123" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="1374.0" y="1128.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="1974.0" cy="1141" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="1974.0" y="1146.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="474.0" cy="350" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="474.0" y="355.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="3174.0" cy="350" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="3174.0" y="355.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">4</text>
+<rect x="2758.8625" y="1774" width="115.1" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="2816.4" y="1788.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo · crítica 5</text>
+<rect x="2758.8625" y="1999" width="115.1" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="2816.4" y="2013.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo · crítica 5</text>
+<rect x="2946.0" y="1999" width="115.1" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="3003.6" y="2013.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo · crítica 5</text>
+<rect x="1146.0" y="594" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1182.5" y="608.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<rect x="1446.0" y="594" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1482.5" y="608.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<rect x="2046.0" y="594" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="2082.5" y="608.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<rect x="2646.0" y="594" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="2682.5" y="608.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<rect x="2946.0" y="594" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="2982.5" y="608.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<rect x="1446.0" y="829" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1482.5" y="843.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F2</text>
+<rect x="1746.0" y="829" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="1782.5" y="843.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F2</text>
+<rect x="2046.0" y="829" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="2082.5" y="843.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F2</text>
+<rect x="1446.0" y="1122" width="89.7" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="1490.9" y="1136.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo 3.4.0</text>
+<rect x="1746.0" y="1326" width="89.7" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="1790.9" y="1340.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo 3.4.0</text>
+<rect x="10" y="2255" width="3310" height="470" rx="14" fill="#111115" stroke="#2a2a31" stroke-width="1"/>
+<text font-weight="bold" x="30.0" y="2287.0" font-size="22" fill="#e5e7eb" text-anchor="start">Críticas (o que eu mudaria, em ordem de peso)</text>
+<circle cx="44" cy="2316" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="44" y="2321.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">1</text>
+<text x="66.0" y="2320.9" font-size="17" fill="#e5e7eb" text-anchor="start">Arquiteto é ponto único de falha e gargalo. Um bot conduz as 4 fases, opera o Cursor, roda scripts no PC, faz o merge e é o único canal com o humano. Na research ele também avalia o que ele mesmo produziu</text>
+<text x="66.0" y="2340.9" font-size="17" fill="#e5e7eb" text-anchor="start">(advogado do diabo). Sem registros de estado, a retomada depende só do histórico do chat.</text>
+<circle cx="44" cy="2376" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="44" y="2381.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">2</text>
+<text x="66.0" y="2380.9" font-size="17" fill="#e5e7eb" text-anchor="start">Revisão dupla depois da lean 3.4.0. A lean exige revisor independente + fix pass (review.md) no implement, e a regra do Arquiteto mantém a the-judge no PR (a review interna não a substitui). Custa tokens, e o</text>
+<text x="66.0" y="2400.9" font-size="17" fill="#e5e7eb" text-anchor="start">verified_sha fica velho assim que a the-judge pedir correção. Definir o que cada uma cobre e quem atualiza o sha.</text>
+<circle cx="44" cy="2436" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="44" y="2441.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">3</text>
+<text x="66.0" y="2440.9" font-size="17" fill="#e5e7eb" text-anchor="start">Handoff Cursor → Arquiteto sem dono para erro e timeout. O retorno é só a notificação de conclusão (erro e timeout nunca foram observados), a varredura de status foi vetada e a V2 ainda não foi testada de ponta a</text>
+<text x="66.0" y="2460.9" font-size="17" fill="#e5e7eb" text-anchor="start">ponta com o Arquiteto.</text>
+<circle cx="44" cy="2496" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="44" y="2501.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">4</text>
+<text x="66.0" y="2500.9" font-size="17" fill="#e5e7eb" text-anchor="start">Bootstrapper com dois papéis é saudável, com ressalva. Os papéis não se sobrepõem no tempo e o Arquiteto não pode apagar a si mesmo. O risco é o papel 2 ser destrutivo e sem volta, com autorização por cartão</text>
+<text x="66.0" y="2520.9" font-size="17" fill="#e5e7eb" text-anchor="start">cuja autoria o app não mostra. Exigir texto digitado para destruir.</text>
+<circle cx="44" cy="2556" r="13" fill="#4ade80" stroke="#09090b" stroke-width="2"/>
+<text x="44" y="2561.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">5</text>
+<text x="66.0" y="2560.9" font-size="17" fill="#e5e7eb" text-anchor="start">RESOLVIDA em 11/12/2026 (etapa 9). Dev e prod tinham verificação fraca (só a porta). Agora há smoke test automatizado após atualizar-dev.ps1 (8081, antes do OK de prod no GATE 4) e após atualizar-prod.ps1</text>
+<text x="66.0" y="2580.9" font-size="17" fill="#e5e7eb" text-anchor="start">-Confirmo (8080, antes da pergunta de encerramento), com porta + API + consulta real ao SQLite. Smoke de prod falhou: rollback do par binário + SQLite e GATE 5 bloqueado.</text>
+<text font-weight="bold" x="2200.0" y="2287.0" font-size="22" fill="#e5e7eb" text-anchor="start">Pontos fortes</text>
+<text x="2200.0" y="2319.3" font-size="15" fill="#4ade80" text-anchor="start">F1  Gates humanos explícitos e loops com saída:</text>
+<text x="2200.0" y="2337.3" font-size="15" fill="#4ade80" text-anchor="start">      3 rodadas e escala ao humano; blocker é sempre humano;</text>
+<text x="2200.0" y="2355.3" font-size="15" fill="#4ade80" text-anchor="start">      review obrigatória; prod só com confirmação.</text>
+<text x="2200.0" y="2395.3" font-size="15" fill="#4ade80" text-anchor="start">F2  Sessão nova por fase e handoff só com o caminho do</text>
+<text x="2200.0" y="2413.3" font-size="15" fill="#4ade80" text-anchor="start">      artefato, conferido no remoto antes de abrir a fase.</text>
+<text x="2200.0" y="2431.3" font-size="15" fill="#4ade80" text-anchor="start">      Quem cria (Bootstrapper) não é quem conduz (Arquiteto).</text>
+<text font-weight="bold" x="2200.0" y="2503.0" font-size="22" fill="#e5e7eb" text-anchor="start">Legenda</text>
+<rect x="2200" y="2527" width="34" height="22" rx="10" fill="#3a2708" stroke="#f59e0b" stroke-width="2"/>
+<text x="2244.0" y="2541.5" font-size="14" fill="#e5e7eb" text-anchor="start">Humano e gates</text>
+<rect x="2630" y="2527" width="34" height="22" rx="10" fill="#241a47" stroke="#a78bfa" stroke-width="2"/>
+<text x="2674.0" y="2541.5" font-size="14" fill="#e5e7eb" text-anchor="start">Bootstrapper</text>
+<rect x="2200" y="2563" width="34" height="22" rx="10" fill="#0c1e3a" stroke="#60a5fa" stroke-width="2"/>
+<text x="2244.0" y="2577.5" font-size="14" fill="#e5e7eb" text-anchor="start">Arquiteto</text>
+<rect x="2630" y="2563" width="34" height="22" rx="10" fill="#10301c" stroke="#4ade80" stroke-width="2"/>
+<text x="2674.0" y="2577.5" font-size="14" fill="#e5e7eb" text-anchor="start">Cursor (sessões e skills)</text>
+<rect x="2200" y="2599" width="34" height="22" rx="10" fill="#0f2f2c" stroke="#2dd4bf" stroke-width="2"/>
+<text x="2244.0" y="2613.5" font-size="14" fill="#e5e7eb" text-anchor="start">GitHub, PC, scripts, Âncora V2</text>
+<rect x="2630" y="2599" width="34" height="22" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="2674.0" y="2613.5" font-size="14" fill="#e5e7eb" text-anchor="start">Mestre de obras (fora do fluxo)</text>
+<circle cx="2217" cy="2653" r="13" fill="#f87171" stroke="#09090b" stroke-width="2"/>
+<text x="2217" y="2658.5" font-size="15" fill="#09090b" text-anchor="middle" font-weight="bold">1</text>
+<text x="2244.0" y="2656.5" font-size="14" fill="#e5e7eb" text-anchor="start">ponto de risco (numeração das críticas)</text>
+<rect x="2200" y="2681" width="72.9" height="20" rx="10" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+<text x="2236.5" y="2695.5" font-size="12" fill="#4ade80" text-anchor="middle" font-weight="bold">forte F1</text>
+<text x="2290.0" y="2694.5" font-size="14" fill="#e5e7eb" text-anchor="start">ponto forte</text>
+<rect x="2430" y="2681" width="89.7" height="20" rx="10" fill="#082f49" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="2474.9" y="2695.5" font-size="12" fill="#38bdf8" text-anchor="middle" font-weight="bold">novo 3.4.0</text>
+<text x="2580.0" y="2694.5" font-size="14" fill="#e5e7eb" text-anchor="start">decisão de 11/12/2026</text>
+<text x="2760.0" y="2694.5" font-size="14" fill="#a1a1aa" text-anchor="start">tracejado = aviso, escalada ou apoio</text>
+</svg>
