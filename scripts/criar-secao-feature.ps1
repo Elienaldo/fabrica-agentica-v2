@@ -223,12 +223,32 @@ public static class SectionUI {
     $create.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() # UMA criação.
     $OwnMenu=$false
     Stage 'verify_temporary_inline'
-    $edit=Wait-Read {
-        $side=Sidebar;$es=@((By-Type $side ([System.Windows.Automation.ControlType]::Edit))|Where-Object{$_.Current.Name -ceq 'Renomear seção' -and (Has-Token $_ 'sand-agent-item__name-input') -and -not $_.Current.IsOffscreen})
-        if($es.Count -gt 1){throw 'Edit inline ambíguo'}
-        if($es.Count -eq 1){$an=Anchor $side;if(-not [System.Windows.Automation.Automation]::Compare((Section $es[0]),(Section $an))){throw 'Edit não pertence à seção de Âncora V2'};$v=$es[0].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern);if($v.Current.Value -ceq $TemporaryName){return $es[0]}}
-        return $null
-    } 'Nova seção e Edit inline com Âncora V2'
+    try {
+        $edit=Wait-Read {
+            $side=Sidebar;$es=@((By-Type $side ([System.Windows.Automation.ControlType]::Edit))|Where-Object{$_.Current.Name -ceq 'Renomear seção' -and (Edit-HeaderArea $_) -and -not $_.Current.IsOffscreen})
+            if($es.Count -gt 1){throw 'Edit inline ambíguo'}
+            if($es.Count -eq 1){$an=Anchor $side;if(-not [System.Windows.Automation.Automation]::Compare((Section $es[0]),(Section $an))){throw 'Edit não pertence à seção de Âncora V2'};$v=$es[0].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern);if($v.Current.Value -ceq $TemporaryName){return $es[0]}}
+            return $null
+        } 'Nova seção e Edit inline com Âncora V2'
+    } catch {
+        $origErr=$_
+        try {
+            $side=Sidebar;$allEdits=@((By-Type $side ([System.Windows.Automation.ControlType]::Edit)))
+            $parts=@()
+            foreach($ed in @($allEdits | Select-Object -First 3)){
+                $nm=[string]$ed.Current.Name;if($nm.Length -gt 40){$nm=$nm.Substring(0,40)}
+                $val='?';try{$val=[string]$ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value;if($val.Length -gt 40){$val=$val.Substring(0,40)}}catch{}
+                $ha='?';try{$ha=[string][bool](Edit-HeaderArea $ed)}catch{}
+                $parts += ('[Name='+$nm+';Off='+$ed.Current.IsOffscreen+';Focus='+$ed.Current.HasKeyboardFocus+';HeaderArea='+$ha+';Val='+$val+']')
+            }
+            $dmsg='diag verify_temporary_inline: Edits='+$allEdits.Count;if($parts.Count){$dmsg += ' '+($parts -join ' ')}
+            if($dmsg.Length -gt 600){$dmsg=$dmsg.Substring(0,600)}
+            Note $dmsg
+        } catch {
+            try{Note ('diag verify_temporary_inline indisponivel: '+[string]$_.Exception.Message)}catch{}
+        }
+        throw $origErr
+    }
     $State.created=$true;Remember (Anchor (Sidebar)) $TemporaryName
     Note 'Criar seção criou imediatamente Nova seção com Âncora V2; Edit Renomear seção focado'
     Stage 'set_inline_name'
