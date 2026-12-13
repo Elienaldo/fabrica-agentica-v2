@@ -65,6 +65,8 @@ Toda solicitação passa pela fase de review antes do merge, sem exceção de ca
 
 A review começa com o Arquiteto solicitando ao Cursor uma nova sessão, com contexto limpo e com o modelo informado ou o padrão, sem exceção, antes de passar qualquer informação. O handoff entre fases passa sempre pelo Arquiteto, que dispara a sessão nova. As rodadas da the-judge e da correção seguem na sessão da review.
 
+**Arquivamento do agente da implementação (desde 13/12/2026):** assim que a implementação terminar e a fase REVIEW for aberta, o Arquiteto arquiva imediatamente o agente da fase anterior (implementação), porque arquivar encerra o ciclo de vida do agente e impede que assinaturas de PR ou CI voltem a acordá-lo. Na implementação, o prompt de lançamento já proíbe o agente de se inscrever em eventos de PR e de CI depois de abrir o PR (não chamar `subscribe_github_pr` nem `subscribe_github_ci`); ver `fase-implement.md`.
+
 ## AMBIENTES DEV E PROD: SCRIPTS LOCAIS
 
 Não existe link de dev vindo da nuvem. Os dois ambientes do projeto ficam no PC do humano, na pasta/repositório local do projeto, e são atualizados por scripts versionados no repositório do próprio projeto. A fábrica serve a qualquer projeto: scripts, executáveis, bancos, portas e endpoints são os do projeto e ficam documentados no repositório dele (por exemplo, no `AGENTS.md` ou no `README.md` do projeto). Se o projeto não os definir, o Arquiteto não improvisa: avisa o humano e pede a definição.

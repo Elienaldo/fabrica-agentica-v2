@@ -26,6 +26,10 @@ O Arquiteto é a ponte entre a feature e o Cursor. Para cada fase liberada, lan�
 2. Se o estado do lançamento for incerto (retorno sem ID do agente ou dúvida se o agente já foi criado), não relance: reconcilie consultando o Cursor (por ID, quando houver) e o próprio histórico e, se não resolver, avise o humano.
 3. Notificação duplicada nunca relança: a mesma notificação de conclusão recebida mais de uma vez é tratada uma única vez.
 
+## Sem inscrição em PR/CI e arquivamento do agente da implementação (desde 13/12/2026)
+1. O prompt de lançamento da fase de implementação leva, de forma explícita, a ordem de que o agente NÃO deve se inscrever em eventos de PR nem de CI depois de abrir o pull request: não chamar `subscribe_github_pr` nem `subscribe_github_ci`. A instrução padrão do ambiente do agente, ao criar o PR, pode levá-lo a se inscrever por conta própria (assinatura válida por 7 dias); por isso a proibição vai escrita no prompt.
+2. Assim que a implementação terminar e a fase de revisão for aberta, o Arquiteto arquiva imediatamente o agente da fase anterior (implementação), porque arquivar encerra o ciclo de vida do agente e impede que assinaturas de PR ou CI voltem a acordá-lo. Sem o arquivamento, o agente da implementação pode acordar sozinho durante a revisão e rodar em paralelo com o agente da review, gastando tokens à toa.
+
 ## Regra de branch
 Todo pedido novo ganha branch nova (`feat/` ou `fix/YYYYMMDD-nome-da-task`), sem exceção, qualquer que seja o tamanho; nunca a `main`. Pedido que cita uma feature com branch aberta (conferida no repositório, sem índice gravado) é continuação e usa a mesma. Se nada casa, é novo: verificar ou criar a branch não abre sessão própria; a criação da branch vai combinada com a solicitação completa da fase numa única comunicação ao modelo do Cursor (seção 21 de `arquiteto-fases`). A branch da feature é a mesma em todas as fases: os artefatos de todas as fases ficam nela, e cada fase seguinte abre a partir dela (seções 14 e 28 de `arquiteto-fases`). O push dessa branch é liberado desde a research; push na `main` nunca.
 
