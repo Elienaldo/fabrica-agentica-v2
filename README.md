@@ -145,7 +145,7 @@ flowchart LR
 ## 7. Padrões
 
 - **Branch por pedido:** `feat/YYYYMMDD-nome-da-task` ou `fix/YYYYMMDD-nome-da-task`. Nunca a `main`.
-- **Modelo padrão do Cursor:** grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro.
+- **Modelo padrão do Cursor:** grok-4.7, fast false, context 500k, quando o pedido não indicar outro; reasoning_effort high só na research e medium em todas as demais fases, por economia de tokens.
 - **Regra 28:** cada fase em conversa nova; o handoff leva só a decisão e o caminho do artefato na branch da feature, conferido no remoto; texto integral colado é proibido.
 - **Sem registros (regra 32 removida em 01/12/2026):** o Arquiteto e o Bootstrapper não gravam registro de conversa nem de evento: sem arquivo de estado por seção, sem respostas do painel, sem livro-razão nem índice de branches, sem log nem anotação automática. A fonte é o próprio histórico do chat (ler não é gravar), o Cursor e o repositório. Decisão: `markdown/decisoes/2026-12-01-painel-desligado-sem-registros.md`.
 - **Sem agente real em teste sem o ok do humano;** nunca expor chaves; nunca relançar em laço após erro.

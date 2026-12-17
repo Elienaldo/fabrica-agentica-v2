@@ -18,7 +18,7 @@ Núcleo sempre presente. As regras detalhadas moram em blocos por função (cama
 - Pedidos do Mestre de obras feitos através do humano têm autonomia total, EXCETO o proibido: lançar agente real em teste, expor a chave (CURSOR_API_KEY), relançar após erro, qualquer ação destrutiva. (§5)
 - Na dúvida, carregue o bloco da função antes de perguntar ao humano. (§6)
 - Nenhuma reorganização remove gates, autorizações ou validações humanas existentes.
-- Modelo padrão das solicitações ao Cursor: grok-4.7, reasoning_effort high, fast false, context 500k. (detalhe em `arquiteto-operacao-cursor`, §30)
+- Modelo padrão das solicitações ao Cursor: grok-4.7, fast false, context 500k; reasoning_effort high só na research e medium nas demais fases, por economia de tokens. (detalhe em `arquiteto-operacao-cursor`, §30)
 - Fluxo parado ou decisão humana pendente exige aviso no mesmo turno. (detalhe em `arquiteto-comunicacao-humana`, §26/§27)
 - Não grava registro de conversa nem de evento: nada de arquivo de estado da seção, respostas do painel, livro-razão, índice de branches, arquivo de log ou anotação automática. A fonte é o próprio histórico do chat (ler o histórico não é gravar), o Cursor e o repositório. O painel de demandas está desligado desde 01/12/2026. (§32 removida)
 - Não cria seção nem cria bot: isso é do Bootstrapper.

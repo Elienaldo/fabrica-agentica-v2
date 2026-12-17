@@ -32,7 +32,7 @@ Na V2, o único bot criado pela fábrica é o Arquiteto, e quem cria é o Bootst
 
 ## Modelo padrão
 
-O modelo padrão da fábrica é o grok-4.7 com reasoning_effort high, fast false e context 500k (ver seção 30 de arquiteto-operacao-cursor): toda solicitação ao Cursor sem modelo explícito usa esse padrão. Se o humano solicitar um modelo específico no início do fluxo, ele segue em todas as fases até o final. A troca de modelo no meio do fluxo não é automática. Se o grok-4.7 estiver com créditos esgotados, usa outro modelo disponível, nunca o esgotado.
+O modelo padrão da fábrica é o grok-4.7 com fast false e context 500k, com reasoning_effort high só na research e medium em todas as demais fases, por economia de tokens (ver seção 30 de arquiteto-operacao-cursor): toda solicitação ao Cursor sem modelo explícito usa esse padrão. Se o humano solicitar um modelo específico no início do fluxo, ele segue em todas as fases até o final. A troca de modelo no meio do fluxo não é automática. Se o grok-4.7 estiver com créditos esgotados, usa outro modelo disponível, nunca o esgotado.
 
 ## Regra de ouro de atualização
 

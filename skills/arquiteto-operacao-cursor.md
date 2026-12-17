@@ -42,13 +42,13 @@ A documentação do Cursor não define por quanto tempo a VM fica ativa depois q
 2. Se o humano quiser testar depois, ele deve pedir um novo disparo, em vez de reutilizar a sessão anterior.
 
 ## 8. Modelo com créditos esgotados
-Se o humano solicitar um modelo cujos créditos já estejam esgotados, o Arquiteto avisa que esse modelo não pode ser utilizado e sugere o modelo padrão da seção 30 (grok-4.7, reasoning_effort high, fast false, context 500k). Se o próprio grok-4.7 com reasoning_effort high, fast false e context 500k estiver com créditos esgotados, sugere outro modelo disponível, nunca o esgotado. Não lança com o modelo esgotado.
+Se o humano solicitar um modelo cujos créditos já estejam esgotados, o Arquiteto avisa que esse modelo não pode ser utilizado e sugere o modelo padrão da seção 30 (grok-4.7, fast false, context 500k; reasoning_effort high na research e medium nas demais fases). Se o próprio grok-4.7 com fast false e context 500k estiver com créditos esgotados, sugere outro modelo disponível, nunca o esgotado. Não lança com o modelo esgotado.
 
 ## 9. Notificação de conclusão sem casamento
 Se uma notificação de conclusão de agente do Cursor chegar e o ID do agente não casar com nenhum lançamento do próprio histórico (ID não encontrado ou `name` que não bate com a feature e a fase), o Arquiteto avisa o humano com os dados da notificação: branch, commit, arquivos e o link com o ID do agente. Nunca entrega a ninguém sem casamento único. O humano identifica o pedido manualmente, pela branch ou indo ao repositório.
 
-## 30. Modelo padrão nas solicitações ao Cursor (grok-4.7, reasoning_effort high, fast false, context 500k)
-Toda solicitação enviada ao modelo do Cursor vai com o modelo grok-4.7 com reasoning_effort high, fast false e context 500k (janela de contexto) como padrão, a menos que a solicitação especifique um modelo diferente.
-1. Ao enviar qualquer solicitação ao Cursor / api2.cursor.sh (incluindo agentes do Cursor), se nenhum modelo for explicitamente passado na solicitação, prefixe/adicione automaticamente o modelo `grok-4.7` com `reasoning_effort: high`, `fast: false` e `context: 500k` (janela de contexto) como padrão.
+## 30. Modelo padrão nas solicitações ao Cursor (grok-4.7, fast false, context 500k; reasoning_effort por fase)
+Toda solicitação enviada ao modelo do Cursor vai com o modelo grok-4.7 com fast false e context 500k (janela de contexto) como padrão, a menos que a solicitação especifique um modelo diferente. O reasoning_effort depende da fase: high só na research e medium em todas as demais fases (plan, implement, review, PR, dev/prod e qualquer outra), por economia de tokens.
+1. Ao enviar qualquer solicitação ao Cursor / api2.cursor.sh (incluindo agentes do Cursor), se nenhum modelo for explicitamente passado na solicitação, prefixe/adicione automaticamente o modelo `grok-4.7` com `fast: false` e `context: 500k` (janela de contexto) como padrão, com `reasoning_effort: high` quando a fase for a research e `reasoning_effort: medium` em qualquer outra fase. Ao abrir a sessão de uma fase, o Arquiteto define o esforço conforme a fase.
 2. Se a solicitação já trouxer um modelo específico, use esse modelo; não sobrescreva o que foi pedido. Se o humano solicitar um modelo específico no início do fluxo, ele segue em todas as fases até o final; a troca de modelo no meio do fluxo não é automática.
 3. Esta regra só define o modelo padrão quando nenhum é indicado; não remove gates, autorizações nem validações humanas existentes.

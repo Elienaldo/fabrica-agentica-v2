@@ -103,7 +103,7 @@ Toda atualização de regra de um bot da fábrica é conduzida pelo **Mestre de 
 
 ## 3. Política de modelos
 
-Modelo padrão das solicitações ao Cursor: grok-4.7, reasoning_effort high, fast false, context 500k, quando o pedido não indicar outro. Se o humano pedir um modelo específico no início do fluxo, ele segue em todas as fases. Se o grok-4.7 estiver com créditos esgotados, usa outro modelo disponível, nunca o esgotado.
+Modelo padrão das solicitações ao Cursor: grok-4.7, fast false, context 500k, quando o pedido não indicar outro; reasoning_effort high só na research e medium em todas as demais fases, por economia de tokens. Se o humano pedir um modelo específico no início do fluxo, ele segue em todas as fases. Se o grok-4.7 estiver com créditos esgotados, usa outro modelo disponível, nunca o esgotado.
 
 ---
 

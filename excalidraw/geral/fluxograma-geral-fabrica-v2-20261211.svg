@@ -294,7 +294,7 @@
 <text x="630.0" y="1267.8" font-size="15" fill="#e5e7eb" text-anchor="middle">2. O handoff leva só a decisão e o caminho do artefato, conferido no remoto antes de abrir a fase</text>
 <text x="630.0" y="1287.8" font-size="15" fill="#e5e7eb" text-anchor="middle">(se faltar, pede a recriação; 2 falhas escalam ao humano).</text>
 <text x="630.0" y="1307.8" font-size="15" fill="#e5e7eb" text-anchor="middle">3. Sem vaivém de status; retomadas na mesma sessão são curtas.</text>
-<text x="630.0" y="1327.8" font-size="15" fill="#e5e7eb" text-anchor="middle">4. Modelo padrão do Cursor: grok-4.7, reasoning high, context 500k.</text>
+<text x="630.0" y="1327.8" font-size="15" fill="#e5e7eb" text-anchor="middle">4. Modelo padrão: grok-4.7, reasoning high só na research, medium nas demais fases.</text>
 <rect x="1138.0" y="263" width="1384" height="190" rx="10" fill="#18181b" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
 <text x="1830.0" y="310.3" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">LIMITES E TRAVAS (valem em qualquer caminho)</text>
 <text x="1830.0" y="330.3" font-size="15" fill="#e5e7eb" text-anchor="middle">• Implement: até 3 rodadas de correção; teste vermelho é parada e escala ao humano.</text>
