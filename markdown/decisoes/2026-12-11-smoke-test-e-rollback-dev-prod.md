@@ -1,6 +1,6 @@
-# 11/12/2026 — Smoke test depois de cada subida e rollback de produção (crítica 5)
+# 11/12/2026 — Smoke test depois de cada subida e rollback de produção
 
-**Decisão do humano, 11/12/2026, em chamada de voz com o Mestre de obras.** Resolve a crítica 5 do fluxograma geral da V2 (“dev e prod com verificação fraca”: o documentado era só OK na porta e o teste manual do humano; faltava smoke test e critério de volta para prod).
+**Decisão do humano, 11/12/2026, em chamada de voz com o Mestre de obras.** Contexto: o documentado para dev e prod era só OK na porta e o teste manual do humano; faltava smoke test e critério de volta para prod. A regra está registrada na seção “Smoke test e rollback de dev e prod (etapa 9, 11/12/2026)” de `excalidraw/geral/mapa-bots-e-criticas-v2-20261211.md`.
 
 **A fábrica serve a qualquer projeto.** A atualização, o smoke test e o rollback usam o script, o executável, o banco, os endpoints e as portas **do próprio projeto**. A V2 não fixa nomes de projeto, de executável, de caminho, de banco, de endpoint, de porta nem de script. Cada projeto fornece e documenta isso no próprio repositório (por exemplo, no `AGENTS.md` ou no `README.md` do projeto): script de atualização de dev, script de atualização de prod (com confirmação explícita), cópia de segurança do binário + banco, endpoint de saúde e a consulta de leitura usada no smoke. Se o projeto não tiver algum desses itens, o Arquiteto não improvisa: avisa o humano e pede a definição.
 
@@ -18,7 +18,7 @@
 - Biblioteca do Arquiteto: `arquiteto-review-merge` §13 (regra completa), `arquiteto-regras` (núcleo), `arquiteto-comunicacao-humana` (aviso ao humano); espelhos em `skills/`.
 - Ficha do Arquiteto: descrição do bot e `markdown/modelos/arquiteto.md` (item 6 e gates humanos).
 - Docs: `markdown/fases/fase-review.md` (seções de smoke e rollback), `markdown/modelos/fábrica-agêntica-v2.md`, `README.md`.
-- Diagrama: `excalidraw/geral/fluxograma-geral-fabrica-v2-20261211.excalidraw` (etapa 9: SMOKE DEV, SMOKE PROD, ROLLBACK DE PROD; crítica 5 marcada como resolvida) e `excalidraw/geral/mapa-bots-e-criticas-v2-20261211.md`.
+- Diagrama: `excalidraw/geral/fluxograma-geral-fabrica-v2-20261211.excalidraw` (etapa 9: SMOKE DEV, SMOKE PROD, ROLLBACK DE PROD) e `excalidraw/geral/mapa-bots-e-criticas-v2-20261211.md` (seção “Smoke test e rollback de dev e prod”).
 
 ## Backup
 

@@ -99,7 +99,7 @@ flowchart LR
 - **Review:** obrigatória antes do merge, com a `the-judge`. No máximo 3 rodadas.
 - **Depois do merge:** com a autorização explícita do humano, o Arquiteto executa no PC o script de atualização de dev do projeto, roda o smoke test do dev (porta/serviço + endpoint de saúde + consulta real à API e ao banco do projeto) e avisa o humano com o resultado (porta, smoke e commit), sem link de dev da nuvem. A subida de prod só vem com confirmação explícita e smoke dev OK, instalada em dev e prod (nunca só em prod), com os scripts de atualização de dev e de prod do projeto, seguida do smoke de prod. Smoke de prod falhou: rollback do backup do binário + banco e encerramento bloqueado. Scripts, portas e endpoints são os do próprio projeto, documentados no repositório dele. Com o smoke de prod OK, logo depois de avisar que instalou nos dois, o Arquiteto pergunta ao humano se quer encerrar a feature, sem esperar o pedido; a pergunta não é autorização.
 - Detalhe de cada fase: `markdown/fases/fase-research.md`, `fase-plan.md`, `fase-implement.md` e `fase-review.md`.
-- Fluxograma geral atualizado (11/12/2026, com smoke test e rollback na etapa 9): `excalidraw/geral/fluxograma-geral-fabrica-v2-20261211.excalidraw` (PNG e SVG ao lado) e o mapa de bots e críticas `excalidraw/geral/mapa-bots-e-criticas-v2-20261211.md`.
+- Fluxograma geral atualizado (11/12/2026, com smoke test e rollback na etapa 9): `excalidraw/geral/fluxograma-geral-fabrica-v2-20261211.excalidraw` (PNG e SVG ao lado) e o mapa de bots `excalidraw/geral/mapa-bots-e-criticas-v2-20261211.md`.
 
 ## 3. Comunicação
 
