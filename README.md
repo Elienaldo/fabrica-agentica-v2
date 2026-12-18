@@ -18,6 +18,8 @@ A skill **grill-with-ui**, de [jasonku09](https://github.com/jasonku09/grill-wit
 
 ![Tela de questões com painel de prós e contras](docs/img/grill-with-ui/03-questoes-pros-contras.png)
 
+*Exemplo de diagrama de decisão final gerado pela grill-with-ui*
+
 *Diagrama de decisão final gerado pela grill-with-ui (artefato da entrevista).* Diagrama da entrevista "Dama do Ouro no Android ou na web": mostra como uma venda é salva hoje e as opções de plataforma para a próxima versão, com a opção A, manter venda e consulta no APK Android, marcada como decidida na Q1.
 
 ![Diagrama de decisão final gerado pela grill-with-ui: O caixa da feira e o acesso pela web](docs/img/grill-with-ui/05-diagrama-decisao-final.png)
